@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Chocomore BD · POS</title>
-<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0a4d9c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -288,7 +288,7 @@ button.main:hover{filter:brightness(1.08)}
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Invoice">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="./icon.svg">
 </head>
 <body>
 <div class="wrap">
@@ -384,7 +384,7 @@ button.main:hover{filter:brightness(1.08)}
  var items=[{n:"",q:1,p:0}];
  var LS="cmb_invoice_shop";
  function isT(){return $("paperSize").value==="t58"}
- var DEFLOGO="./icon-512.png";
+ var DEFLOGO="./icon.svg";
  var logo=DEFLOGO;
 
  function store(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -513,6 +513,7 @@ button.main:hover{filter:brightness(1.08)}
  // init
  var saved=load(LS);
  if(saved){try{var o=JSON.parse(saved);if(o.s)$("shop").value=o.s;if(o.p)$("shopPhone").value=o.p;if(o.e)$("shopEmail").value=o.e;if(o.a)$("shopAddr").value=o.a;if(o.n!=null&&o.n!=="ধন্যবাদ, আবার কিনবেন!")$("note").value=o.n}catch(e){}}
+ $("shop").value="Chocomore BD";$("shopPhone").value="01611014407";$("shopEmail").value="sihirdoy122333@gmail.com";$("shopAddr").value="South Banasree, Khilgaon, Dhaka";saveShop();
   $("shop").value="Chocomore BD";$("shopPhone").value="01611014407";$("shopEmail").value="sihirdoy122333@gmail.com";$("shopAddr").value="South Banasree, Khilgaon, Dhaka";
  $("inv").value=newInv();$("date").value=today();$("time").value=nowTime();
  var ps=load("cmb_invoice_paper");if(ps==="t58")$("paperSize").value="t58";
@@ -685,7 +686,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
 <div class="nav" id="nav"></div>
 
 <script>
-var LOGO="./icon-512.png";
+var LOGO="./icon.svg";
 function ic(p){return'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>'}
 var IC={d:ic('<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'),
 p:ic('<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
