@@ -1,4 +1,4 @@
-const CACHE_NAME = "chocomore-pos-v1";
+const CACHE_NAME = "chocomore-pos-v2";
 const APP_SHELL = "./";
 
 self.addEventListener("install", (event) => {
