@@ -1,0 +1,19 @@
+{
+  "name": "Chocomore BD POS",
+  "short_name": "Chocomore POS",
+  "description": "Chocomore BD point of sale",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4f9",
+  "theme_color": "#0a4d9c",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
