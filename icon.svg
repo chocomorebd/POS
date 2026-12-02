@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#eef4f9"/>
+<circle cx="256" cy="256" r="190" fill="#fff" stroke="#0a4d9c" stroke-width="18"/>
+<circle cx="256" cy="256" r="166" fill="#f8e7ef" stroke="#0f8a4b" stroke-width="8"/>
+<path d="M155 172h202v150H155z" fill="#7a3e2b"/>
+<path d="M155 222h202M222 172v150M290 172v150" stroke="#f4c6a7" stroke-width="12" fill="none"/>
+<text x="256" y="385" text-anchor="middle" font-family="Georgia,serif" font-size="58" font-weight="bold" fill="#0a4d9c">CM</text>
+<text x="256" y="425" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" font-weight="bold" fill="#0f8a4b">CHOCOMORE</text>
+</svg>
