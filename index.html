@@ -503,7 +503,7 @@ button.main:hover{filter:brightness(1.08)}
     rows+='<tr><td>'+esc(it.n)+'</td><td class="r">'+bn(it.q)+'</td><td class="r">'+bn(it.p)+'</td><td class="r">'+bn((+it.q||0)*(+it.p||0))+'</td></tr>';
    });
    if(!rows)rows='<tr><td colspan="4" style="color:#5a6b80">Products you add will show here</td></tr>';
-   var meta='<div class="meta"><b>Invoice</b><br>No: '+esc($("inv").value)+'<br>Date: '+fmtDate($("date").value)+($("time").value?'<br>Time: '+fmtTime($("time").value):"")+(cour?'<br>Courier: <strong>'+esc(cour)+'</strong>':"")+(trk?'<br>Tracking: '+esc(trk):"")+'</div>';
+   var meta='<div class="meta"><b>Invoice</b><br>No: '+esc($("inv").value)+'<br>Date: '+fmtDate($("date").value)+($("time").value?'<br>Time: '+fmtTime($("time").value):"")+(cour?'<br>Courier: <strong>'+esc(cour)+'</strong>':"")+(trk?'<br>Tracking: '+esc(trk)+'<br><img alt="Tracking barcode" style="width:190px;height:42px;object-fit:fill;margin-top:4px" src="'+bcSrc(trk)+'">':"")+'</div>';
    var half=function(label){
     return '<div class="half"><div class="copylabel">'+label+'</div><div class="top">'+c1+'<div class="c2">'+shopHtml+'</div>'+meta+'</div>'+
      '<table><thead><tr><th>Product</th><th class="r">Qty</th><th class="r">Price</th><th class="r">Total</th></tr></thead><tbody>'+rows+'</tbody></table>'+
@@ -862,7 +862,7 @@ function inP(d){var D=new Date(d.replace(" ","T")),N=new Date();
  if(per=="month")return D.getMonth()==N.getMonth()&&D.getFullYear()==N.getFullYear();
  return D.getFullYear()==N.getFullYear()}
 
-var TABS=[["d",IC.d,"Dashboard"],["p",IC.p,"Products"],["u",IC.u,"Purchases"],["e",IC.e,"Expenses"],["h",IC.h,"Parties"],["i",IC.i,"Invoice"],["s",IC.s,"Sales"]];
+var TABS=[["d",IC.d,"Dashboard"],["i",IC.i,"Invoice"],["p",IC.p,"Products"],["u",IC.u,"Purchases"],["e",IC.e,"Expenses"],["h",IC.h,"Parties"],["s",IC.s,"Sales"]];
 function render(){
  $("nav").innerHTML='<div class="brand"><img src="'+LOGO+'" alt="">Chocomore BD</div>'+TABS.map(function(t){return'<button data-a="t" data-i="'+t[0]+'" class="'+(tab==t[0]?"on":"")+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join("");
  var I=tab=="i";$("v").style.display=I?"none":"";$("ifr").style.display=I?"block":"none";document.body.style.maxWidth=I?"none":"";
@@ -963,7 +963,7 @@ function pform(p,code){
 
 function byName(a,nm){nm=String(nm||"").toLowerCase();return a.filter(function(x){return String(x.name).toLowerCase()===nm})[0]}
 function purch(){
- return'<h2>Purchases</h2><button data-a="apu" style="width:100%;margin-bottom:10px">＋ New purchase</button>'+(db.pu.length?db.pu.map(function(x){var L=x.it?x.it.map(function(i){return esc(i.name)+' × '+f(i.q)}).join(", "):esc(x.name)+' × '+f(x.q);return'<div class="cd"><div class="it"><span><div class="bd">'+L+'</div><div class="sm">'+esc(x.sn)+' · '+bn(x.d.slice(0,10))+'</div></span><span style="text-align:right"><b>৳'+f(x.t)+'</b><div class="sm">Paid ৳'+f(x.pd)+'</div></span></div><div style="margin-top:6px"><a data-a="epu" data-i="'+x.id+'">Edit</a><a class="x" data-a="dpu" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No purchases yet</div>');
+ return'<h2>Purchases</h2><button data-a="apu" style="width:100%;margin-bottom:10px">＋ New purchase</button>'+(db.pu.length?db.pu.map(function(x){var L=x.it?x.it.map(function(i){return esc(i.name)+' × '+f(i.q)}).join(", "):esc(x.name)+' × '+f(x.q);return'<div class="cd"><div class="it"><span><div class="bd">'+L+'</div><div class="sm">'+esc(x.sn)+' · '+bn(x.date||x.d.slice(0,10))+'</div></span><span style="text-align:right"><b>৳'+f(x.t)+'</b><div class="sm">Paid ৳'+f(x.pd)+'</div></span></div><div style="margin-top:6px"><a data-a="pui" data-i="'+x.id+'">Invoice / Print</a><a data-a="epu" data-i="'+x.id+'">Edit</a><a class="x" data-a="dpu" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No purchases yet</div>');
 }
 function calcPu(){var t=0;document.querySelectorAll(".pur-row").forEach(function(r){var l=n(r.querySelector(".pq").value)*n(r.querySelector(".pc").value);r.querySelector(".pl").textContent="৳"+f(l);t+=l});var e=$("ptot");if(e)e.textContent="৳"+f(t)}
 function addRow(pid,q,c){
@@ -980,7 +980,7 @@ function addByCode(c){
 function puform(x){
  if(!db.p.length||!db.s.length){alert("Add at least one product and one supplier first (in the Products and Parties tabs)");return}
  var sup=x?byName(db.s,x.sn):null;
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Scan or type a barcode, then press Enter" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Scan or type a barcode, then press Enter" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  if(x){
   var L=x.it||[{id:0,name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}];
   L.forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)addRow(p.id,i.q,i.c)});
@@ -1017,13 +1017,27 @@ function dpuDo(id){
 }
 
 function exps(){
- return'<h2>Expenses</h2><button data-a="ae" style="width:100%;margin-bottom:10px">＋ New expense</button>'+(db.e.length?db.e.map(function(x){return'<div class="cd it"><span><div class="bd">'+esc(x.n)+'</div><div class="sm">'+bn(x.d.slice(0,10))+'</div><div style="margin-top:4px"><a data-a="epe" data-i="'+x.id+'">Edit</a><a class="x" data-a="de" data-i="'+x.id+'">Delete</a></div></span><b>৳'+f(x.a)+'</b></div>'}).join(""):'<div class="em">No expenses yet</div>');
+ return'<h2>Expenses</h2><button data-a="ae" style="width:100%;margin-bottom:10px">＋ New expense</button>'+(db.e.length?db.e.map(function(x){return'<div class="cd it"><span><div class="bd">'+esc(x.n)+'</div><div class="sm">'+bn(x.date||x.d.slice(0,10))+'</div><div style="margin-top:4px"><a data-a="eii" data-i="'+x.id+'">Invoice / Print</a><a data-a="epe" data-i="'+x.id+'">Edit</a><a class="x" data-a="de" data-i="'+x.id+'">Delete</a></div></span><b>৳'+f(x.a)+'</b></div>'}).join(""):'<div class="em">No expenses yet</div>');
 }
-function epeForm(id){
- var x=fd(db.e,id);if(!x)return;
- frm("Edit expense",[{k:"n",l:"Expense description",v:x.n},{k:"a",l:"Amount",t:"number",v:x.a}],function(o){
-  if(!o.n.trim()||n(o.a)<=0){alert("Enter a description and amount");return}
-  x.n=o.n.trim();x.a=n(o.a);return 1});
+function expenseForm(id){
+ var x=id?fd(db.e,id):null,d=x?(x.date||x.d.slice(0,10)):nowS().slice(0,10);
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:560px"><div style="border-bottom:3px solid #0a4d9c;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#0f8a4b;font-weight:700">CHOCOMORE BD</div><h3 style="margin:4px 0">Expense invoice</h3><div class="sm">Record business expense with a dated invoice reference</div></div><label>Expense description</label><input id="exname" value="'+esc(x?x.n:"")+'" placeholder="e.g. Packaging, delivery, rent"><label>Amount (৳)</label><input id="examount" type="number" min="0" inputmode="decimal" value="'+esc(x?x.a:"")+'"><label>Expense date</label><input id="exdate" type="date" value="'+esc(d)+'"><div class="r" style="margin-top:12px"><button data-a="esv" data-i="'+(x?x.id:"")+'" style="flex:1">Save expense</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+}
+function epeForm(id){expenseForm(id)}
+function expenseSave(id){
+ var x=id?fd(db.e,id):null,nm=$("exname").value.trim(),a=n($("examount").value),date=$("exdate").value||nowS().slice(0,10);
+ if(!nm||a<=0){alert("Enter a description and amount");return}
+ if(x){x.n=nm;x.a=a;x.date=date}else db.e.unshift({id:Date.now(),d:nowS(),date:date,n:nm,a:a});
+ sv();$("m").innerHTML="";render();
+}
+function printLedgerInvoice(kind,id){
+ var x=fd(kind==="purchase"?db.pu:db.e,id);if(!x)return;
+ var isP=kind==="purchase",ref=(isP?"PUR-":"EXP-")+String(x.id),date=x.date||x.d.slice(0,10);
+ var rows=isP?(x.it||[]).map(function(i){return'<tr><td>'+esc(i.name)+'</td><td>'+f(i.q)+'</td><td>৳ '+f(i.c)+'</td><td>৳ '+f(i.q*i.c)+'</td></tr>'}).join(""):'<tr><td>'+esc(x.n)+'</td><td>1</td><td>৳ '+f(x.a)+'</td><td>৳ '+f(x.a)+'</td></tr>';
+ var total=isP?x.t:x.a,paid=isP?x.pd:x.a,due=isP?Math.max(0,x.t-x.pd):0,party=isP?x.sn:"Business expense";
+ var w=window.open("","_blank");if(!w){alert("Please allow pop-ups to print the invoice.");return}
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ref+'</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#0b2545;margin:0}.head{display:flex;justify-content:space-between;border-bottom:4px solid #0a4d9c;padding-bottom:16px}.brand{font-size:25px;font-weight:800;color:#0a4d9c}.muted{color:#5a6b80;font-size:12px}.meta{text-align:right;line-height:1.8}.tag{display:inline-block;background:#e8f6ee;color:#0f8a4b;padding:5px 12px;border-radius:20px;font-weight:bold;margin:22px 0 10px}h1{font-size:23px;margin:0}.party{margin:15px 0;padding:14px;background:#eef4f9;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:22px}th{background:#0a4d9c;color:white;text-align:left;padding:11px}td{padding:12px 10px;border-bottom:1px solid #d5e1ec}.sum{width:280px;margin:20px 0 0 auto}.sum div{display:flex;justify-content:space-between;padding:7px}.total{background:#0a4d9c;color:white;font-weight:bold;border-radius:6px;font-size:18px}.barcode{margin-top:30px;text-align:center}.barcode img{width:260px;height:58px;object-fit:fill}.foot{margin-top:55px;border-top:1px solid #d5e1ec;padding-top:12px;text-align:center;color:#5a6b80;font-size:12px}</style></head><body><div class="head"><div><div class="brand">Chocomore BD</div><div class="muted">Business management invoice</div></div><div class="meta"><b>'+(isP?"PURCHASE INVOICE":"EXPENSE INVOICE")+'</b><br>Invoice: '+ref+'<br>Date: '+date+'</div></div><div class="tag">'+(isP?"PURCHASE RECORD":"EXPENSE RECORD")+'</div><h1>'+(isP?"Supplier details":"Expense details")+'</h1><div class="party"><b>'+esc(party)+'</b></div><table><thead><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sum"><div><span>Subtotal</span><b>৳ '+f(total)+'</b></div>'+(isP?'<div><span>Paid</span><b>৳ '+f(paid)+'</b></div><div><span>Due</span><b>৳ '+f(due)+'</b></div>':'')+'<div class="total"><span>Total</span><span>৳ '+f(total)+'</span></div></div><div class="barcode"><img src="'+bcSrc(ref)+'" alt="Invoice barcode"><div><b>'+ref+'</b></div></div><div class="foot">Thank you · Chocomore BD</div><script>window.onload=function(){window.print()}<\/script></body></html>');
+ w.document.close();
 }
 
 function people(){
@@ -1173,7 +1187,10 @@ document.addEventListener("click",function(e){
  else if(A=="psv")puSave(i);
  else if(A=="cr"){cr=i;render()}
  else if(A=="xa"){hideAl=1;render()}
- else if(A=="ae")frm("New expense",[{k:"n",l:"Expense description"},{k:"a",l:"Amount",t:"number"}],function(o){if(!o.n.trim()||n(o.a)<=0){alert("Enter a description and amount");return}db.e.unshift({id:Date.now(),d:nowS(),n:o.n.trim(),a:n(o.a)});return 1});
+ else if(A=="ae")expenseForm();
+  else if(A=="esv")expenseSave(i);
+  else if(A=="pui")printLedgerInvoice("purchase",i);
+  else if(A=="eii")printLedgerInvoice("expense",i);
  else if(A=="de"){if(confirm("Delete this expense?")){db.e=db.e.filter(function(x){return x.id!=i});sv();render()}}
  else if(A=="ac")perForm("c");
  else if(A=="as")perForm("s");
