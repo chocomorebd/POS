@@ -977,10 +977,47 @@ function addByCode(c){
  var ex=[].filter.call(document.querySelectorAll(".pur-row"),function(r){return r.querySelector(".pp").value==p.id})[0];
  if(ex){var q=ex.querySelector(".pq");q.value=n(q.value)+1;calcPu()}else addRow(p.id);
 }
+function addProd(id){
+ var ex=[].filter.call(document.querySelectorAll(".pur-row"),function(r){return r.querySelector(".pp").value==id})[0];
+ if(ex){var q=ex.querySelector(".pq");q.value=n(q.value)+1;calcPu()}else addRow(id);
+}
+function puRes(q){
+ var box=$("pres");if(!box)return;
+ q=String(q||"").trim().toLowerCase();
+ if(!q){box.innerHTML="";return}
+ var a=db.p.filter(function(x){return String(x.name).toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1}).slice(0,8);
+ box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="pap" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+f(x.stock)+' · Cost ৳'+f(x.cost)+'</div></span><b style="color:#0f8a4b">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
+}
+function addByText(v){
+ v=String(v||"").trim();if(!v)return;
+ var p=byCode(v)||byName(db.p,v);
+ if(!p){var l=v.toLowerCase(),m=db.p.filter(function(x){return String(x.name).toLowerCase().indexOf(l)>-1});if(m.length==1)p=m[0];else if(m.length>1){puRes(v);return}}
+ if(!p){alert("No product found: "+v);return}
+ addProd(p.id);var b=$("pbc");if(b){b.value="";b.focus()}puRes("");
+}
+function printPurchaseInvoice(id){
+ var x=fd(db.pu,id);if(!x)return;
+ var ref="PUR-"+String(x.id),date=x.date||String(x.d||"").slice(0,10),sup=byName(db.s,x.sn)||{};
+ var items=x.it||[{name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}],qty=0;
+ var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td class="c">'+(k+1)+'</td><td>'+esc(i.name)+'</td><td class="r">'+f(i.q)+'</td><td class="r">৳ '+f(i.c)+'</td><td class="r">৳ '+f(n(i.q)*n(i.c))+'</td></tr>'}).join("");
+ var total=n(x.t),paid=n(x.pd),due=Math.max(0,total-paid);
+ var st=due<=0?"PAID":(paid>0?"PARTIAL":"DUE"),stc=due<=0?"#0f8a4b":"#c62828";
+ var w=window.open("","_blank");if(!w){alert("Please allow pop-ups to print the invoice.");return}
+ var css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali","Nirmala UI",sans-serif;color:#0b2545;margin:0;font-size:13px}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #0a4d9c;padding-bottom:14px}.brand{font-size:26px;font-weight:800;color:#0a4d9c}.muted{color:#5a6b80;font-size:12px;margin-top:3px}.meta{text-align:right;line-height:1.8}.meta .ti{font-size:17px;font-weight:800;color:#0a4d9c}.st{display:inline-block;border:2px solid '+stc+';color:'+stc+';padding:2px 12px;border-radius:6px;font-weight:bold;letter-spacing:1px}.party{margin:18px 0 6px;padding:12px 14px;background:#eef4f9;border-radius:8px;display:flex;justify-content:space-between}.party small{display:block;color:#5a6b80;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}table{width:100%;border-collapse:collapse;margin-top:16px}thead{display:table-header-group}tr{page-break-inside:avoid}th{background:#0a4d9c;color:#fff;text-align:left;padding:10px;font-size:12px}td{padding:10px;border-bottom:1px solid #d5e1ec}.r{text-align:right}.c{text-align:center;width:40px}.sum{width:290px;margin:18px 0 0 auto;page-break-inside:avoid}.sum div{display:flex;justify-content:space-between;padding:6px 8px}.sum .total{background:#0a4d9c;color:#fff;font-weight:bold;border-radius:6px;font-size:16px}.sum .due{color:#c62828;font-weight:bold}.sign{display:flex;justify-content:space-between;margin-top:70px;page-break-inside:avoid}.sign div{width:200px;border-top:1px solid #5a6b80;text-align:center;padding-top:6px;color:#5a6b80;font-size:12px}.barcode{margin-top:28px;text-align:center;page-break-inside:avoid}.barcode img{width:240px;height:54px;object-fit:fill}.foot{margin-top:26px;border-top:1px solid #d5e1ec;padding-top:10px;text-align:center;color:#5a6b80;font-size:11px}';
+ var html='<!doctype html><html><head><meta charset="utf-8"><title>'+ref+'</title><style>'+css+'</style></head><body>'
+ +'<div class="head"><div><div class="brand">Chocomore BD</div><div class="muted">Purchase / Stock-in invoice</div></div><div class="meta"><div class="ti">PURCHASE INVOICE</div>Invoice: <b>'+ref+'</b><br>Date: '+esc(date)+'<br><span class="st">'+st+'</span></div></div>'
+ +'<div class="party"><div><small>Supplier</small><b style="font-size:15px">'+esc(x.sn)+'</b>'+(sup.ph?'<div class="muted">Phone: '+esc(sup.ph)+'</div>':'')+'</div><div class="r"><small>Items / Total qty</small><b>'+items.length+' / '+f(qty)+'</b></div></div>'
+ +'<table><thead><tr><th class="c">#</th><th>Product</th><th class="r">Qty</th><th class="r">Unit cost</th><th class="r">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'
+ +'<div class="sum"><div><span>Subtotal</span><b>৳ '+f(total)+'</b></div><div><span>Paid</span><b>৳ '+f(paid)+'</b></div><div class="due"><span>Due</span><span>৳ '+f(due)+'</span></div><div class="total"><span>Total</span><span>৳ '+f(total)+'</span></div></div>'
+ +'<div class="sign"><div>Received by</div><div>Authorized signature</div></div>'
+ +'<div class="barcode"><img src="'+bcSrc(ref)+'" alt="Invoice barcode"><div><b>'+ref+'</b></div></div><div class="foot">Chocomore BD · Printed '+esc(nowS().slice(0,10))+'</div>'
+ +'<script>window.onload=function(){window.print()}<\/script></body></html>';
+ w.document.write(html);w.document.close();
+}
 function puform(x){
  if(!db.p.length||!db.s.length){alert("Add at least one product and one supplier first (in the Products and Parties tabs)");return}
  var sup=x?byName(db.s,x.sn):null;
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Scan or type a barcode, then press Enter" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Type product name or barcode (Enter to add)" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="pres"></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="psp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  if(x){
   var L=x.it||[{id:0,name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}];
   L.forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)addRow(p.id,i.q,i.c)});
@@ -1008,7 +1045,8 @@ function puSave(id){
  var nmx=it[0].name+(it.length>1?" +"+(it.length-1)+" more":"");
  if(x){x.sn=s.name;x.name=nmx;x.it=it;x.t=t;x.pd=pd}
  else db.pu.unshift({id:Date.now(),d:nowS(),sn:s.name,name:nmx,it:it,t:t,pd:pd});
- sv();$("m").innerHTML="";render();
+ var rid=x?x.id:db.pu[0].id;
+ sv();$("m").innerHTML="";render();return rid;
 }
 function dpuDo(id){
  var x=fd(db.pu,id);if(!x)return;
@@ -1184,12 +1222,14 @@ document.addEventListener("click",function(e){
  else if(A=="pad")addRow();
  else if(A=="pdl"){a.closest(".pur-row").remove();calcPu()}
  else if(A=="psc")scan(addByCode);
+ else if(A=="pap"){addProd(i);var pb=$("pbc");if(pb){pb.value="";pb.focus()}puRes("")}
+ else if(A=="psp"){var rid=puSave(i);if(rid)printPurchaseInvoice(rid)}
  else if(A=="psv")puSave(i);
  else if(A=="cr"){cr=i;render()}
  else if(A=="xa"){hideAl=1;render()}
  else if(A=="ae")expenseForm();
   else if(A=="esv")expenseSave(i);
-  else if(A=="pui")printLedgerInvoice("purchase",i);
+  else if(A=="pui")printPurchaseInvoice(i);
   else if(A=="eii")printLedgerInvoice("expense",i);
  else if(A=="de"){if(confirm("Delete this expense?")){db.e=db.e.filter(function(x){return x.id!=i});sv();render()}}
  else if(A=="ac")perForm("c");
@@ -1205,10 +1245,11 @@ document.addEventListener("input",function(e){
  else if(t=="pp")pdv=e.target.value;
  else if(t=="pl")$("plist").innerHTML=pl(e.target.value);
   else if(t=="sq"){sq=e.target.value;$("slist").innerHTML=saList(sq)}
+  else if(t=="pbc")puRes(e.target.value);
 });
 document.addEventListener("change",function(e){if(e.target.id=="pc")cuv=e.target.value});
 document.addEventListener("keydown",function(e){
- if(e.key=="Enter"&&e.target.id=="pbc"){e.preventDefault();addByCode(e.target.value);e.target.value=""}
+ if(e.key=="Enter"&&e.target.id=="pbc"){e.preventDefault();addByText(e.target.value)}
   if(e.key=="Enter"&&e.target.id=="sbc"){e.preventDefault();saAddCode(e.target.value);e.target.value=""}
   if(e.key=="Enter"&&e.target.id=="ps"){var p=byCode(e.target.value.trim());if(p)addC(p.id)}
 });
