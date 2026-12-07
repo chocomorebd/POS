@@ -475,9 +475,26 @@ button.main:hover{filter:brightness(1.08)}
    <legend>Courier</legend>
    <div class="two">
     <div><label for="cour">Courier</label>
-     <select id="cour"><option value="">Select</option><option>Steadfast</option><option>Pathao</option><option>RedX</option><option>Paperfly</option><option>Curiar Fast</option><option>Other</option></select></div>
+     <select id="cour"><option value="">Select</option><option value="steadfast">Steadfast</option><option value="pathao">Pathao</option><option value="redx">RedX</option><option value="paperfly">Paperfly</option><option value="courierfast">Courier Fast</option><option value="other">Other</option></select></div>
     <div><label for="trk">Tracking code</label><input id="trk"></div>
    </div>
+   <div id="crcfg" hidden>
+    <div class="two">
+     <div class="acw" id="acdiw"><label for="crdi">District</label><input id="crdi" autocomplete="off" placeholder="Type to search, e.g. Dhaka"><div class="acb" hidden></div></div>
+     <div class="acw" id="acthw"><label for="crth">Thana</label><input id="crth" autocomplete="off" disabled placeholder="Select district first"><div class="acb" hidden></div></div>
+    </div>
+    <div class="acw" id="acarw"><label for="crar">Area <span class="opt">(optional)</span></label><input id="crar" autocomplete="off" disabled placeholder="Select thana first"><div class="acb" hidden></div></div>
+    <div class="two" id="crpathao" hidden>
+     <div><label for="crci">City ID</label><input id="crci" type="number" inputmode="numeric"></div>
+     <div><label for="crzo">Zone ID</label><input id="crzo" type="number" inputmode="numeric"></div>
+    </div>
+    <div id="crpathao2" hidden><label for="crai">Area ID</label><input id="crai" type="number" inputmode="numeric"></div>
+    <div class="two">
+     <div><label for="crw">Weight (kg)</label><input id="crw" type="number" min="0.1" step="0.1" inputmode="decimal" value="0.5"></div>
+     <div><label for="crcod">COD (৳)</label><input id="crcod" type="number" readonly></div>
+    </div>
+   </div>
+   <button type="button" id="crbook" class="crbook" hidden>🚚 Book courier &amp; fill tracking</button>
   </fieldset>
     </div>
    </div>
@@ -505,6 +522,16 @@ button.main:hover{filter:brightness(1.08)}
 </div>
 
 <div id="sheet"></div>
+<style>
+.acw{position:relative}
+.acb{position:absolute;left:0;right:0;top:calc(100% - 6px);z-index:80;background:#fff;border:1px solid #cfd8e3;border-radius:9px;box-shadow:0 12px 30px rgba(15,40,80,.2);max-height:190px;overflow:auto}
+.acb div{padding:9px 11px;font-size:14px;cursor:pointer;border-bottom:1px solid #f1f4f8;line-height:1.25}
+.acb div:last-child{border-bottom:0}
+.acb div:hover,.acb div.on{background:#eef6ff}
+.acb .sm{display:block;color:#667085;font-size:12px}
+.acw .opt{color:#667085;font-weight:400}
+.crbook{width:100%;margin-top:8px}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
 <script>
@@ -559,7 +586,7 @@ button.main:hover{filter:brightness(1.08)}
  function render(){
   var c=calc(),T=isT();
   var ph=$("shopPhone").value.trim(),em=$("shopEmail").value.trim(),ad=$("shopAddr").value.trim();
-  var cour=$("cour").value,trk=$("trk").value.trim();
+  var cour=courName(),trk=$("trk").value.trim();
   var cn=$("cname").value.trim(),cp=$("cphone").value.trim(),ca=$("caddr").value.trim();
   var lg=T?(logoBW||logo):logo;
   var E=T?["","",""]:["Tel: ","Email: ","Address: "];
@@ -602,6 +629,7 @@ button.main:hover{filter:brightness(1.08)}
   $("sheet").innerHTML=T?"":'<div class="cell"><div class="rot"><div class="paper a4">'+half("Office copy")+'</div></div></div><div class="cell"><div class="rot"><div class="paper a4">'+half("Customer copy")+'</div></div></div>';
   var ds=$("dsum");if(ds)ds.textContent=[$("shop").value,$("inv").value,fmtDate($("date").value)].filter(Boolean).join(" · ");
   var sb=$("sumbox");if(sb)sb.innerHTML='<div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div><div><span>Delivery charge</span><span>৳ '+bn(c.dc)+'</span></div>'+(c.disc?'<div><span>Discount</span><span>− ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Advance received</span><span>− ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="gt"><span>Total</span><span>৳ '+bn(c.total)+'</span></div>';
+  var codEl=$("crcod");if(codEl)codEl.value=c.total;
   if(T)fitSlip();
  }
 
@@ -623,8 +651,8 @@ button.main:hover{filter:brightness(1.08)}
   if(c.disc)L.push("Discount: ৳"+bn(c.disc));
   if(c.adv)L.push("Advance: ৳"+bn(c.adv));
   L.push("Total: ৳"+bn(c.total));
-  if($("cour").value)L.push("");
-  if($("cour").value)L.push("Courier: "+$("cour").value);
+  if(courName())L.push("");
+  if(courName())L.push("Courier: "+courName());
   if($("trk").value.trim())L.push("Tracking code: "+$("trk").value.trim());
   L.push("");L.push($("note").value);
   return L.join("\n");
@@ -640,8 +668,9 @@ button.main:hover{filter:brightness(1.08)}
 
  function resetInvoice(){
   items=[{n:"",q:1,p:0}];
-  ["cname","cphone","caddr","trk"].forEach(function(i){$(i).value=""});
-  $("cour").value="";$("dc").value="";$("disc").value="";$("adv").value="";
+  ["cname","cphone","caddr","trk","crdi","crth","crar"].forEach(function(i){if($(i))$(i).value=""});
+  $("cour").value="";$("dc").value="";$("disc").value="";$("adv").value="";if($("crw"))$("crw").value="0.5";
+  crSync();
   $("inv").value=newInv();$("date").value=today();$("time").value=nowTime();
   renderItems();render();
  }
@@ -718,12 +747,135 @@ function finalizeSale(){
  if(nc.length)w+=" | No cost entered for: "+nc.join(", ")+" (profit will count the full price)";
  msg(w);
 }
+/* ---------- courier booking straight from the invoice ---------- */
+var CRK={steadfast:"Steadfast",pathao:"Pathao",redx:"RedX",paperfly:"Paperfly",courierfast:"Courier Fast"};
+function courName(){var s=$("cour"),o=s.options[s.selectedIndex];return s.value?o.textContent:""}
+function crParent(){try{return window.parent||null}catch(e){return null}}
+function crApiUrl(){var p=crParent();if(p&&p.crUrl)try{return p.crUrl()}catch(e){}try{return(localStorage.getItem("cmb-courier-url")||"").replace(/\/+$/,"")}catch(e){return""}}
+function crApi(path,body){
+ var p=crParent();
+ if(p&&typeof p.crCall==="function")return p.crCall(path,body);
+ var u=crApiUrl();
+ if(!u)return Promise.reject(new Error("Courier is not set up. Open Sales > Courier setup in the POS and save the Worker URL first."));
+ var usr=p&&p.usr;
+ if(!usr||!usr.getIdToken)return Promise.reject(new Error("Please log in to the POS first."));
+ return usr.getIdToken().then(function(t){
+  return fetch(u+path,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:JSON.stringify(body)});
+ }).then(function(r){return r.json().catch(function(){return{ok:false,error:"Bad reply from courier server"}})}).then(function(d){
+  if(!d.ok)throw new Error(d.error||"Courier error");return d;
+ });
+}
+var acCache={};
+function crAreaList(level,parentText,q){
+ var k=$("cour").value;
+ if(!CRK[k]||!crApiUrl())return Promise.resolve([]);
+ var body={courier:k,level:level,q:q||""};
+ if(level==="thana")body.district=parentText||"";
+ if(level==="area"){body.district=$("crdi").value.trim();body.thana=parentText||""}
+ var key=[k,level,body.district||"",body.thana||"",q||""].join("|");
+ if(acCache[key])return Promise.resolve(acCache[key]);
+ return crApi("/areas",body).then(function(d){
+  var a=(d&&d.areas)||[];acCache[key]=a;return a;
+ }).catch(function(){return []});
+}
+function crSuggest(inputId,getList,onPick){
+ var inp=$(inputId);if(!inp)return;
+ var box=inp.parentNode.querySelector(".acb");if(!box)return;
+ var timer=null,items=[],sel=-1;
+ function close(){box.hidden=true;sel=-1}
+ function paint(){
+  if(!items.length){close();return}
+  box.innerHTML=items.map(function(a,i){return '<div data-i="'+i+'"'+(i===sel?' class="on"':"")+'><b>'+esc(a.n)+'</b>'+(a.d?'<span class="sm">'+esc(a.d)+'</span>':"")+'</div>'}).join("");
+  box.hidden=false;
+ }
+ function choose(i){
+  var a=items[i];if(!a)return;
+  inp.value=a.n;close();if(onPick)onPick(a);
+ }
+ inp.addEventListener("input",function(){
+  var v=inp.value.trim();
+  if(timer)clearTimeout(timer);
+  if(!v){close();return}
+  timer=setTimeout(function(){
+   getList(v).then(function(list){items=list||[];sel=items.length?0:-1;paint()});
+  },220);
+ });
+ inp.addEventListener("keydown",function(e){
+  if(box.hidden)return;
+  if(e.key==="ArrowDown"){e.preventDefault();sel=Math.min(items.length-1,sel+1);paint()}
+  else if(e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,sel-1);paint()}
+  else if(e.key==="Enter"){if(sel>=0){e.preventDefault();choose(sel)}}
+  else if(e.key==="Escape"){close()}
+ });
+ inp.addEventListener("blur",function(){setTimeout(close,160)});
+ box.addEventListener("mousedown",function(e){
+  var d=e.target.closest("[data-i]");if(!d)return;
+  e.preventDefault();choose(+d.getAttribute("data-i"));
+ });
+}
+function crSync(){
+ var k=$("cour").value,on=!!CRK[k],cf=on&&k==="courierfast",rx=on&&k==="redx",pa=on&&k==="pathao";
+ $("crcfg").hidden=!on;$("crbook").hidden=!on;
+ $("acdiw").hidden=!cf;$("acthw").hidden=!cf;$("acarw").hidden=!(cf||rx);
+ $("crpathao").hidden=!pa;$("crpathao2").hidden=!pa;
+ $("crth").disabled=!(cf&&$("crdi").value.trim());
+ $("crar").disabled=!(rx||(cf&&$("crth").value.trim()));
+ $("crth").placeholder=(cf&&!$("crdi").value.trim())?"Select district first":"Type to search, e.g. Badda";
+ $("crar").placeholder=rx?"Type to search, e.g. Mirpur":((cf&&!$("crth").value.trim())?"Select thana first":"Type to search (optional)");
+}
+function crAttach(cr,adr){
+ var p=crParent();if(!p||!p.db||!p.db.sa)return;
+ var ref=$("inv").value;
+ var y=p.db.sa.filter(function(x){return x.ref===ref})[0];
+ if(!y)return;
+ y.cr=cr;if(adr)y.ad=adr;
+ if(typeof p.sv==="function")p.sv();
+}
+function crBook(){
+ var k=$("cour").value;if(!CRK[k])return;
+ var trk=$("trk").value.trim();
+ if(trk&&!confirm("Tracking already filled ("+trk+").\nBook another parcel for this invoice?"))return;
+ var c=calc(),name=$("cname").value.trim(),ph=$("cphone").value.trim(),adr=$("caddr").value.trim();
+ if(!name){msg("Enter the customer name first.");$("cname").focus();return}
+ if(!/^01\d{9}$/.test(ph.replace(/\D/g,""))){msg("Enter a valid 11 digit phone number.");$("cphone").focus();return}
+ if(adr.length<10){msg("Enter a full delivery address (at least 10 characters).");$("caddr").focus();return}
+ if(k==="courierfast"&&!$("crdi").value.trim()){msg("Select the district.");$("crdi").focus();return}
+ if(k==="courierfast"&&!$("crth").value.trim()){msg("Select the thana.");$("crth").focus();return}
+ var desc=items.filter(function(i){return i.n}).map(function(i){return i.n+" x"+i.q}).join(", ")||"Items";
+ var o={invoice:$("inv").value,name:name,phone:ph,address:adr,cod:c.total,total:c.total,weight:num("crw")||0.5,note:"",desc:desc};
+ if(k==="courierfast"||k==="redx")o.area=$("crar").value.trim();
+ if(k==="courierfast"){o.district=$("crdi").value.trim();o.thana=$("crth").value.trim()}
+ if(k==="pathao"){o.city=num("crci");o.zone=num("crzo");o.areaId=num("crai")}
+ var b=$("crbook"),old=b.textContent;
+ b.disabled=true;b.textContent="Booking...";
+ crApi("/book",{courier:k,order:o}).then(function(d){
+  var code=String(d.code||d.id||"");
+  $("trk").value=code;
+  finalizeSale();
+  crAttach({c:k,id:d.id,code:d.code,st:d.status||"Sent",ns:d.ns||"pending",at:today()+" "+nowTime(),inv:o.invoice},adr);
+  render();
+  msg("Booked ✔ Tracking "+code+" — it will print on the invoice.");
+  setTimeout(function(){alert("Sent to "+CRK[k]+" ✔\nTracking: "+code+(d.area?"\nArea: "+d.area:""))},80);
+ }).catch(function(e){
+  alert("Courier error: "+(e&&e.message?e.message:e));
+ }).then(function(){b.disabled=false;b.textContent=old});
+}
+$("cour").addEventListener("change",crSync);
+$("crdi").addEventListener("input",crSync);
+$("crth").addEventListener("input",crSync);
+crSuggest("crdi",function(q){return crAreaList("district","",q)},function(){$("crth").value="";$("crar").value="";crSync()});
+crSuggest("crth",function(q){return crAreaList("thana",$("crdi").value.trim(),q)},function(){$("crar").value="";crSync()});
+crSuggest("crar",function(q){return crAreaList("area",$("crth").value.trim(),q)},null);
+$("crbook").addEventListener("click",crBook);
+crSync();
 ["print","pdf","copy"].forEach(function(k){$(k).addEventListener("click",finalizeSale)});
 // POS handoff
 try{var ho=load("pos-handoff");if(ho){var H=JSON.parse(ho);linked=H.sid||0;try{localStorage.removeItem("pos-handoff")}catch(e){}
  if(H.it&&H.it.length)items=H.it;
  $("cname").value=H.n||"";$("cphone").value=H.ph||"";
  if(H.adv)$("adv").value=H.adv;
+ if(H.ref)$("inv").value=H.ref;
+ if(H.cr&&H.cr.c&&CRK[H.cr.c]){$("cour").value=H.cr.c;$("trk").value=H.cr.code||H.cr.id||"";crSync()}
  renderItems();render();}}catch(e){}
 function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show shop info":"Hide shop info";$("toggleShop").setAttribute("aria-expanded",h?"false":"true")}
  setHide(load("cmb_invoice_hide")==="1");
@@ -871,7 +1023,7 @@ function ld(){try{db=JSON.parse(localStorage.getItem(K))}catch(e){}if(!db)db={p:
 function invSrc(){return $("isrc").textContent.replace(/<\\\/script/g,"</script").replace(/<\\!--/g,"<!--")+"\n<!-- "+Date.now()+" -->"}
 function inv(x){
  if(!x)return;
- try{localStorage.setItem("pos-handoff",JSON.stringify({n:(x.cn=="ওয়াক-ইন কাস্টমার"||x.cn=="Walk-in customer")?"":x.cn,ph:x.cp||"",it:x.it.map(function(i){return{n:i.name,q:i.qty,p:i.price,c:i.cost}}),adv:x.pd,sid:x.id}))}catch(e){}
+ try{localStorage.setItem("pos-handoff",JSON.stringify({n:(x.cn=="ওয়াক-ইন কাস্টমার"||x.cn=="Walk-in customer")?"":x.cn,ph:x.cp||"",it:x.it.map(function(i){return{n:i.name,q:i.qty,p:i.price,c:i.cost}}),adv:x.pd,sid:x.id,ref:x.ref||"",cr:x.cr||null}))}catch(e){}
  ifl=1;$("ifr").srcdoc=invSrc();tab="i";render();
 }
 var fb=window.firebase,usr=null,FS=null,AU=null,logs=[],unsub=[],last={},rd={},mig=0;
