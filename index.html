@@ -193,7 +193,13 @@ button svg{display:block}
 .ret-row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center;margin-bottom:8px}
 .ret-row input{margin:0}
 </style>
-</head>
+<style>:root{--pr:#1d4ed8;--accent:#1d4ed8;--ok:#15803d;--wr:#dc2626}h2{color:#1d4ed8}button:not(.g):not(.nav button){background-color:#1d4ed8}
+.nav{border-top:4px solid #dc2626!important}.nav button.on{background:#1d4ed8!important;color:#fff!important}
+.gr .cd{border-top-color:#1d4ed8}.gr .cd:nth-child(3n+2){border-top-color:#dc2626}.gr .cd:nth-child(3n){border-top-color:#15803d}
+.bal{background:#15803d;color:#fff;border-radius:16px;padding:16px;margin:0 0 12px}.bal b{display:block;font-size:28px}
+@media(max-width:899px){body{padding:14px 10px 20px 82px!important}
+.nav{left:0!important;top:0!important;bottom:0!important;transform:none!important;width:72px!important;border-radius:0!important;display:flex!important;flex-direction:column;overflow-y:auto;padding:calc(8px + env(safe-area-inset-top,0px)) 5px!important}
+.nav button{flex:none!important;width:100%;margin-bottom:6px;font-size:10.5px}}</style></head>
 <body>
 <div id="v"></div>
 <div id="m"></div>
@@ -410,7 +416,10 @@ button.main:hover{filter:brightness(1.08)}
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Invoice">
 <link rel="apple-touch-icon" href="icon-192.png">
-</head>
+<style>:root{--pr:#1d4ed8;--accent:#1d4ed8;--ok:#15803d;--wr:#dc2626}h1,legend{color:#1d4ed8}fieldset{border-top:3px solid #15803d}
+.actions .main{background:#1d4ed8;color:#fff}#pdf{background:#dc2626;color:#fff}
+#crbook{width:100%;padding:15px;margin-top:12px;border:0;border-radius:14px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#dc2626,#1d4ed8,#15803d);box-shadow:0 8px 20px rgba(29,78,216,.3)}
+.adot{display:none;width:11px;height:11px;border-radius:50%;margin-left:6px;background:#16a34a;vertical-align:middle}.adot.ok{display:inline-block;background:#16a34a}.adot.warn{display:inline-block;background:#f59e0b}</style><style>#dcp{display:flex;gap:6px;margin-bottom:6px}#dcp button{flex:1;padding:10px 4px;font-weight:700;border:2px solid #1d4ed8;border-radius:10px;background:#fff;color:#1d4ed8}#dcp button.on{background:#15803d;border-color:#15803d;color:#fff}</style></head>
 <body>
 <div class="wrap">
  <div class="panel noprint">
@@ -450,38 +459,23 @@ button.main:hover{filter:brightness(1.08)}
   </details>
   <div class="lay">
    <div class="lm">
-<fieldset class="card">
-   <legend>Customer</legend>
-   <div class="two"><div><label for="cname">Name</label><input id="cname"></div><div><label for="cphone">Phone</label><input id="cphone" inputmode="tel"></div></div>
-   <label for="caddr">Address</label><textarea id="caddr" rows="2"></textarea>
-  </fieldset>
-    <div class="card grp">
-<fieldset>
-   <legend>Product</legend>
-   <div id="items"></div><datalist id="pdl"></datalist>
-   <button type="button" id="add">+ Add product</button>
-   <button type="button" id="scanBtn">Scan barcode</button>
-  </fieldset>
-<fieldset>
-   <legend>Billing</legend>
-   <label for="dc">Delivery charge</label><input id="dc" type="number" min="0" inputmode="numeric">
-   <div class="two">
-    <div><label for="disc">Discount</label><input id="disc" type="number" min="0" inputmode="numeric"></div>
-    <div><label for="adv">Advance received</label><input id="adv" type="number" min="0" inputmode="numeric"></div>
-   </div>
-   <div id="sumbox" class="sumbox"></div>
-  </fieldset>
+<div class="card grp">
 <fieldset>
    <legend>Courier</legend>
    <div class="two">
     <div><label for="cour">Courier</label>
-     <select id="cour"><option value="">Select</option><option value="steadfast">Steadfast</option><option value="pathao">Pathao</option><option value="redx">RedX</option><option value="paperfly">Paperfly</option><option value="courierfast">Courier Fast</option><option value="other">Other</option></select></div>
+     <select id="cour"><option value="">Select</option><option value="steadfast">Steadfast</option><option value="pathao">Pathao</option><option value="carrybee">Carrybee</option><option value="redx">RedX</option><option value="paperfly">Paperfly</option><option value="courierfast">Courier Fast</option><option value="other">Other</option><option value="cash">Cash Sale</option></select></div>
     <div><label for="trk">Tracking code</label><input id="trk"></div>
    </div>
-   <div id="crcfg" hidden>
+  </fieldset>
+<fieldset>
+   <legend>Customer</legend>
+   <div class="two"><div><label for="cname">Name</label><input id="cname"></div><div><label for="cphone">Phone</label><input id="cphone" inputmode="tel"></div></div>
+   <label for="caddr">Address <span id="adot"></span></label><textarea id="caddr" rows="2" placeholder="যেমন: মির্জাগঞ্জ, পটুয়াখালী / e.g. Badda, Dhaka"></textarea>
+  <div id="crcfg" hidden>
     <div class="two">
-     <div class="acw" id="acdiw"><label for="crdi">District</label><input id="crdi" autocomplete="off" placeholder="Type to search, e.g. Dhaka"><div class="acb" hidden></div></div>
-     <div class="acw" id="acthw"><label for="crth">Thana</label><input id="crth" autocomplete="off" disabled placeholder="Select district first"><div class="acb" hidden></div></div>
+     <div class="acw" id="acdiw"><label for="crdi">District <span id="crdidot" class="adot"></span></label><input id="crdi" autocomplete="off" placeholder="Type to search, e.g. Dhaka / ঢাকা"><div class="acb" hidden></div><div class="acsug" id="crdisug" hidden></div></div>
+     <div class="acw" id="acthw"><label for="crth">Thana <span id="crthdot" class="adot"></span></label><input id="crth" autocomplete="off" disabled placeholder="Select district first"><div class="acb" hidden></div><div class="acsug" id="crthsug" hidden></div></div>
     </div>
     <div class="acw" id="acarw"><label for="crar">Area <span class="opt">(optional)</span></label><input id="crar" autocomplete="off" disabled placeholder="Select thana first"><div class="acb" hidden></div></div>
     <div class="two" id="crpathao" hidden>
@@ -494,8 +488,24 @@ button.main:hover{filter:brightness(1.08)}
      <div><label for="crcod">COD (৳)</label><input id="crcod" type="number" readonly></div>
     </div>
    </div>
-   <button type="button" id="crbook" class="crbook" hidden>🚚 Book courier &amp; fill tracking</button>
   </fieldset>
+<fieldset>
+   <legend>Billing</legend>
+   <label for="dc">Delivery charge</label><div id="dcp"><button type="button" data-v="70">ISD ৳70</button><button type="button" data-v="100">SSD ৳100</button><button type="button" data-v="150">OSD ৳150</button></div><input id="dc" type="number" min="0" inputmode="numeric">
+   <div class="two">
+    <div><label for="disc">Discount</label><input id="disc" type="number" min="0" inputmode="numeric"></div>
+    <div><label for="adv">Advance received</label><input id="adv" type="number" min="0" inputmode="numeric"></div>
+   </div>
+   
+  </fieldset>
+<fieldset>
+   <legend>Product</legend>
+   <div id="items"></div><datalist id="pdl"></datalist>
+   <button type="button" id="add">+ Add product</button>
+   <button type="button" id="scanBtn">Scan barcode</button>
+  </fieldset>
+<div id="sumbox" class="sumbox"></div>
+   <button type="button" id="crbook" class="crbook" hidden>🚚 Book courier parcel</button>
     </div>
    </div>
    <div class="ls">
@@ -506,8 +516,8 @@ button.main:hover{filter:brightness(1.08)}
   <p class="hint" id="thermalHint" hidden>Thermal printing: pick your thermal printer, set Margins = None, Scale = 100%, and untick "Headers and footers".</p>
 
   <div class="actions" style="margin-top:12px">
-   <button type="button" class="main" id="pdf">Download PDF</button>
-   <button type="button" id="print">Print</button>
+   <button type="button" class="main" id="print">Print</button>
+   <button type="button" id="pdf">Download PDF</button>
    <button type="button" id="copy">Copy text for Messenger</button>
    <button type="button" id="reset">New invoice</button>
   </div>
@@ -531,6 +541,8 @@ button.main:hover{filter:brightness(1.08)}
 .acb .sm{display:block;color:#667085;font-size:12px}
 .acw .opt{color:#667085;font-weight:400}
 .crbook{width:100%;margin-top:8px}
+.acsug{margin-top:4px;font-size:12px;color:#b45309;line-height:1.5}
+.acsug button{display:inline-block;padding:1px 7px;margin-left:3px;border:1px solid #f1c27d;border-radius:99px;background:#fff7ed;color:#9a3412;font:inherit;font-weight:700;cursor:pointer}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
@@ -570,6 +582,7 @@ button.main:hover{filter:brightness(1.08)}
  function calc(){
   var sub=0;items.forEach(function(it){sub+=(+it.q||0)*(+it.p||0)});
   var dc=num("dc"),disc=num("disc"),adv=num("adv");
+  [].forEach.call($("dcp").children,function(b){b.className=+b.getAttribute("data-v")===dc?"on":""});
   var total=Math.max(0,sub+dc-disc-adv);
   return{sub:sub,dc:dc,disc:disc,adv:adv,total:total,due:Math.max(0,total-adv)};
  }
@@ -670,6 +683,7 @@ button.main:hover{filter:brightness(1.08)}
   items=[{n:"",q:1,p:0}];
   ["cname","cphone","caddr","trk","crdi","crth","crar"].forEach(function(i){if($(i))$(i).value=""});
   $("cour").value="";$("dc").value="";$("disc").value="";$("adv").value="";if($("crw"))$("crw").value="0.5";
+  lastDetect={};autoD="";autoT="";crShowSug({});
   crSync();
   $("inv").value=newInv();$("date").value=today();$("time").value=nowTime();
   renderItems();render();
@@ -734,7 +748,7 @@ function finalizeSale(){
  var miss=[],low=[],nc=[];
  var it=L.map(function(i){var x=findP(i.n);if(!x)miss.push(i.n);else if(x.stock<i.q)low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);return{id:x?x.id:0,name:i.n,qty:+i.q,price:+i.p||0,cost:x?x.cost:(+i.c||0)}});
  var sub=0;it.forEach(function(i){sub+=i.qty*i.price});
- var t=Math.max(0,sub-num("disc")),pd=Math.min(num("adv"),t);
+ var t=Math.max(0,sub-num("disc")),pd=$("cour").value==="cash"?t:Math.min(num("adv"),t);
  var nm=$("cname").value.trim(),ph=$("cphone").value.trim();
  var c=p.db.c.filter(function(x){return(nm&&x.name&&x.name.toLowerCase()===nm.toLowerCase())||(ph&&x.ph&&x.ph===ph)})[0];
  if(c&&pd<t)c.due=(+c.due||0)+(t-pd);
@@ -748,7 +762,14 @@ function finalizeSale(){
  msg(w);
 }
 /* ---------- courier booking straight from the invoice ---------- */
-var CRK={steadfast:"Steadfast",pathao:"Pathao",redx:"RedX",paperfly:"Paperfly",courierfast:"Courier Fast"};
+var CRK={carrybee:"Carrybee",steadfast:"Steadfast",pathao:"Pathao",redx:"RedX",paperfly:"Paperfly",courierfast:"Courier Fast"};
+function crPaintBtn(k){
+ k=k==null?$("cour").value:k;
+ var bt=$("crbook");if(!bt)return;
+ var cash=k==="cash";
+ if(!bt.disabled)bt.textContent=cash?"\uD83D\uDCB5 Save cash sale":"\uD83D\uDE9A Book courier parcel";
+ bt.hidden=!CRK[k]&&!cash;
+}
 function courName(){var s=$("cour"),o=s.options[s.selectedIndex];return s.value?o.textContent:""}
 function crParent(){try{return window.parent||null}catch(e){return null}}
 function crApiUrl(){var p=crParent();if(p&&p.crUrl)try{return p.crUrl()}catch(e){}try{return(localStorage.getItem("cmb-courier-url")||"").replace(/\/+$/,"")}catch(e){return""}}
@@ -785,7 +806,7 @@ function crSuggest(inputId,getList,onPick){
  function close(){box.hidden=true;sel=-1}
  function paint(){
   if(!items.length){close();return}
-  box.innerHTML=items.map(function(a,i){return '<div data-i="'+i+'"'+(i===sel?' class="on"':"")+'><b>'+esc(a.n)+'</b>'+(a.d?'<span class="sm">'+esc(a.d)+'</span>':"")+'</div>'}).join("");
+  box.innerHTML=items.map(function(a,i){return '<div data-i="'+i+'"'+(i===sel?' class="on"':"")+'><b>'+esc(a.l||a.n)+'</b>'+(a.d?'<span class="sm">'+esc(a.d)+'</span>':"")+'</div>'}).join("");
   box.hidden=false;
  }
  function choose(i){
@@ -815,13 +836,17 @@ function crSuggest(inputId,getList,onPick){
 }
 function crSync(){
  var k=$("cour").value,on=!!CRK[k],cf=on&&k==="courierfast",rx=on&&k==="redx",pa=on&&k==="pathao";
- $("crcfg").hidden=!on;$("crbook").hidden=!on;
- $("acdiw").hidden=!cf;$("acthw").hidden=!cf;$("acarw").hidden=!(cf||rx);
+ $("crcfg").hidden=!on;
+ var cash=k==="cash",bt=$("crbook"),col={pathao:"#dc2626",steadfast:"#15803d",carrybee:"#facc15",redx:"#800000",courierfast:"#2563eb",paperfly:"#001f5b",cash:"#ffffff"}[k];
+ bt.hidden=!on&&!cash;
+ if(col){bt.style.setProperty("background",col,"important");bt.style.setProperty("color",cash||k==="carrybee"?"#111":"#fff","important");bt.style.border=cash?"2px solid #94a3b8":"0"}
+ $("acdiw").hidden=!on;$("acthw").hidden=!on;$("acarw").hidden=!(cf||rx);
  $("crpathao").hidden=!pa;$("crpathao2").hidden=!pa;
  $("crth").disabled=!(cf&&$("crdi").value.trim());
  $("crar").disabled=!(rx||(cf&&$("crth").value.trim()));
- $("crth").placeholder=(cf&&!$("crdi").value.trim())?"Select district first":"Type to search, e.g. Badda";
+ $("crth").placeholder=(cf&&!$("crdi").value.trim())?"Select district first":"Type to search, e.g. Badda / বাড্ডা";
  $("crar").placeholder=rx?"Type to search, e.g. Mirpur":((cf&&!$("crth").value.trim())?"Select thana first":"Type to search (optional)");
+ crPaintBtn(k);crDots();
 }
 function crAttach(cr,adr){
  var p=crParent();if(!p||!p.db||!p.db.sa)return;
@@ -832,7 +857,15 @@ function crAttach(cr,adr){
  if(typeof p.sv==="function")p.sv();
 }
 function crBook(){
- var k=$("cour").value;if(!CRK[k])return;
+ var k=$("cour").value;
+ if(k==="cash"){
+  var ref=$("inv").value,P=POS();
+  if(!P){msg("Open this from the POS to save the sale.");return}
+  if(P.db.sa.some(function(x){return x.ref===ref})){msg("This invoice is already saved.");return}
+  if(!items.some(function(i){return i.n&&(+i.q)>0})){msg("Add a product first.");return}
+  finalizeSale();return;
+ }
+ if(!CRK[k])return;
  var trk=$("trk").value.trim();
  if(trk&&!confirm("Tracking already filled ("+trk+").\nBook another parcel for this invoice?"))return;
  var c=calc(),name=$("cname").value.trim(),ph=$("cphone").value.trim(),adr=$("caddr").value.trim();
@@ -844,9 +877,10 @@ function crBook(){
  var desc=items.filter(function(i){return i.n}).map(function(i){return i.n+" x"+i.q}).join(", ")||"Items";
  var o={invoice:$("inv").value,name:name,phone:ph,address:adr,cod:c.total,total:c.total,weight:num("crw")||0.5,note:"",desc:desc};
  if(k==="courierfast"||k==="redx")o.area=$("crar").value.trim();
+ o.district=$("crdi").value.trim();o.thana=$("crth").value.trim();
  if(k==="courierfast"){o.district=$("crdi").value.trim();o.thana=$("crth").value.trim()}
  if(k==="pathao"){o.city=num("crci");o.zone=num("crzo");o.areaId=num("crai")}
- var b=$("crbook"),old=b.textContent;
+ var b=$("crbook");
  b.disabled=true;b.textContent="Booking...";
  crApi("/book",{courier:k,order:o}).then(function(d){
   var code=String(d.code||d.id||"");
@@ -858,13 +892,196 @@ function crBook(){
   setTimeout(function(){alert("Sent to "+CRK[k]+" ✔\nTracking: "+code+(d.area?"\nArea: "+d.area:""))},80);
  }).catch(function(e){
   alert("Courier error: "+(e&&e.message?e.message:e));
- }).then(function(){b.disabled=false;b.textContent=old});
+ }).then(function(){b.disabled=false;crPaintBtn(k)});
 }
+/* ---------- local district / thana detection (offline, with spelling hints) ---------- */
+var BDBN={"Bagerhat":{"d":"বাগেরহাট","t":["বাগেরহাট সদর","চিতলমারী","ফকিরহাট","কচুয়া","মোল্লাহাট","মোংলা","মোড়েলগঞ্জ","রামপাল","শরণখোলা"]},"Bandarban":{"d":"বান্দরবান","t":["আলীকদম","বান্দরবান সদর","লামা","নাইক্ষ্যংছড়ি","রোয়াংছড়ি","রুমা","থানচি"]},"Barguna":{"d":"বরগুনা","t":["আমতলী","বামনা","বরগুনা সদর","বেতাগী","পাথরঘাটা","তালতলি"]},"Barishal":{"d":"বরিশাল","t":["আগৈলঝাড়া","বাবুগঞ্জ","বাকেরগঞ্জ","বানারীপাড়া","বরিশাল সদর","গৌরনদী","হিজলা","মেহেন্দিগঞ্জ","মুলাদী","উজিরপুর"]},"Bhola":{"d":"ভোলা","t":["ভোলা সদর","বোরহানউদ্দিন","চরফ্যাশন","দৌলতখান","লালমোহন","মনপুরা","তজুমদ্দিন"]},"Bogura":{"d":"বগুড়া","t":["আদমদিঘি","বগুড়া সদর","ধুনট","দুপচাচিঁয়া","গাবতলী","কাহালু","মোকামতলা","নন্দিগ্রাম","শাহজাহানপুর","সারিয়াকান্দি","শেরপুর","শিবগঞ্জ","সোনাতলা"]},"Brahmanbaria":{"d":"ব্রাহ্মণবাড়িয়া","t":["আখাউড়া","আশুগঞ্জ","বাঞ্ছারামপুর","বিজয়নগর","ব্রাহ্মণবাড়িয়া সদর","কসবা","নবীনগর","নাসিরনগর","সরাইল"]},"Chandpur":{"d":"চাঁদপুর","t":["চাঁদপুর সদর","ফরিদগঞ্জ","হাইমচর","হাজীগঞ্জ","কচুয়া","মতলব দক্ষিণ","মতলব উত্তর","শাহরাস্তি"]},"Chapainawabganj":{"d":"চাঁপাইনবাবগঞ্জ","t":["ভোলাহাট","চাঁপাইনবাবগঞ্জ সদর","গোমস্তাপুর","নাচোল","শিবগঞ্জ"]},"Chattogram":{"d":"চট্টগ্রাম","t":["আনোয়ারা","বন্দর","বাঁশখালী","বায়েজিদ","বোয়ালখালী","চন্দনাইশ","চান্দগাঁও","ডবল মুরিং","ফটিকছড়ি","হালিশহর","হাটহাজারী","কর্ণফুলী","কোতোয়ালী","লোহাগাড়া","মীরসরাই","পাহাড়তলী","পাঁচলাইশ","পটিয়া","রাঙ্গুনিয়া","রাউজান","সন্দ্বীপ","সাতকানিয়া","সীতাকুণ্ড"]},"Chuadanga":{"d":"চুয়াডাঙ্গা","t":["আলমডাঙ্গা","চুয়াডাঙ্গা সদর","দামুড়হুদা","জীবননগর"]},"Cox\u0027s Bazar":{"d":"কক্সবাজার","t":["চকরিয়া","কক্সবাজার সদর","ঈদগাঁও","কুতুবদিয়া","মহেশখালী","পেকুয়া","রামু","টেকনাফ","উখিয়া"]},"Cumilla":{"d":"কুমিল্লা","t":["বরুড়া","ব্রাহ্মণপাড়া","বুড়িচং","চান্দিনা","চৌদ্দগ্রাম","কুমিল্লা সদর","কুমিল্লা সদর দক্ষিণ","দাউদকান্দি","দেবিদ্বার","হোমনা","লাকসাম","লালমাই","মেঘনা","মনোহরগঞ্জ","মুরাদনগর","নাঙ্গলকোট","তিতাস"]},"Dhaka":{"d":"ঢাকা","t":["আদাবর","বাড্ডা","বনানী","বংশাল","ক্যান্টনমেন্ট","চকবাজার","দক্ষিণখান","দারুস সালাম","ডেমরা","ধামরাই","ধানমন্ডি","দোহার","গেন্ডারিয়া","গুলশান","হাজারীবাগ","যাত্রাবাড়ী","কদমতলী","কাফরুল","কলাবাগান","কামরাঙ্গীরচর","কেরাণীগঞ্জ","খিলগাঁও","খিলক্ষেত","কোতোয়ালী","লালবাগ","মিরপুর","মোহাম্মদপুর","মতিঝিল","নবাবগঞ্জ","নিউ মার্কেট","পল্লবী","পল্টন","রমনা","রামপুরা","সবুজবাগ","সাভার","শাহ আলী","শাহবাগ","শেরেবাংলা নগর","শ্যামপুর","সূত্রাপুর","তেজগাঁও","তুরাগ","উত্তরা","উত্তরখান","ভাটারা","ওয়ারী"]},"Dinajpur":{"d":"দিনাজপুর","t":["বিরল","বিরামপুর","বীরগঞ্জ","বোচাগঞ্জ","চিরিরবন্দর","দিনাজপুর সদর","ঘোড়াঘাট","হাকিমপুর","কাহারোল","খানসামা","নবাবগঞ্জ","পার্বতীপুর","ফুলবাড়ী"]},"Faridpur":{"d":"ফরিদপুর","t":["আলফাডাঙ্গা","ভাঙ্গা","বোয়ালমারী","চরভদ্রাসন","ফরিদপুর সদর","মধুখালী","নগরকান্দা","সদরপুর","সালথা"]},"Feni":{"d":"ফেনী","t":["ছাগলনাইয়া","দাগনভূঞা","ফেনী সদর","ফুলগাজী","পরশুরাম","সোনাগাজী"]},"Gaibandha":{"d":"গাইবান্ধা","t":["ফুলছড়ি","গাইবান্ধা সদর","গোবিন্দগঞ্জ","পলাশবাড়ী","সাদুল্লাপুর","সাঘাটা","সুন্দরগঞ্জ"]},"Gazipur":{"d":"গাজীপুর","t":["গাজীপুর সদর","কালিয়াকৈর","কালিয়াকৈর","কালীগঞ্জ","কাপাসিয়া","শ্রীপুর","শ্রীপুর","টঙ্গী","টঙ্গী পূর্ব","টঙ্গী পশ্চিম"]},"Gopalganj":{"d":"গোপালগঞ্জ","t":["গোপালগঞ্জ সদর","কাশিয়ানী","কোটালীপাড়া","মুকসুদপুর","টুংগীপাড়া"]},"Habiganj":{"d":"হবিগঞ্জ","t":["আজমিরীগঞ্জ","বাহুবল","বানিয়াচং","চুনারুঘাট","হবিগঞ্জ সদর","লাখাই","মাধবপুর","নবীগঞ্জ","শায়েস্তাগঞ্জ"]},"Jamalpur":{"d":"জামালপুর","t":["বকশীগঞ্জ","দেওয়ানগঞ্জ","ইসলামপুর","জামালপুর সদর","মাদারগঞ্জ","মেলান্দহ","সরিষাবাড়ী"]},"Jashore":{"d":"যশোর","t":["অভয়নগর","বাঘারপাড়া","চৌগাছা","যশোর সদর","ঝিকরগাছা","কেশবপুর","মণিরামপুর","শার্শা"]},"Jhalokati":{"d":"ঝালকাঠি","t":["ঝালকাঠি সদর","কাঠালিয়া","নলছিটি","রাজাপুর"]},"Jhenaidah":{"d":"ঝিনাইদহ","t":["হরিণাকুন্ডু","ঝিনাইদহ সদর","কালীগঞ্জ","কোটচাঁদপুর","মহেশপুর","শৈলকুপা"]},"Joypurhat":{"d":"জয়পুরহাট","t":["আক্কেলপুর","জয়পুরহাট সদর","কালাই","ক্ষেতলাল","পাঁচবিবি"]},"Khagrachhari":{"d":"খাগড়াছড়ি","t":["দিঘীনালা","গুইমারা","খাগড়াছড়ি সদর","লক্ষ্মীছড়ি","মহালছড়ি","মানিকছড়ি","মাটিরাঙ্গা","পানছড়ি","রামগড়"]},"Khulna":{"d":"খুলনা","t":["বটিয়াঘাটা","দাকোপ","দৌলতপুর","দিঘলিয়া","ডুমুরিয়া","খুলনা সদর","কয়রা","পাইকগাছা","ফুলতলা","রূপসা","সোনাডাঙ্গা","তেরখাদা"]},"Kishoreganj":{"d":"কিশোরগঞ্জ","t":["অষ্টগ্রাম","বাজিতপুর","ভৈরব","হোসেনপুর","ইটনা","করিমগঞ্জ","কটিয়াদী","কিশোরগঞ্জ সদর","কুলিয়ারচর","মিঠামইন","নিকলী","পাকুন্দিয়া","তাড়াইল"]},"Kurigram":{"d":"কুড়িগ্রাম","t":["ভুরুঙ্গামারী","চর রাজিবপুর","চিলমারী","কুড়িগ্রাম সদর","নাগেশ্বরী","ফুলবাড়ী","রাজারহাট","রৌমারী","উলিপুর"]},"Kushtia":{"d":"কুষ্টিয়া","t":["ভেড়ামারা","দৌলতপুর","খোকসা","কুমারখালী","কুষ্টিয়া সদর","মিরপুর"]},"Lakshmipur":{"d":"লক্ষ্মীপুর","t":["কমলনগর","লক্ষ্মীপুর সদর","রায়পুর","রামগঞ্জ","রামগতি"]},"Lalmonirhat":{"d":"লালমনিরহাট","t":["আদিতমারী","হাতীবান্ধা","কালীগঞ্জ","লালমনিরহাট সদর","পাটগ্রাম"]},"Madaripur":{"d":"মাদারীপুর","t":["ডাসার","কালকিনি","মাদারীপুর সদর","রাজৈর","শিবচর"]},"Magura":{"d":"মাগুরা","t":["মাগুরা সদর","মহম্মদপুর","শালিখা","শ্রীপুর"]},"Manikganj":{"d":"মানিকগঞ্জ","t":["দৌলতপুর","ঘিওর","হরিরামপুর","মানিকগঞ্জ সদর","সাটুরিয়া","শিবালয়","সিংগাইর"]},"Meherpur":{"d":"মেহেরপুর","t":["গাংনী","মেহেরপুর সদর","মুজিবনগর"]},"Moulvibazar":{"d":"মৌলভীবাজার","t":["বড়লেখা","জুড়ী","কমলগঞ্জ","কুলাউড়া","মৌলভীবাজার সদর","রাজনগর","শ্রীমঙ্গল"]},"Munshiganj":{"d":"মুন্সিগঞ্জ","t":["গজারিয়া","লৌহজং","মুন্সিগঞ্জ সদর","সিরাজদিখান","শ্রীনগর","টংগীবাড়ি"]},"Mymensingh":{"d":"ময়মনসিংহ","t":["ভালুকা","ধোবাউড়া","ফুলবাড়ীয়া","গফরগাঁও","গৌরীপুর","হালুয়াঘাট","ঈশ্বরগঞ্জ","মুক্তাগাছা","ময়মনসিংহ সদর","নান্দাইল","ফুলপুর","তারাকান্দা","ত্রিশাল"]},"Naogaon":{"d":"নওগাঁ","t":["আত্রাই","বদলগাছী","ধামইরহাট","মান্দা","মহাদেবপুর","নওগাঁ সদর","নিয়ামতপুর","পত্নিতলা","পোরশা","রাণীনগর","সাপাহার"]},"Narail":{"d":"নড়াইল","t":["কালিয়া","লোহাগড়া","নড়াইল সদর"]},"Narayanganj":{"d":"নারায়ণগঞ্জ","t":["আড়াইহাজার","বন্দর","ফতুল্লা","নারায়নগঞ্জ সদর","রূপগঞ্জ","সিদ্ধিরগঞ্জ","সিদ্ধিরগঞ্জ","সোনারগাঁ"]},"Narsingdi":{"d":"নরসিংদী","t":["বেলাবো","মনোহরদী","নরসিংদী সদর","পলাশ","রায়পুরা","শিবপুর"]},"Natore":{"d":"নাটোর","t":["বাগাতিপাড়া","বড়াইগ্রাম","গুরুদাসপুর","লালপুর","নলডাঙ্গা","নাটোর সদর","সিংড়া"]},"Netrokona":{"d":"নেত্রকোণা","t":["আটপাড়া","বারহাট্টা","দুর্গাপুর","কলমাকান্দা","কেন্দুয়া","খালিয়াজুরী","মদন","মোহনগঞ্জ","নেত্রকোণা সদর","পূর্বধলা"]},"Nilphamari":{"d":"নীলফামারী","t":["ডিমলা","ডোমার","জলঢাকা","কিশোরগঞ্জ","নীলফামারী সদর","সৈয়দপুর"]},"Noakhali":{"d":"নোয়াখালী","t":["বেগমগঞ্জ","চাটখিল","কোম্পানীগঞ্জ","হাতিয়া","কবিরহাট","নোয়াখালী সদর","সেনবাগ","সোনাইমুড়ী","সুবর্ণচর"]},"Pabna":{"d":"পাবনা","t":["আটঘরিয়া","বেড়া","ভাঙ্গুড়া","চাটমোহর","ফরিদপুর","ঈশ্বরদী","পাবনা সদর","সাঁথিয়া","সুজানগর"]},"Panchagarh":{"d":"পঞ্চগড়","t":["আটোয়ারী","বোদা","দেবীগঞ্জ","পঞ্চগড় সদর","তেঁতুলিয়া"]},"Patuakhali":{"d":"পটুয়াখালী","t":["বাউফল","দশমিনা","দুমকি","গলাচিপা","কলাপাড়া","মির্জাগঞ্জ","পটুয়াখালী সদর","রাঙ্গাবালী"]},"Pirojpur":{"d":"পিরোজপুর","t":["ভান্ডারিয়া","কাউখালী","মঠবাড়ীয়া","নাজিরপুর","নেছারাবাদ","পিরোজপুর সদর","জিয়ানগর"]},"Rajbari":{"d":"রাজবাড়ী","t":["বালিয়াকান্দি","গোয়ালন্দ","কালুখালী","পাংশা","রাজবাড়ী সদর"]},"Rajshahi":{"d":"রাজশাহী","t":["বাঘা","বাগমারা","বোয়ালিয়া","চারঘাট","দুর্গাপুর","গোদাগাড়ী","মোহনপুর","পবা","পুঠিয়া","রাজপাড়া","তানোর"]},"Rangamati":{"d":"রাঙ্গামাটি","t":["বাঘাইছড়ি","বরকল","বিলাইছড়ি","জুরাছড়ি","কাপ্তাই","কাউখালী","লংগদু","নানিয়ারচর","রাজস্থলী","রাঙ্গামাটি সদর"]},"Rangpur":{"d":"রংপুর","t":["বদরগঞ্জ","গংগাচড়া","কাউনিয়া","মিঠাপুকুর","পীরগাছা","পীরগঞ্জ","রংপুর সদর","তারাগঞ্জ"]},"Satkhira":{"d":"সাতক্ষীরা","t":["আশাশুনি","দেবহাটা","কলারোয়া","কালিগঞ্জ","সাতক্ষীরা সদর","শ্যামনগর","তালা"]},"Shariatpur":{"d":"শরীয়তপুর","t":["ভেদরগঞ্জ","ডামুড্যা","গোসাইরহাট","জাজিরা","নড়িয়া","শরিয়তপুর সদর"]},"Sherpur":{"d":"শেরপুর","t":["ঝিনাইগাতী","নকলা","নালিতাবাড়ী","শেরপুর সদর","শ্রীবরদী"]},"Sirajganj":{"d":"সিরাজগঞ্জ","t":["বেলকুচি","চৌহালি","কামারখন্দ","কাজীপুর","রায়গঞ্জ","শাহজাদপুর","সিরাজগঞ্জ সদর","তাড়াশ","উল্লাপাড়া"]},"Sunamganj":{"d":"সুনামগঞ্জ","t":["বিশ্বম্ভরপুর","ছাতক","দিরাই","ধর্মপাশা","দোয়ারাবাজার","জগন্নাথপুর","জামালগঞ্জ","মধ্যনগর","শান্তিগঞ্জ","শাল্লা","সুনামগঞ্জ সদর","তাহিরপুর"]},"Sylhet":{"d":"সিলেট","t":["বালাগঞ্জ","বিয়ানীবাজার","বিশ্বনাথ","কোম্পানীগঞ্জ","দক্ষিণ সুরমা","ফেঞ্চুগঞ্জ","গোলাপগঞ্জ","গোয়াইনঘাট","জৈন্তাপুর","কানাইঘাট","ওসমানী নগর","সিলেট সদর","জকিগঞ্জ"]},"Tangail":{"d":"টাঙ্গাইল","t":["বাসাইল","ভূঞাপুর","দেলদুয়ার","ধনবাড়ী","ঘাটাইল","গোপালপুর","কালিহাতী","মধুপুর","মির্জাপুর","নাগরপুর","সখিপুর","টাঙ্গাইল সদর"]},"Thakurgaon":{"d":"ঠাকুরগাঁও","t":["বালিয়াডাঙ্গী","হরিপুর","পীরগঞ্জ","রাণীশংকৈল","ঠাকুরগাঁও সদর"]}};
+var BD={"Bagerhat":["Bagerhat Sadar","Chitalmari","Fakirhat","Kachua","Mollahat","Mongla","Morrelganj","Rampal","Sarankhola"],"Bandarban":["Ali kadam","Bandarban Sadar","Lama","Naikhongchhari","Rowangchhari","Ruma","Thanchi"],"Barguna":["Amtali","Bamna","Barguna Sadar","Betagi","Patharghata","Taltali"],"Barishal":["Agailjhara","Babuganj","Bakerganj","Banaripara","Barisal Sadar","Gaurnadi","Hizla","Mehendiganj","Muladi","Wazirpur"],"Bhola":["Bhola Sadar","Burhanuddin","Char Fasson","Daulatkhan","Lalmohan","Manpura","Tazumuddin"],"Bogura":["Adamdighi","Bogra Sadar","Dhunat","Dhupchanchia","Gabtali","Kahaloo","Mokamtola","Nandigram","Sahajanpur","Sariakandi","Sherpur","Shibganj","Sonatala"],"Brahmanbaria":["Akhaura","Ashuganj","Bancharampur","Bijoynagar","Brahmanbaria Sadar","Kasba","Nabinagar","Nasirnagar","Sarail"],"Chandpur":["Chandpur Sadar","Faridganj","Haimchar","Haziganj","Kachua","Matlab Dakkhin","Matlab Uttar","Shahrasti"],"Chapainawabganj":["Bholahat","Chapainawabganj Sadar","Gomastapur","Nachole","Shibganj"],"Chattogram":["Anwara","Bandar","Banshkhali","Bayazid","Boalkhali","Chandanaish","Chandgaon","Double Mooring","Fatikchhari","Halishahar","Hathazari","Karnaphuli","Kotwali","Lohagara","Mirsharai","Pahartali","Panchlaish","Patiya","Rangunia","Raozan","Sandwip","Satkania","Sitakunda"],"Chuadanga":["Alamdanga","Chuadanga Sadar","Damurhuda","Jibannagar"],"Cox\u0027s Bazar":["Chakaria","Cox\u0027s Bazar Sadar","Eidgaon","Kutubdia","Maheshkhali","Pekua","Ramu","Teknaf","Ukhia"],"Cumilla":["Barura","Brahmanpara","Burichong","Chandina","Chauddagram","Comilla Sadar","Comilla Sadar South","Daudkandi","Debidwar","Homna","Laksam","Lalmai","Meghna","Monohorgonj","Muradnagar","Nangalkot","Titas"],"Dhaka":["Adabor","Badda","Banani","Bangshal","Cantonment","Chawkbazar","Dakshinkhan","Darus Salam","Demra","Dhamrai","Dhanmondi","Dohar","Gendaria","Gulshan","Hazaribagh","Jatrabari","Kadamtali","Kafrul","Kalabagan","Kamrangirchar","Keraniganj","Khilgaon","Khilkhet","Kotwali","Lalbagh","Mirpur","Mohammadpur","Motijheel","Nawabganj","New Market","Pallabi","Paltan","Ramna","Rampura","Sabujbagh","Savar","Shah Ali","Shahbagh","Sher-e-Bangla Nagar","Shyampur","Sutrapur","Tejgaon","Turag","Uttara","Uttarkhan","Vatara","Wari"],"Dinajpur":["Biral","Birampur","Birganj","Bochaganj","Chirirbandar","Dinajpur Sadar","Ghoraghat","Hakimpur","Kaharole","Khansama","Nawabganj","Parbatipur","Phulbari"],"Faridpur":["Alfadanga","Bhanga","Boalmari","Charbhadrasan","Faridpur Sadar","Madhukhali","Nagarkanda","Sadarpur","Shaltha"],"Feni":["Chagalnaiya","Daganbhyan","Feni Sadar","Fhulgazi","Parshuram","Sonagazi"],"Gaibandha":["Fulchhari","Gaibandha Sadar","Gobindaganj","Palashbari","Sadullapur","Saghata","Sundarganj"],"Gazipur":["Gazipur Sadar-Joydebpur","Kaliakair","Kaliakior","Kaliganj","Kapasia","Sreepur","Sripur","Tongi","Tongi East","Tongi West"],"Gopalganj":["Gopalganj Sadar","Kashiani","Kotalipara","Muksudpur","Tungipara"],"Habiganj":["Ajmiriganj","Bahubal","Baniachang","Chunarughat","Habiganj Sadar","Lakhai","Madhabpur","Nabiganj","Shaistagonj"],"Jamalpur":["Baksiganj","Dewanganj","Islampur","Jamalpur Sadar","Madarganj","Melandaha","Sarishabari"],"Jashore":["Abhaynagar","Bagherpara","Chaugachha","Jessore Sadar","Jhikargachha","Keshabpur","Manirampur","Sharsha"],"Jhalokati":["Jhalokati Sadar","Kathalia","Nalchity","Rajapur"],"Jhenaidah":["Harinakunda","Jhenaidah Sadar","Kaliganj","Kotchandpur","Maheshpur","Shailkupa"],"Joypurhat":["Akkelpur","Joypurhat Sadar","Kalai","Khetlal","Panchbibi"],"Khagrachhari":["Dighinala","Guimara","Khagrachhari","Lakshmichhari","Mahalchhari","Manikchhari","Matiranga","Panchhari","Ramgarh"],"Khulna":["Batiaghata","Dacope","Daulatpur","Dighalia","Dumuria","Khulna Sadar","Koyra","Paikgachha","Phultala","Rupsa","Sonadanga","Terokhada"],"Kishoreganj":["Astagram","Bajitpur","Bhairab","Hossainpur","Itna","Karimganj","Katiadi","Kishoreganj Sadar","Kuliarchar","Mithamain","Nikli","Pakundia","Tarail"],"Kurigram":["Bhurungamari","Char Rajibpur","Chilmari","Kurigram Sadar","Nageshwari","Phulbari","Rajarhat","Rowmari","Ulipur"],"Kushtia":["Bheramara","Daulatpur","Khoksa","Kumarkhali","Kushtia Sadar","Mirpur"],"Lakshmipur":["Komol Nagar","Lakshmipur Sadar","Raipur","Ramganj","Ramgati"],"Lalmonirhat":["Aditmari","Hatibandha","Kaliganj","Lalmonirhat Sadar","Patgram"],"Madaripur":["Dasar","Kalkini","Madaripur Sadar","Rajoir","Shibchar"],"Magura":["Magura Sadar","Mohammadpur","Shalikha","Sreepur"],"Manikganj":["Daulatpur","Ghior","Harirampur","Manikganj Sadar","Saturia","Shibalaya","Singair"],"Meherpur":["Gangni","Meherpur Sadar","Mujibnagar"],"Moulvibazar":["Barlekha","Juri","Kamalganj","Kulaura","Moulvibazar Sadar","Rajnagar","Sreemangal"],"Munshiganj":["Gazaria","Lohajang","Munshiganj Sadar","Sirajdikhan","Sreenagar","Tongibari"],"Mymensingh":["Bhaluka","Dhobaura","Fulbaria","Gaffargaon","Gauripur","Haluaghat","Ishwarganj","Muktagachha","Mymensingh Sadar","Nandail","Phulpur","Tarakanda","Trishal"],"Naogaon":["Atrai","Badalgachhi","Dhamoirhat","Manda","Mohadevpur","Naogaon Sadar","Niamatpur","Patnitala","Porsha","Raninagar","Sapahar"],"Narail":["Kalia","Lohagara","Narail Sadar"],"Narayanganj":["Araihazar","Bandar","Fatullah","Naryanganj Sadar","Rupganj","Siddhirganj","Siddirgonj","Sonargaon"],"Narsingdi":["Belabo","Monohardi","Narsingdi Sadar","Palash","Raipura","Shibpur"],"Natore":["Bagatipara","Baraigram","Gurudaspur","Lalpur","Naldanga","Natore Sadar","Singra"],"Netrokona":["Atpara","Barhatta","Durgapur","Kalmakanda","Kendua","Khaliajuri","Madan","Mohanganj","Netrokona Sadar","Purbadhala"],"Nilphamari":["Dimla","Domar","Jaldhaka","Kishoreganj","Nilphamari Sadar","Saidpur"],"Noakhali":["Begumganj","Chatkhil","Companyganj","Hatia","Kobirhat","Noakhali Sadar","Shenbag","Sonaimuri","Suborno Char"],"Pabna":["Atgharia","Bera","Bhangura","Chatmohar","Faridpur","Ishwardi","Pabna Sadar","Santhia","Sujanagar"],"Panchagarh":["Atwari","Boda","Debiganj","Panchagarh Sadar","Tetulia"],"Patuakhali":["Bauphal","Dashmina","Dumki","Galachipa","Kalapara","Mirzaganj","Patuakhali Sadar","Rangabali"],"Pirojpur":["Bhandaria","Kaukhali","Mathbaria","Nazirpur","Nesarabad","Pirojpur Sadar","Zianagar"],"Rajbari":["Baliakandi","Goalandaghat","Kalukhali","Pangsha","Rajbari Sadar"],"Rajshahi":["Bagha","Bagmara","Boalia","Charghat","Durgapur","Godagari","Mohanpur","Paba","Puthia","Rajpara","Tanore"],"Rangamati":["Bagaichhari","Barkal","Belaichhari","Juraichhari","Kaptai","Kaukhali","Langadu","Nannerchar","Rajasthali","Rangamati Sadar"],"Rangpur":["Badarganj","Gangachara","Kaunia","Mithapukur","Pirgachha","Pirganj","Rangpur Sadar","Taraganj"],"Satkhira":["Assasuni","Debhata","Kalaroa","Kaliganj","Satkhira Sadar","Shyamnagar","Tala"],"Shariatpur":["Bhedarganj","Damudya","Gosairhat","Jajira","Naria","Shariatpur Sadar"],"Sherpur":["Jhenaigati","Nakla","Nalitabari","Sherpur Sadar","Sreebardi"],"Sirajganj":["Belkuchi","Chauhali","Kamarkhanda","Kazipur","Raiganj","Shahjadpur","Sirajganj Sadar","Tarash","Ullahpara"],"Sunamganj":["Bishwamvarpur","Chhatak","Derai","Dharampasha","Dowarabazar","Jagannathpur","Jamalganj","Madhyanagar","Shanthiganj","Sulla","Sunamganj Sadar","Tahirpur"],"Sylhet":["Balaganj","Beanibazar","Bishwanath","Companiganj","Dakshin Surma","Fenchuganj","Golapganj","Gowainghat","Jaintiapur","Kanaighat","Osmaninagar","Sylhet Sadar","Zakiganj"],"Tangail":["Basail","Bhuapur","Delduar","Dhanbari","Ghatail","Gopalpur","Kalihati","Madhupur","Mirzapur","Nagarpur","Sakhipur","Tangail Sadar"],"Thakurgaon":["Baliadangi","Haripur","Pirganj","Ranisankail","Thakurgaon Sadar"]};
+function bdClean(s){
+ s=String(s==null?"":s);
+ if(s.normalize)try{s=s.normalize("NFC")}catch(e){}
+ return s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9\u0980-\u09FF]+/g," ").trim();
+}
+function bdFlat(s){return bdClean(s).replace(/ /g,"")}
+var BD_ALT={};
+Object.keys(BD).forEach(function(d){BD_ALT[bdFlat(d)]=d});
+var BD_ALT_BN={};
+Object.keys(BDBN).forEach(function(d){if(BDBN[d]&&BDBN[d].d)BD_ALT_BN[bdFlat(BDBN[d].d)]=d});
+[["বরিশাল","Barishal"],["বগুড়া","Bogura"],["কুমিল্লা","Cumilla"],["যশোর","Jashore"],["চট্টগ্রাম","Chattogram"],["ঝালকাঠি","Jhalokati"],["নেত্রকোনা","Netrokona"],["চাঁপাইনবাবগঞ্জ","Chapainawabganj"],["কক্সবাজার","Cox's Bazar"],["কক্স বাজার","Cox's Bazar"],["খাগড়াছড়ি","Khagrachhari"],["পটুয়াখালী","Patuakhali"],["রাঙামাটি","Rangamati"],["রাঙ্গামাটি","Rangamati"]].forEach(function(p){BD_ALT_BN[bdFlat(p[0])]=p[1]});
+[["barisal","Barishal"],["bogra","Bogura"],["comilla","Cumilla"],["jessore","Jashore"],["jessor","Jashore"],["khagrachari","Khagrachhari"],["chittagong","Chattogram"],["chattagram","Chattogram"],["coxbazar","Cox's Bazar"],["chapainababganj","Chapainawabganj"],["jhalokathi","Jhalokati"],["joypur","Joypurhat"],["lalmonir","Lalmonirhat"],["panchagar","Panchagarh"],["sirajgonj","Sirajganj"],["munshigonj","Munshiganj"],["narayangonj","Narayanganj"],["narsinghdi","Narsingdi"],["bandarbon","Bandarban"],["brahmonbaria","Brahmanbaria"],["gaibanda","Gaibandha"],["hobiganj","Habiganj"],["habigonj","Habiganj"],["jhenidah","Jhenaidah"],["kishoregonj","Kishoreganj"],["kustia","Kushtia"],["laxmipur","Lakshmipur"],["manikgonj","Manikganj"],["mymensing","Mymensingh"],["nilfamari","Nilphamari"],["potuakhali","Patuakhali"],["silet","Sylhet"],["sunamgonj","Sunamganj"],["tangal","Tangail"],["netrakona","Netrokona"],["maulvibazar","Moulvibazar"],["moulavibazar","Moulvibazar"],["maulavibazar","Moulvibazar"],["satkhira","Satkhira"]].forEach(function(p){BD_ALT[p[0]]=p[1]});
+function bdDistrict(s){var k=bdFlat(s);return BD_ALT[k]||BD_ALT_BN[k]||null}
+function bdLev(a,b){
+ var i,j,m=a.length,n=b.length,prev=[],cur=[];
+ if(!m)return n;if(!n)return m;
+ for(j=0;j<=n;j++)prev[j]=j;
+ for(i=1;i<=m;i++){cur=[i];for(j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a.charAt(i-1)===b.charAt(j-1)?0:1))}prev=cur}
+ return prev[n];
+}
+function bdGrams(s){
+ var w=bdClean(s).split(" ").filter(Boolean),out=[],i,n,acc;
+ for(i=0;i<w.length;i++){acc="";for(n=0;n<4&&i+n<w.length;n++){acc+=w[i+n];out.push(acc)}}
+ return out;
+}
+function bdScore(g,nm){
+ if(g===nm)return 1;
+ if(g.length<4||nm.length<4)return 0;
+ if(g.charAt(0)!==nm.charAt(0)||g.charAt(1)!==nm.charAt(1))return 0;
+ var maxd=nm.length>=10?3:nm.length>=6?2:1;
+ if(Math.abs(g.length-nm.length)>maxd)return 0;
+ var d=bdLev(g,nm);
+ if(d>maxd)return 0;
+ var s=1-d/Math.max(g.length,nm.length);
+ return s>=0.72?s:0;
+}
+var BD_D=[],BD_T=[],BD_TD={};
+(function(){
+ Object.keys(BD).forEach(function(d){
+  var g=BDBN[d]||{},x={n:d,c:bdFlat(d),a:[],bn:g.d||""};
+  x.bnc=bdFlat(x.bn);
+  BD_D.push(x);BD_TD[d]=[];
+  BD[d].forEach(function(t,i){
+   var y={n:t,d:d,c:bdFlat(t),bn:(g.t&&g.t[i])||""};
+   y.bnc=bdFlat(y.bn);
+   BD_T.push(y);BD_TD[d].push(y);
+  });
+ });
+ Object.keys(BD_ALT).forEach(function(k){
+  var d=BD_ALT[k],x=null,i;
+  for(i=0;i<BD_D.length;i++)if(BD_D[i].n===d){x=BD_D[i];break}
+  if(x&&k!==x.c&&x.a.indexOf(k)<0)x.a.push(k);
+ });
+ Object.keys(BD_ALT_BN).forEach(function(k){
+  var d=BD_ALT_BN[k],x=null,i;
+  for(i=0;i<BD_D.length;i++)if(BD_D[i].n===d){x=BD_D[i];break}
+  if(x&&k!==x.bnc&&x.a.indexOf(k)<0)x.a.push(k);
+ });
+})();
+function bdFindBn(n,d){
+ var i,list=d?(BD_TD[d]||[]):BD_T;
+ for(i=0;i<BD_D.length;i++)if(BD_D[i].n===n)return BD_D[i].bn||"";
+ for(i=0;i<list.length;i++)if(list[i].n===n)return list[i].bn||"";
+ return "";
+}
+function bdBest(text,list){
+ var gr=bdGrams(text),best={score:0,pos:-1},i,j,k,s,c,ns,nm;
+ for(i=0;i<list.length;i++){
+  c=list[i];ns=[c.c].concat(c.a||[]);if(c.bnc)ns.push(c.bnc);
+  for(j=0;j<ns.length;j++){
+   nm=ns[j];
+   for(k=0;k<gr.length;k++){
+    s=bdScore(gr[k],nm);
+    if(s>best.score||(s===best.score&&s>0&&k>best.pos))best={score:s,item:c,gram:gr[k],pos:k};
+   }
+  }
+ }
+ return best;
+}
+function bdDetect(text){
+ var raw=String(text||""),res={dExact:null,dSug:null,tExact:null,tSug:null,tDistrict:null,bn:/[\u0980-\u09FF]/.test(raw)};
+ if(!raw.trim())return res;
+ var db=bdBest(text,BD_D),d=null,tb;
+ if(db.score>=0.999){res.dExact=db.item.n;d=db.item.n}
+ else if(db.score>=0.72){res.dSug=db.item.n;d=db.item.n}
+ tb=bdBest(text,d?BD_TD[d]||[]:BD_T);
+ if(tb.score>=0.999){
+  res.tExact=tb.item.n;res.tDistrict=tb.item.d;
+  if(!res.dExact&&tb.item.d){res.dExact=tb.item.d;res.dSug=null;d=tb.item.d}
+ }else if(tb.score>=0.72){
+  res.tSug=tb.item.n;res.tDistrict=tb.item.d;
+  if(!res.dExact&&!res.dSug)res.dSug=tb.item.d;
+ }
+ return res;
+}
+var lastDetect={},autoD="",autoT="";
+function bdDot(id,state){var e=$(id);if(e)e.className="adot"+(state?" "+state:"")}
+function bdListDistrict(q){
+ var k=bdFlat(q),bn=/[\u0980-\u09FF]/.test(q),out=[];
+ BD_D.forEach(function(d){
+  var hit=!k||d.c.indexOf(k)>=0,hitB=d.bnc&&d.bnc.indexOf(k)>=0;
+  if(hit||hitB)out.push({n:d.n,l:(bn&&d.bn)?d.bn:"",pa:hit?d.c.indexOf(k):99,pb:hitB?d.bnc.indexOf(k):99});
+ });
+ out.sort(function(a,b){return (a.pa<0?99:a.pa)-(b.pa<0?99:b.pa)||(a.pb<0?99:a.pb)-(b.pb<0?99:b.pb)||a.n.localeCompare(b.n)});
+ return out.slice(0,10);
+}
+function bdListThana(dn,q){
+ var k=bdFlat(q),bn=/[\u0980-\u09FF]/.test(q),list=dn?(BD_TD[dn]||[]):BD_T,out=[];
+ list.forEach(function(t){
+  var hit=!k||t.c.indexOf(k)>=0,hitB=t.bnc&&t.bnc.indexOf(k)>=0;
+  if(hit||hitB)out.push({n:t.n,d:t.d,l:(bn&&t.bn)?t.bn:"",pa:hit?t.c.indexOf(k):99,pb:hitB?t.bnc.indexOf(k):99});
+ });
+ out.sort(function(a,b){return (a.pa<0?99:a.pa)-(b.pa<0?99:b.pa)||(a.pb<0?99:a.pb)-(b.pb<0?99:b.pb)||a.n.localeCompare(b.n)});
+ return out.slice(0,10);
+}
+function crDots(){
+ var dv=bdDistrict($("crdi").value),tv=$("crth").value.trim(),tf=null,tfAll=null,i,key;
+ if(tv){
+  key=bdFlat(tv);
+  var list=dv?BD_TD[dv]||[]:BD_T;
+  for(i=0;i<list.length;i++)if(list[i].c===key||list[i].bnc===key){tf=list[i];break}
+  if(!tf&&!dv)for(i=0;i<BD_T.length;i++)if(BD_T[i].c===key||BD_T[i].bnc===key){tfAll=BD_T[i];break}
+ }
+ bdDot("crdidot",dv?"ok":(lastDetect.dSug?"warn":""));
+ bdDot("crthdot",tf?"ok":(lastDetect.tSug?"warn":""));
+ var okD=dv||(tfAll&&tfAll.d),okT=tf||tfAll||(okD&&tv.length>1);
+ bdDot("adot",$("caddr").value.trim()?((okD&&okT)?"ok":"no"):"");
+}
+function crShowSug(det){
+ det=det||{};
+ var ds=$("crdisug"),ts=$("crthsug"),h="",lab=det.bn?"এটা কি: ":"Did you mean? ";
+ if(ds){
+  h="";
+  if(det.dSug){
+   var db=det.bn?(bdFindBn(det.dSug)||det.dSug):det.dSug;
+   h=lab+'<button type="button" data-sug="d">'+esc(db)+'</button>';
+  }
+  ds.innerHTML=h;ds.hidden=!h;
+ }
+ if(ts){
+  h="";
+  if(det.tSug){
+   var tb=det.bn?(bdFindBn(det.tSug,det.tDistrict)||det.tSug):det.tSug;
+   h=lab+'<button type="button" data-sug="t">'+esc(tb)+'</button>';
+  }
+  ts.innerHTML=h;ts.hidden=!h;
+ }
+}
+function crPickSug(kind){
+ var det=lastDetect||{},i,td=null;
+ if(kind==="d"&&det.dSug){
+  $("crdi").value=det.dSug;autoD=det.dSug;
+  if(det.tExact){$("crth").value=det.tExact;autoT=det.tExact}
+  else if(det.tSug){$("crth").value=det.tSug;autoT=det.tSug}
+ }else if(kind==="t"&&det.tSug){
+  $("crth").value=det.tSug;autoT=det.tSug;
+  var cur=bdDistrict($("crdi").value),pool=cur?(BD_TD[cur]||[]):BD_T;
+  for(i=0;i<pool.length;i++)if(pool[i].n===det.tSug){td=pool[i].d;break}
+  if(td&&!cur){$("crdi").value=td;autoD=td}
+ }
+ lastDetect={};crShowSug({});crSync();crDots();
+}
+function adDetect(){
+ var a=$("caddr").value,det=bdDetect(a);
+ lastDetect=det;
+ if(det.dExact){
+  if(!$("crdi").value.trim()||$("crdi").value===autoD||bdDistrict($("crdi").value)!==det.dExact)$("crdi").value=det.dExact;
+  autoD=det.dExact;
+ }else if(autoD&&$("crdi").value===autoD){$("crdi").value="";autoD=""}
+ if(det.tExact){
+  if(!$("crth").value.trim()||$("crth").value===autoT||bdFlat($("crth").value)!==bdFlat(det.tExact))$("crth").value=det.tExact;
+  autoT=det.tExact;
+ }else if(autoT&&$("crth").value===autoT){$("crth").value="";autoT=""}
+ var ar=$("crar");if(ar)ar.value=a?a.split(",")[0].trim():"";
+ crSync();crDots();crShowSug(det);
+}
+$("caddr").addEventListener("input",adDetect);
+$("crdisug").addEventListener("click",function(e){var b=e.target.closest("[data-sug]");if(b)crPickSug(b.getAttribute("data-sug"))});
+$("crthsug").addEventListener("click",function(e){var b=e.target.closest("[data-sug]");if(b)crPickSug(b.getAttribute("data-sug"))});
+$("dcp").addEventListener("click",function(e){var v=e.target.getAttribute("data-v");if(!v)return;$("dc").value=v;$("dc").dispatchEvent(new Event("input",{bubbles:true}))});
 $("cour").addEventListener("change",crSync);
-$("crdi").addEventListener("input",crSync);
-$("crth").addEventListener("input",crSync);
-crSuggest("crdi",function(q){return crAreaList("district","",q)},function(){$("crth").value="";$("crar").value="";crSync()});
-crSuggest("crth",function(q){return crAreaList("thana",$("crdi").value.trim(),q)},function(){$("crar").value="";crSync()});
+$("crdi").addEventListener("input",function(){crSync();crDots()});
+$("crth").addEventListener("input",function(){crSync();crDots()});
+crSuggest("crdi",function(q){return crAreaList("district","",q).then(function(a){return (a&&a.length)?a:bdListDistrict(q)})},function(){$("crth").value="";$("crar").value="";lastDetect={};crShowSug({});crSync();crDots()});
+crSuggest("crth",function(q){return crAreaList("thana",$("crdi").value.trim(),q).then(function(a){return (a&&a.length)?a:bdListThana(bdDistrict($("crdi").value),q)})},function(){$("crar").value="";lastDetect={};crShowSug({});crSync();crDots()});
 crSuggest("crar",function(q){return crAreaList("area",$("crth").value.trim(),q)},null);
 $("crbook").addEventListener("click",crBook);
 crSync();
@@ -1113,7 +1330,9 @@ function inP(d){var D=new Date(d.replace(" ","T")),N=new Date();
 
 var TABS=[["d",IC.d,"Dashboard"],["i",IC.i,"Invoice"],["p",IC.p,"Products"],["u",IC.u,"Purchases"],["e",IC.e,"Expenses"],["h",IC.h,"Parties"],["s",IC.s,"Sales"]];
 function cmpN(a,b){return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:"base",numeric:true})}
+if(typeof CRN!="undefined")CRN.carrybee="Carrybee";
 function render(){
+ if(typeof CRN!="undefined")CRN.carrybee="Carrybee";
  try{if(db&&db.p&&db.p.sort)db.p.sort(cmpN)}catch(e){}
  $("nav").innerHTML='<div class="brand"><img src="'+LOGO+'" alt="">Chocomore BD</div>'+TABS.map(function(t){return'<button data-a="t" data-i="'+t[0]+'" class="'+(tab==t[0]?"on":"")+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join("");
  var I=tab=="i";$("v").style.display=I?"none":"";$("ifr").style.display=I?"block":"none";document.body.style.maxWidth=I?"none":"";
@@ -1611,7 +1830,7 @@ function crSetup(){
 }
 function crChip(x){
  if(!x.cr)return"";
- return'<div class="sm">🚚 <b>'+esc(CRN[x.cr.c]||x.cr.c)+'</b> · '+esc(x.cr.code||x.cr.id)+' · <span class="crs '+esc(x.cr.ns||"pending")+'">'+esc(x.cr.st||"Sent")+'</span></div>';
+ return'<div class="sm">🚚 <b>'+esc(CRN[x.cr.c]||x.cr.c)+'</b> · '+esc(x.cr.code||x.cr.id)+' · <span class="crs '+esc(x.cr.ns||"pending")+'">'+esc(x.cr.st||"Sent")+'</span>'+(x.dlv?' · <b style="color:#0f8a4b">Delivered, ৳'+f(x.dlv.amt)+' received</b>':'')+'</div>';
 }
 function crCall(path,body){
  var u=crUrl();
@@ -1639,7 +1858,7 @@ function crForm(id){
  +'<label>Note (optional)</label><input id="crt">'
  +'<div class="r" style="margin-top:8px"><button id="crgo" data-a="crgo" data-i="'+x.id+'" style="flex:1">Send</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  function fx(){var k=$("crc").value;
-  $("crx").innerHTML=k=="courierfast"?'<div class="sm" style="margin-bottom:6px">District and Thana are detected from the address. Fill them in only if it cannot find them (use names like Dhaka, Badda).</div><div class="r"><input id="crdi" placeholder="District"><input id="crth" placeholder="Thana"><input id="crar" placeholder="Area (optional)"></div>':k=="redx"?'<label>Area name (e.g. Mirpur, Uttara)</label><input id="crar" placeholder="Auto-detected from address if blank">'
+  $("crx").innerHTML=k=="courierfast"?'<div class="sm" style="margin-bottom:6px">District and Thana are detected from the address. Fill them in only if it cannot find them (English or বাংলা, e.g. Dhaka / ঢাকা, Badda / বাড্ডা).</div><div class="r"><input id="crdi" placeholder="District"><input id="crth" placeholder="Thana"><input id="crar" placeholder="Area (optional)"></div>':k=="redx"?'<label>Area name (e.g. Mirpur, Uttara)</label><input id="crar" placeholder="Auto-detected from address if blank">'
    :k=="pathao"?'<div class="sm" style="margin-bottom:6px">Pathao detects the area from the address. Fill these only if it gets rejected.</div><div class="r"><input id="crci" type="number" placeholder="City ID"><input id="crzo" type="number" placeholder="Zone ID"><input id="crai" type="number" placeholder="Area ID"></div>':""}
  fx();$("m").onchange=function(e){if(e.target.id=="crc")fx()};$("m").oninput=null;
 }
@@ -1669,6 +1888,8 @@ function crGo(id){
 function crTrack1(x){
  return crCall("/track",{courier:x.cr.c,id:x.cr.id,invoice:x.cr.inv||x.ref||("SL"+x.id)}).then(function(d){
   x.cr.st=d.status;x.cr.ns=d.ns;x.cr.ut=nowS();
+  if(d.ns=="delivered"&&!x.dlv){var due=Math.max(0,n(x.t)-n(x.pd));x.dlv={at:nowS(),amt:due};x.pd=n(x.t);
+   var c=db.c.filter(function(y){return(x.cp&&y.ph==x.cp)||y.name==x.cn})[0];if(c&&due)c.due=Math.max(0,n(c.due)-due)}
  });
 }
 function crTrack(id){
