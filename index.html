@@ -13,7 +13,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--bg:#f4f6f8;--cd:#fff;--tx:#1b1f24;--mu:#667085;--bd:#dde1e6;--pr:#0f766e;--pt:#fff;--wr:#b91c1c;--wb:#fee2e2;--ok:#15803d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#f4f4f5;--cd:#fff;--tx:#18181b;--mu:#6b6b76;--bd:#e4e4e7;--pr:#c1121f;--pt:#fff;--wr:#b91c1c;--wb:#fee2e2;--ok:#18181b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,"Noto Sans Bengali",sans-serif;padding:10px 10px 84px;max-width:720px;margin-inline:auto}
 h2{font-size:18px;margin:6px 0 10px}h3{margin:0 0 8px}
@@ -45,26 +45,26 @@ label{font-size:12px;color:var(--mu)}
 
 /* sleek product cards */
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.pc{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:14px 16px;background:#fff;border:1px solid #e3ecf4;border-radius:16px;box-shadow:0 2px 10px rgba(11,37,69,.04);transition:box-shadow .18s,transform .18s,border-color .18s}
-.pc:hover{box-shadow:0 8px 22px rgba(11,37,69,.09);transform:translateY(-1px);border-color:#c9dcec}
-.pn{font-size:15px;font-weight:700;color:#0b2545;line-height:1.25}
-.pk{font-size:11.5px;color:#7a8a9c;letter-spacing:.3px;margin-top:2px;font-variant-numeric:tabular-nums}
+.pc{position:relative;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;padding:14px 16px;background:#fff;border:1px solid #e4e4e7;border-radius:16px;box-shadow:0 2px 10px rgba(11,37,69,.04);transition:box-shadow .18s,transform .18s,border-color .18s}
+.pc:hover{box-shadow:0 8px 22px rgba(11,37,69,.09);transform:translateY(-1px);border-color:#d4d4d8}
+.pn{font-size:15px;font-weight:700;color:#17171a;line-height:1.25}
+.pk{font-size:11.5px;color:#8b8b95;letter-spacing:.3px;margin-top:2px;font-variant-numeric:tabular-nums}
 .pps{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.pp{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#eef3f8;color:#46586d}
-.pp.pg2{background:#e3f6ec;color:#0f8a4b}
+.pp{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;background:#f1f1f3;color:#3f3f46}
+.pp.pg2{background:#f1f1f3;color:#18181b}
 .ps2{display:flex;flex-direction:column;align-items:center;gap:3px}
-.sb{min-width:46px;text-align:center;font-size:18px;font-weight:800;padding:6px 10px;border-radius:12px;background:#e8f0fb;color:#0a4d9c}
+.sb{min-width:46px;text-align:center;font-size:18px;font-weight:800;padding:6px 10px;border-radius:12px;background:#fdecee;color:#c1121f}
 .sb.low{background:#fdecea;color:#c62828}
-.sl2{font-size:10px;font-weight:600;color:#8a99aa;text-transform:uppercase;letter-spacing:.4px}
-.pa{grid-column:1/-1;display:flex;gap:6px;padding-top:10px;border-top:1px solid #eef3f8}
-.pa a{margin:0;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:700;background:#eef4fb;color:#0a4d9c}
+.sl2{font-size:10px;font-weight:600;color:#8b8b95;text-transform:uppercase;letter-spacing:.4px}
+.pa{grid-column:1/-1;display:flex;gap:6px;padding-top:10px;border-top:1px solid #f1f1f3}
+.pa a{margin:0;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:700;background:#f1f1f3;color:#c1121f}
 .pa a.x{background:#fdf0ee;color:#c62828}
 .pa a:hover{filter:brightness(.96)}
 
 /* courier */
-.crs{font-weight:700;padding:1px 8px;border-radius:99px;background:#eef3f8;color:#46586d;font-size:11.5px}
-.crs.transit{background:#e8f0fb;color:#0a4d9c}.crs.delivered{background:#e3f6ec;color:#0f8a4b}
-.crs.returned,.crs.cancelled{background:#fdecea;color:#c62828}.crs.hold{background:#fff4e0;color:#b36b00}
+.crs{font-weight:700;padding:1px 8px;border-radius:99px;background:#f1f1f3;color:#3f3f46;font-size:11.5px}
+.crs.transit{background:#fdecee;color:#c1121f}.crs.delivered{background:#f1f1f3;color:#18181b}
+.crs.returned,.crs.cancelled{background:#fdecea;color:#c62828}.crs.hold{background:#fdecee;color:#b36b00}
 .crbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.crbar button{padding:8px 12px;font-size:13px}
 /* scanner red line + paging + bold return text */
 #rd{position:relative;max-width:560px;margin:0 auto}
@@ -75,47 +75,47 @@ label{font-size:12px;color:var(--mu)}
 button:disabled{opacity:.4;cursor:default}
 .rtm,.rtm label,.rtm .sm,.rtm .bd,.rtm select,.rtm option,.rtm input,.rtm a,.rtm button{font-weight:700}
 .rtm label{font-size:13.5px;color:var(--tx)}
-.rtm .sm{color:#34475e}
+.rtm .sm{color:#3f3f46}
 a[data-a="srt"]{font-weight:700}
 
 /* Chocomore BD POS - blue / white / green */
-:root{--bg:#eef4f9;--cd:#ffffff;--tx:#0b2545;--mu:#5a6b80;--bd:#d5e1ec;--pr:#0a4d9c;--pt:#ffffff;--wr:#c62828;--wb:#fdecea;--ok:#0f8a4b;color-scheme:light}
+:root{--bg:#f4f4f5;--cd:#ffffff;--tx:#17171a;--mu:#6b6b76;--bd:#e4e4e7;--pr:#c1121f;--pt:#ffffff;--wr:#c62828;--wb:#fdecea;--ok:#18181b;color-scheme:light}
 *{box-sizing:border-box}
-body{max-width:none;width:100%;min-height:100vh;margin:0;padding:28px 30px 100px 30px;background:radial-gradient(ellipse at 90% 0%,#d8eaf6 0,transparent 34%),var(--bg);font-family:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;letter-spacing:.005em}
+body{max-width:none;width:100%;min-height:100vh;margin:0;padding:28px 30px 100px 30px;background:radial-gradient(ellipse at 90% 0%,#fde8ea 0,transparent 34%),var(--bg);font-family:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;letter-spacing:.005em}
 #v{max-width:1440px;margin:0 auto}
-h2{font-size:25px;font-weight:800;letter-spacing:-.5px;margin:8px 0 20px;color:#0a4d9c}
+h2{font-size:25px;font-weight:800;letter-spacing:-.5px;margin:8px 0 20px;color:#c1121f}
 h3{font-size:16px;font-weight:750;color:var(--tx)}
-.cd{background:rgba(255,255,255,.94);border:1px solid #d5e1ec;border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 5px 20px rgba(11,37,69,.045);transition:transform .18s ease,box-shadow .18s ease}
+.cd{background:rgba(255,255,255,.94);border:1px solid #e4e4e7;border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 5px 20px rgba(11,37,69,.045);transition:transform .18s ease,box-shadow .18s ease}
 .cd:hover{box-shadow:0 9px 26px rgba(11,37,69,.08)}
 .gr{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 20px}
 .gr .cd{min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:8px;border-radius:18px;position:relative;overflow:hidden}
 .gr .cd:after{content:"";position:absolute;width:74px;height:74px;border-radius:50%;right:-20px;top:-22px;background:rgba(15,138,75,.12)}
-.gr b{font-size:24px;letter-spacing:-.5px;color:#0a4d9c}
-.gr span{font-size:13px;font-weight:600;color:#5a6b80}
-input,select{border:1px solid #d5e1ec;border-radius:12px;background:#ffffff;padding:12px 14px;color:#0b2545;outline:none;transition:border .15s,box-shadow .15s}
-input:focus,select:focus{border-color:#12a150;box-shadow:0 0 0 3px rgba(18,161,80,.13)}
-button{border-radius:12px;background:linear-gradient(135deg,#0a4d9c,#0f8a4b);color:#fff;padding:11px 16px;font-weight:700;box-shadow:0 3px 8px rgba(10,77,156,.10);transition:filter .15s,transform .15s}
+.gr b{font-size:24px;letter-spacing:-.5px;color:#c1121f}
+.gr span{font-size:13px;font-weight:600;color:#6b6b76}
+input,select{border:1px solid #e4e4e7;border-radius:12px;background:#ffffff;padding:12px 14px;color:#17171a;outline:none;transition:border .15s,box-shadow .15s}
+input:focus,select:focus{border-color:#c1121f;box-shadow:0 0 0 3px rgba(18,161,80,.13)}
+button{border-radius:12px;background:linear-gradient(135deg,#c1121f,#18181b);color:#fff;padding:11px 16px;font-weight:700;box-shadow:0 3px 8px rgba(10,77,156,.10);transition:filter .15s,transform .15s}
 button:hover{filter:brightness(1.08);transform:translateY(-1px)}
-button.g{background:#eaf2fa;color:#0a4d9c;border:1px solid #cfe0ee;box-shadow:none}
-button.on{background:linear-gradient(135deg,#0a4d9c,#0f8a4b);color:#fff}
-.sm{color:#5a6b80}.lw{color:#c62828}
-a{color:#0a4d9c;font-weight:650}
+button.g{background:#f1f1f3;color:#c1121f;border:1px solid #d9d9de;box-shadow:none}
+button.on{background:linear-gradient(135deg,#c1121f,#18181b);color:#fff}
+.sm{color:#6b6b76}.lw{color:#c62828}
+a{color:#c1121f;font-weight:650}
 .it{padding:8px 0;gap:12px}
 .tt{gap:8px;margin:0 0 16px}.tt button{padding:9px 16px;border-radius:999px}
-#lg{background:linear-gradient(135deg,#eef6fb,#dff1e7)}
-#lg .cd{padding:30px;border-radius:24px;box-shadow:0 22px 70px rgba(11,37,69,.14);border:1px solid #d5e1ec}
+#lg{background:linear-gradient(135deg,#f6f6f7,#fde8ea)}
+#lg .cd{padding:30px;border-radius:24px;box-shadow:0 22px 70px rgba(11,37,69,.14);border:1px solid #e4e4e7}
 #lg h2{font-size:27px;text-align:center;margin:0 0 22px}
-.nav{position:fixed;left:50%;right:auto;bottom:18px;transform:translateX(-50%);width:min(720px,calc(100% - 28px));background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid #d5e1ec;border-radius:20px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 12px 40px rgba(11,37,69,.15);gap:4px}
-.nav button{border-radius:13px;font-size:11px;padding:7px 4px;color:#5a6b80}
-.nav button.on{color:#0a4d9c;background:#e3eefa}
+.nav{position:fixed;left:50%;right:auto;bottom:18px;transform:translateX(-50%);width:min(720px,calc(100% - 28px));background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border:1px solid #e4e4e7;border-radius:20px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 12px 40px rgba(11,37,69,.15);gap:4px}
+.nav button{border-radius:13px;font-size:11px;padding:7px 4px;color:#6b6b76}
+.nav button.on{color:#c1121f;background:#fdecee}
 .nav i{font-size:20px;margin-bottom:2px}
 .ov{align-items:center;padding:16px;backdrop-filter:blur(5px)}
-.md{border:1px solid #d5e1ec;border-radius:22px;box-shadow:0 20px 60px rgba(11,37,69,.2);padding:22px}
-.em{padding:28px;color:#7a8aa0}
+.md{border:1px solid #e4e4e7;border-radius:22px;box-shadow:0 20px 60px rgba(11,37,69,.2);padding:22px}
+.em{padding:28px;color:#8b8b95}
 @media(min-width:900px){
  body{padding:34px 42px 40px 250px}
  #v{max-width:1500px}
- .nav{left:0;top:0;bottom:0;right:auto;transform:none;width:220px;border:0;border-right:1px solid #d5e1ec;border-radius:0;box-shadow:8px 0 30px rgba(11,37,69,.045);background:#ffffff;backdrop-filter:none;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:34px 16px;gap:8px}
+ .nav{left:0;top:0;bottom:0;right:auto;transform:none;width:220px;border:0;border-right:1px solid #e4e4e7;border-radius:0;box-shadow:8px 0 30px rgba(11,37,69,.045);background:#ffffff;backdrop-filter:none;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:34px 16px;gap:8px}
  .nav button{flex:none;display:flex;align-items:center;gap:13px;text-align:left;font-size:14px;padding:13px 14px;border-radius:13px}
  .nav i{display:inline-block;font-size:19px;margin:0;width:24px;text-align:center}
  .gr{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -135,16 +135,16 @@ a{color:#0a4d9c;font-weight:650}
 .ttl img{width:48px;height:48px;object-fit:contain}
 h2{font-family:"Playfair Display",Georgia,serif;font-weight:700}
 #lg .lgl{display:block;width:104px;height:104px;object-fit:contain;margin:0 auto 8px}
-#lg h2{color:#0a4d9c}
+#lg h2{color:#c1121f}
 .brand{display:none}
-.nav button.on{background:linear-gradient(135deg,#e3eefa,#e3f4ea);color:#0a4d9c}
+.nav button.on{background:linear-gradient(135deg,#fdecee,#f1f1f3);color:#c1121f}
 .nav i svg{display:block;margin:0 auto}
-.gr .cd{border-top:3px solid #0a4d9c}
-.gr .cd:nth-child(even){border-top-color:#0f8a4b}
+.gr .cd{border-top:3px solid #c1121f}
+.gr .cd:nth-child(even){border-top-color:#18181b}
 .gr b{font-family:"Playfair Display",Georgia,serif}
 button svg{display:block}
 @media(min-width:900px){
- .brand{display:flex;align-items:center;gap:10px;padding:0 8px 26px;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:20px;color:#0a4d9c}
+ .brand{display:flex;align-items:center;gap:10px;padding:0 8px 26px;font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:20px;color:#c1121f}
  .brand img{width:46px;height:46px;object-fit:contain}
  .nav i svg{margin:0}
 }
@@ -158,29 +158,29 @@ button svg{display:block}
 .kc{border-radius:16px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:3px;box-shadow:0 6px 18px rgba(11,37,69,.12)}
 .kc .ki{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:8px}
 .kc b{font-size:23px;color:#fff;font-family:inherit}.kc span{font-size:13px;opacity:.92}
-.kc small{background:rgba(255,255,255,.92);color:#1b2a3a;border-radius:7px;padding:2px 9px;font-size:11px;width:fit-content;margin-top:8px;font-weight:600}
-.wc{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #d5e1ec;border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(11,37,69,.04)}
-.wc b{font-size:20px;display:block;color:#0b2545;font-family:inherit}.wc span{font-size:12px;color:#5a6b80}
+.kc small{background:rgba(255,255,255,.92);color:#18181b;border-radius:7px;padding:2px 9px;font-size:11px;width:fit-content;margin-top:8px;font-weight:600}
+.wc{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e4e4e7;border-radius:16px;padding:16px;box-shadow:0 4px 14px rgba(11,37,69,.04)}
+.wc b{font-size:20px;display:block;color:#17171a;font-family:inherit}.wc span{font-size:12px;color:#6b6b76}
 .wi{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
 .row2{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
 .row2 .cd,.g2c .cd{margin:0}
 .g2c{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 .ch{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .rg{display:flex;gap:4px}.rg button{padding:5px 10px;font-size:12px;border-radius:8px;box-shadow:none}
-.rg button.on{background:#fe9f43;color:#fff}
+.rg button.on{background:#d90429;color:#fff}
 .chips{display:flex;gap:10px;margin:12px 0 0;flex-wrap:wrap}
-.chips div{border:1px solid #d5e1ec;border-radius:10px;padding:6px 12px;font-size:12px;color:#5a6b80}.chips b{display:block;font-size:15px;color:#0b2545;font-family:inherit}
+.chips div{border:1px solid #e4e4e7;border-radius:10px;padding:6px 12px;font-size:12px;color:#6b6b76}.chips b{display:block;font-size:15px;color:#17171a;font-family:inherit}
 .chp{display:flex;align-items:stretch;gap:5px;height:200px;margin-top:12px}
 .bc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .bw{position:relative;width:100%;flex:1}
 .bp,.bs{position:absolute;bottom:0;left:10%;right:10%;border-radius:4px 4px 0 0}
-.bp{background:#fde3c8}.bs{background:#fe9f43}
-.bc span{font-size:10px;color:#5a6b80;height:12px;white-space:nowrap}
+.bp{background:#d4d4d8}.bs{background:#d90429}
+.bc span{font-size:10px;color:#6b6b76;height:12px;white-space:nowrap}
 .oi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.ot{border:1px solid #d5e1ec;border-radius:12px;padding:10px 4px;text-align:center}.ot b{display:block;font-size:18px;color:#0b2545;font-family:inherit}.ot span{font-size:11px;color:#5a6b80}
+.ot{border:1px solid #e4e4e7;border-radius:12px;padding:10px 4px;text-align:center}.ot b{display:block;font-size:18px;color:#17171a;font-family:inherit}.ot span{font-size:11px;color:#6b6b76}
 .dn{width:130px;height:130px;border-radius:50%;margin:14px auto 8px;display:flex;align-items:center;justify-content:center}
-.dn div{width:88px;height:88px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#0b2545}.dn small{font-size:10px;font-weight:500;color:#5a6b80}
-.lgd{display:flex;justify-content:center;gap:14px;font-size:12px;color:#5a6b80}.lgd i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.dn div{width:88px;height:88px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#17171a}.dn small{font-size:10px;font-weight:500;color:#6b6b76}
+.lgd{display:flex;justify-content:center;gap:14px;font-size:12px;color:#6b6b76}.lgd i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .pur-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 78px 66px 34px;gap:6px;align-items:center;margin-bottom:6px}
 .pur-row select,.pur-row input{margin:0;padding:9px 8px;font-size:14px}.pur-row b{font-size:12px;text-align:right}.pur-row button{padding:8px 0}
 @media(max-width:900px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.row2,.g2c{grid-template-columns:1fr}}
@@ -193,13 +193,111 @@ button svg{display:block}
 .ret-row{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px;align-items:center;margin-bottom:8px}
 .ret-row input{margin:0}
 </style>
-<style>:root{--pr:#1d4ed8;--accent:#1d4ed8;--ok:#15803d;--wr:#dc2626}h2{color:#1d4ed8}button:not(.g):not(.nav button){background-color:#1d4ed8}
-.nav{border-top:4px solid #dc2626!important}.nav button.on{background:#1d4ed8!important;color:#fff!important}
-.gr .cd{border-top-color:#1d4ed8}.gr .cd:nth-child(3n+2){border-top-color:#dc2626}.gr .cd:nth-child(3n){border-top-color:#15803d}
-.bal{background:#15803d;color:#fff;border-radius:16px;padding:16px;margin:0 0 12px}.bal b{display:block;font-size:28px}
-@media(max-width:899px){body{padding:14px 10px 20px 82px!important}
-.nav{left:0!important;top:0!important;bottom:0!important;transform:none!important;width:72px!important;border-radius:0!important;display:flex!important;flex-direction:column;overflow-y:auto;padding:calc(8px + env(safe-area-inset-top,0px)) 5px!important}
-.nav button{flex:none!important;width:100%;margin-bottom:6px;font-size:10.5px}}</style></head>
+<style id="rb-theme">
+/* ===== Chocomore BD POS - professional red & black ===== */
+:root{--bg:#fafafa;--cd:#ffffff;--tx:#111827;--mu:#64748b;--bd:#e2e8f0;--pr:#dc2626;--pt:#fff;--wr:#dc2626;--wb:#fef2f2;--ok:#10b981;--accent:#dc2626;--red:#dc2626;--red2:#b91c1c;--green:#10b981;--green2:#059669;--green-soft:#ecfdf5;--ink:#0f172a;--ink2:#1e293b;color-scheme:light}
+::selection{background:rgba(220,38,38,.2)}
+body{background:radial-gradient(900px 440px at 100% -10%,rgba(220,38,38,.06),transparent 60%),radial-gradient(900px 480px at -10% -10%,rgba(16,185,129,.05),transparent 60%),var(--bg)!important;color:var(--tx)!important;font-family:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif!important}
+h2,h3,.gr b,.wc b,.ot b{font-family:inherit!important;color:var(--ink)!important}
+h2{font-weight:800!important;letter-spacing:-.4px}
+#v>h2{padding-left:12px;border-left:5px solid var(--red);border-radius:2px}
+.cd{background:var(--cd)!important;border:1px solid var(--bd)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 22px rgba(0,0,0,.04)!important}
+.cd:hover{box-shadow:0 1px 2px rgba(0,0,0,.05),0 14px 32px rgba(0,0,0,.06)!important;border-color:var(--red)!important}
+.sm{color:var(--mu)!important}.lw{color:var(--red)!important}
+a{color:var(--red)!important;font-weight:650}
+a.x{color:#94a3b8!important}
+input,select,textarea{border:1px solid #cbd5e1!important;border-radius:10px!important;background:#fff!important;color:var(--tx)!important}
+input:focus,select:focus,textarea:focus{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(220,38,38,.14)!important;outline:none}
+button:not(.g):not(.nav button){background:linear-gradient(135deg,#dc2626,#b91c1c)!important;color:#fff!important;border:0!important;border-radius:10px!important;box-shadow:0 4px 14px rgba(220,38,38,.18)!important;transform:none!important;filter:none!important}
+button:not(.g):not(.nav button):hover{background:linear-gradient(135deg,#b91c1c,#7f1d1d)!important;filter:none!important;transform:none!important}
+button.g{background:#fff!important;color:var(--ink)!important;border:1px solid #cbd5e1!important;box-shadow:none!important}
+button.g:hover{border-color:var(--red)!important;color:var(--red)!important;transform:none!important}
+.tt button.on,button.on{background:var(--red)!important;color:#fff!important}
+.rg button.on{background:var(--red)!important;color:#fff!important}
+button:disabled{opacity:.45;cursor:not-allowed}
+/* login */
+#lg{background:radial-gradient(700px 500px at 85% 10%,rgba(220,38,38,.35),transparent 60%),radial-gradient(700px 500px at 10% 90%,rgba(16,185,129,.28),transparent 60%),linear-gradient(135deg,#0b0b0e 0%,#1e293b 55%,#0f172a 100%)!important}
+#lg .cd{border:0!important;box-shadow:0 30px 80px rgba(0,0,0,.5)!important;border-top:4px solid var(--red)!important}
+#lg h2{color:var(--ink)!important}
+#lg h2:after{content:"";display:block;width:56px;height:3px;margin:8px auto 0;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--green))}
+/* sidebar (desktop) / bottom bar (mobile) */
+.nav{background:var(--ink)!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+.nav button{background:transparent!important;color:#94a3b8!important;box-shadow:none!important;border:0!important;border-radius:12px!important}
+.nav button:hover{background:rgba(255,255,255,.06)!important;color:#fff!important}
+.nav button.on{background:var(--red)!important;color:#fff!important;box-shadow:0 6px 16px rgba(220,38,38,.35)!important}
+.nav .brand{color:#fff!important}
+@media(min-width:900px){
+ .nav{border-right:3px solid var(--red)!important}
+ .nav .brand{border-bottom:1px solid rgba(255,255,255,.08);padding-bottom:20px!important;margin-bottom:8px}
+ .nav button{font-weight:600}
+}
+/* MOBILE: menu bar pinned to the bottom */
+@media(max-width:899px){
+ body{padding:14px 10px calc(96px + env(safe-area-inset-bottom,0px))!important}
+ .nav{position:fixed!important;left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;width:100%!important;height:auto!important;max-height:none!important;border-radius:0!important;display:flex!important;flex-direction:row!important;justify-content:space-around!important;align-items:stretch!important;gap:2px!important;overflow:visible!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))!important;border-top:3px solid var(--green)!important;border-right:0!important;z-index:50!important;box-shadow:0 -14px 36px rgba(0,0,0,.24)!important}
+ .nav .brand{display:none!important}
+ .nav button{flex:1 1 0!important;min-height:56px;max-height:none!important;width:auto!important;margin:0!important;padding:7px 1px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;font-size:9px!important;line-height:1.15!important;font-weight:700!important;letter-spacing:0!important;white-space:normal!important;overflow:hidden!important}
+ .nav i{margin:0!important;line-height:0!important;display:block!important}
+ .nav i svg{width:22px;height:22px;margin:0 auto!important}
+ #ifr{height:calc(100dvh - 100px)!important}
+ .tt{flex-wrap:wrap}.tt button{padding:7px 12px!important;font-size:12.5px!important}
+}
+@media(max-width:899px) and (max-height:560px){
+ .nav button{min-height:46px;font-size:8.5px!important}
+ .nav i svg{width:18px;height:18px}
+ #ifr{height:calc(100dvh - 84px)!important}
+}
+@media(max-width:420px){
+ .nav button{font-size:8.5px!important;padding-left:0!important;padding-right:0!important}
+ .tdy>div{padding:12px 14px!important}
+ .tdy b{font-size:21px!important}
+}
+/* dashboard */
+.dh h2{margin:0 0 4px}
+.ttl img{width:44px;height:44px}
+.alr{background:#fef2f2!important;color:var(--red)!important;border-color:#fecaca!important}
+.kc{border-radius:16px!important;box-shadow:0 10px 24px rgba(0,0,0,.14)!important}
+.kc small{color:var(--ink)!important}
+.wc{border:1px solid var(--bd)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important;border-radius:14px!important}
+.gr .cd{border-top:3px solid var(--red)!important}.gr .cd:nth-child(even){border-top-color:var(--ink)!important}.gr .cd:nth-child(3n){border-top-color:var(--green)!important}
+.gr .cd:after{background:rgba(185,28,28,.08)!important}
+.tdy{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.tdy>div{background:linear-gradient(135deg,#111827,#020617);color:#fff;border-radius:16px;padding:18px 20px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.16)}
+.tdy>div:first-child{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.tdy>div:nth-child(2){background:linear-gradient(135deg,#10b981,#059669)}
+.tdy>div:nth-child(3){background:linear-gradient(135deg,#111827,#020617)}
+.tdy>div:after{content:"";position:absolute;right:-26px;top:-26px;width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.06)}
+.tdy small{display:block;font-size:11.5px;font-weight:700;opacity:.8;letter-spacing:.6px;text-transform:uppercase}
+.tdy b{display:block;font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-.5px;color:#fff!important}
+.tdy em{font-style:normal;font-size:12px;opacity:.78}
+@media(max-width:700px){.tdy{grid-template-columns:1fr 1fr;gap:10px}.tdy>div:first-child{grid-column:1/-1}.tdy b{font-size:23px}.tdy>div{padding:14px 16px}}
+/* product cards */
+.pc{border:1px solid var(--bd)!important;border-radius:14px!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+.pc:hover{border-color:var(--red)!important;box-shadow:0 10px 24px rgba(0,0,0,.08)!important}
+.pn{color:var(--ink)!important}
+.pp{background:#f8fafc!important;color:#374151!important}.pp.pg2{background:var(--green-soft)!important;color:var(--green2)!important}
+.sb{background:var(--green-soft)!important;color:var(--green)!important}.sb.low{background:var(--red)!important;color:#fff!important}
+.pa{border-top:1px solid #f1f5f9!important}
+.pa a{background:#f8fafc!important;color:var(--ink)!important}.pa a:hover{background:var(--red)!important;color:#fff!important}
+.pa a.x{color:#94a3b8!important}
+/* amber accents for due / notice */
+.amber{background:#fef3c7!important;color:#92400e!important}
+/* green accents */
+.crs.delivered{background:var(--green-soft)!important;color:var(--green)!important}
+.crs.transit{background:#fef2f2!important;color:var(--red)!important}
+.bp{background:linear-gradient(180deg,#334155,#0f172a)!important}
+.bs{background:linear-gradient(180deg,#34d399,#10b981)!important}
+.lgd span:last-child i{background:var(--green)!important}
+.chips div{border-top:3px solid var(--ink)!important}
+.chips div:last-child{border-top-color:var(--green)!important}
+/* barcode label dialog */
+.lbr{display:grid;grid-template-columns:minmax(0,1fr) 74px 40px;gap:8px;align-items:center;margin-bottom:6px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px}
+.lbr input{margin:0!important;padding:8px!important;text-align:center}
+.lbr button{padding:8px 0!important}
+.lbc{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 10px}.lbc label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--tx)}.lbc input{width:auto!important;margin:0!important}
+#lbprev{display:flex;justify-content:center;padding:12px;background:#f8fafc;border-radius:10px;margin:8px 0 10px;overflow:auto;border:1px solid var(--bd)}
+#lbprev .lbx{outline:1px dashed #9ca3af}
+</style></head>
 <body>
 <div id="v"></div>
 <div id="m"></div>
@@ -216,10 +314,10 @@ button svg{display:block}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Hind+Siliguri:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef4f9;--panel:#ffffff;--ink:#0b2545;--mute:#5a6b80;--line:#d5e1ec;--accent:#0a4d9c;--accent-ink:#fff;--field:#fff;
+:root{--bg:#f4f4f5;--panel:#ffffff;--ink:#17171a;--mute:#6b6b76;--line:#e4e4e7;--accent:#c1121f;--accent-ink:#fff;--field:#fff;
 color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1626;--panel:#11233a;--ink:#eaf2fb;--mute:#93a8bf;--line:#223a57;--accent:#4da3ff;--accent-ink:#0a1626;--field:#0a1626;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0a1626;--panel:#11233a;--ink:#eaf2fb;--mute:#93a8bf;--line:#223a57;--accent:#4da3ff;--accent-ink:#0a1626;--field:#0a1626;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0e;--panel:#17171b;--ink:#f4f4f5;--mute:#a1a1aa;--line:#2c2c33;--accent:#ff4d5e;--accent-ink:#0b0b0e;--field:#0b0b0e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0e;--panel:#17171b;--ink:#f4f4f5;--mute:#a1a1aa;--line:#2c2c33;--accent:#ff4d5e;--accent-ink:#0b0b0e;--field:#0b0b0e;color-scheme:dark}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.5}
@@ -247,25 +345,25 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 .toast{min-height:1.4em;color:var(--accent);font-size:.9rem;margin-top:8px}
 
 /* invoice paper stays light in every theme */
-.paper{background:#fff;color:#0b2545;border:1px solid #d5e1ec;border-radius:10px;padding:26px 24px;max-width:100%;overflow-x:auto}
-.paper .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #0a4d9c;padding-bottom:12px}
-.paper .shop{font-size:1.5rem;font-weight:700;color:#0a4d9c;line-height:1.2}
+.paper{background:#fff;color:#17171a;border:1px solid #e4e4e7;border-radius:10px;padding:26px 24px;max-width:100%;overflow-x:auto}
+.paper .top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #c1121f;padding-bottom:12px}
+.paper .shop{font-size:1.5rem;font-weight:700;color:#c1121f;line-height:1.2}
 .paper .logo{display:block;max-height:64px;max-width:180px;margin-bottom:6px;object-fit:contain}
 .paper .meta{text-align:right;font-size:.92rem}
 .paper .meta b{font-size:1.1rem}
 .paper .cols{display:flex;gap:24px;flex-wrap:wrap;margin:14px 0}
 .paper .cols div{min-width:180px;flex:1}
-.paper .k{font-size:.8rem;color:#5a6b80}
+.paper .k{font-size:.8rem;color:#6b6b76}
 .paper table{width:100%;border-collapse:collapse;margin-top:6px;min-width:380px}
-.paper th{text-align:left;font-size:.85rem;color:#5a6b80;font-weight:500;border-bottom:1px solid #d5e1ec;padding:6px 4px}
-.paper td{padding:8px 4px;border-bottom:1px solid #e6eef6;vertical-align:top}
+.paper th{text-align:left;font-size:.85rem;color:#6b6b76;font-weight:500;border-bottom:1px solid #e4e4e7;padding:6px 4px}
+.paper td{padding:8px 4px;border-bottom:1px solid #ececef;vertical-align:top}
 .paper .r{text-align:right;white-space:nowrap}
 .paper .sum{margin:12px 0 0 auto;width:min(100%,290px)}
 .paper .sum div{display:flex;justify-content:space-between;padding:3px 0}
-.paper .due{border-top:2px solid #0b2545;margin-top:6px;padding-top:8px!important;font-weight:700;font-size:1.15rem;color:#0a4d9c}
-.paper .ship{margin-top:16px;padding:10px 12px;background:#eaf6ef;border-radius:8px;font-size:.92rem}
-.paper .foot{margin-top:18px;text-align:center;color:#5a6b80;font-size:.9rem}
-.paper .tl{text-align:right;color:#5a6b80}
+.paper .due{border-top:2px solid #17171a;margin-top:6px;padding-top:8px!important;font-weight:700;font-size:1.15rem;color:#c1121f}
+.paper .ship{margin-top:16px;padding:10px 12px;background:#f1f1f3;border-radius:8px;font-size:.92rem}
+.paper .foot{margin-top:18px;text-align:center;color:#6b6b76;font-size:.9rem}
+.paper .tl{text-align:right;color:#6b6b76}
 .paper.t58{width:58mm;max-width:100%;margin:0 auto;padding:3mm 4mm;font-size:11px;line-height:1.35;overflow:visible}
 .paper.t58 .top{flex-direction:column;border-bottom-width:2px;padding-bottom:6px}
 .paper.t58 .meta{text-align:left}
@@ -281,8 +379,8 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 .paper.a4{font-size:13px;padding:14px 12px}
 .pair{display:flex;flex-direction:column}
 .half{min-width:640px;min-height:136mm;padding:0 4px 10px}
-.half+.half{border-top:2px dashed #8aa0b8;padding-top:28px;margin-top:28px}
-.copylabel{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5a6b80;border:1px solid #bfe3cd;border-radius:999px;padding:1px 10px;margin-bottom:8px}
+.half+.half{border-top:2px dashed #9a9aa5;padding-top:28px;margin-top:28px}
+.copylabel{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6b6b76;border:1px solid #d4d4d8;border-radius:999px;padding:1px 10px;margin-bottom:8px}
 .paper.a4 .top{display:grid;grid-template-columns:1fr 1.2fr auto;gap:14px;align-items:start}
 .paper.a4 .c1{text-align:left}
 .paper.a4 .c2{text-align:center}
@@ -317,7 +415,7 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 #sheet.measure{display:flex;position:absolute;left:-99999px;top:0}
 #sheet .cell{width:194mm;height:136.5mm;flex:none;position:relative;overflow:hidden;box-sizing:border-box}
 #sheet .cell+.cell{margin-top:8mm}
-#sheet::after{content:"";position:absolute;left:0;right:0;top:140.5mm;border-top:2px dashed #8aa0b8}
+#sheet::after{content:"";position:absolute;left:0;right:0;top:140.5mm;border-top:2px dashed #9a9aa5}
 #sheet .rot{position:absolute;top:0;left:0;width:136.5mm;height:194mm;transform-origin:top left;transform:translateY(136.5mm) rotate(-90deg)}
 #sheet .paper.a4{width:100%;height:100%;padding:0;margin:0;border:0;box-shadow:none;overflow:visible;font-size:13px}
 #sheet .half{min-width:0;min-height:0;padding:0 2mm}
@@ -334,9 +432,9 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 }
 
 /* ---- premium blue / white / green ---- */
-:root{--green:#0f8a4b;--green-soft:#e8f6ee;--navy:#0b2545}
+:root{--green:#15803d;--green-soft:#e8f5ec;--navy:#18181b}
 body{font-family:"Plus Jakarta Sans","Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;letter-spacing:.005em;
-background:radial-gradient(900px 420px at 100% -10%,rgba(15,138,75,.10),transparent 60%),radial-gradient(900px 480px at -10% -10%,rgba(10,77,156,.12),transparent 60%),var(--bg)}
+background:radial-gradient(900px 420px at 100% -10%,rgba(21,128,61,.09),transparent 60%),radial-gradient(900px 480px at -10% -10%,rgba(193,18,31,.10),transparent 60%),var(--bg)}
 .panel{border-radius:18px;box-shadow:0 18px 40px -22px rgba(11,37,69,.35);border-top:4px solid var(--accent)}
 .brandhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
 .brandhead img{width:62px;height:62px;object-fit:contain;flex:none}
@@ -345,24 +443,24 @@ background:radial-gradient(900px 420px at 100% -10%,rgba(15,138,75,.10),transpar
 legend{color:var(--accent);font-weight:700}
 fieldset{padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
 input,select,textarea{border-radius:10px}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #12a150;outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid #c1121f;outline-offset:2px}
 button{border-radius:10px;transition:background .15s,border-color .15s}
 button:hover{border-color:var(--accent)}
-button.main{background:linear-gradient(135deg,#0a4d9c,#0f8a4b);border:0;box-shadow:0 8px 18px -10px rgba(10,77,156,.8)}
+button.main{background:linear-gradient(135deg,#c1121f,#18181b);border:0;box-shadow:0 8px 18px -10px rgba(10,77,156,.8)}
 button.main:hover{filter:brightness(1.08)}
-.toast{color:#0f8a4b}
-.paper{border-radius:14px;border:1px solid #d5e1ec;box-shadow:0 18px 40px -26px rgba(11,37,69,.45)}
-.paper .top{border-bottom:3px solid #0a4d9c;box-shadow:0 4px 0 -1px #0f8a4b}
-.paper .shop{font-family:"Playfair Display",Georgia,serif;color:#0a4d9c;letter-spacing:.01em}
-.paper .meta b{color:#0a4d9c;font-family:"Playfair Display",Georgia,serif;font-size:1.25rem}
-.paper .k{font-weight:600;color:#0f8a4b}
-.paper th{background:#0a4d9c;color:#fff;font-weight:600;border-bottom:0;padding:8px 8px}
+.toast{color:#18181b}
+.paper{border-radius:14px;border:1px solid #e4e4e7;box-shadow:0 18px 40px -26px rgba(11,37,69,.45)}
+.paper .top{border-bottom:3px solid #c1121f;box-shadow:0 4px 0 -1px #15803d}
+.paper .shop{font-family:"Playfair Display",Georgia,serif;color:#c1121f;letter-spacing:.01em}
+.paper .meta b{color:#c1121f;font-family:"Playfair Display",Georgia,serif;font-size:1.25rem}
+.paper .k{font-weight:600;color:#18181b}
+.paper th{background:#c1121f;color:#fff;font-weight:600;border-bottom:0;padding:8px 8px}
 .paper th:first-child{border-radius:8px 0 0 8px}.paper th:last-child{border-radius:0 8px 8px 0}
 .paper td{padding:9px 8px}
-.paper .due{color:#fff!important;background:linear-gradient(135deg,#0a4d9c,#0f8a4b);border-top:0;border-radius:8px;padding:8px 12px!important;margin-top:8px;font-family:"Playfair Display",Georgia,serif}
-.paper .ship{background:#eaf6ef;border-left:4px solid #0f8a4b;border-radius:8px}
-.paper .foot{color:#0a4d9c;font-weight:600}
-.copylabel{background:#e8f6ee;color:#0f8a4b!important;font-weight:700}
+.paper .due{color:#fff!important;background:linear-gradient(135deg,#c1121f,#18181b);border-top:0;border-radius:8px;padding:8px 12px!important;margin-top:8px;font-family:"Playfair Display",Georgia,serif}
+.paper .ship{background:#f1f1f3;border-left:4px solid #15803d;border-radius:8px}
+.paper .foot{color:#15803d;font-weight:600}
+.copylabel{background:#e8f5ec;color:#15803d!important;font-weight:700}
 .paper.a4 .logo{max-height:78px;max-width:78px}
 .paper.a4 .c2 .shop{font-size:1.3rem}
 .paper.t58 .top{box-shadow:none}
@@ -411,15 +509,15 @@ button.main:hover{filter:brightness(1.08)}
 </style>
 <style id="pageStyle"></style>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0a4d9c">
+<meta name="theme-color" content="#c1121f">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Invoice">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>:root{--pr:#1d4ed8;--accent:#1d4ed8;--ok:#15803d;--wr:#dc2626}h1,legend{color:#1d4ed8}fieldset{border-top:3px solid #15803d}
-.actions .main{background:#1d4ed8;color:#fff}#pdf{background:#dc2626;color:#fff}
+<style>:root{--pr:#c1121f;--accent:#c1121f;--ok:#15803d;--wr:#dc2626}h1,legend{color:#c1121f}fieldset{border-top:3px solid #15803d}
+.actions .main{background:linear-gradient(135deg,#c1121f,#18181b);color:#fff}#pdf{background:#dc2626;color:#fff}
 #crbook{width:100%;padding:15px;margin-top:12px;border:0;border-radius:14px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#dc2626,#1d4ed8,#15803d);box-shadow:0 8px 20px rgba(29,78,216,.3)}
-.adot{display:none;width:11px;height:11px;border-radius:50%;margin-left:6px;background:#16a34a;vertical-align:middle}.adot.ok{display:inline-block;background:#16a34a}.adot.warn{display:inline-block;background:#f59e0b}</style><style>#dcp{display:flex;gap:6px;margin-bottom:6px}#dcp button{flex:1;padding:10px 4px;font-weight:700;border:2px solid #1d4ed8;border-radius:10px;background:#fff;color:#1d4ed8}#dcp button.on{background:#15803d;border-color:#15803d;color:#fff}</style></head>
+.adot{display:none;width:11px;height:11px;border-radius:50%;margin-left:6px;background:#16a34a;vertical-align:middle}.adot.ok{display:inline-block;background:#16a34a}.adot.warn{display:inline-block;background:#f59e0b}</style><style>#dcp{display:flex;gap:6px;margin-bottom:6px}#dcp button{flex:1;padding:10px 4px;font-weight:700;border:2px solid #c1121f;border-radius:10px;background:#fff;color:#c1121f}#dcp button.on{background:#15803d;border-color:#15803d;color:#fff}</style></head>
 <body>
 <div class="wrap">
  <div class="panel noprint">
@@ -491,7 +589,7 @@ button.main:hover{filter:brightness(1.08)}
   </fieldset>
 <fieldset>
    <legend>Billing</legend>
-   <label for="dc">Delivery charge</label><div id="dcp"><button type="button" data-v="70">ISD ৳70</button><button type="button" data-v="100">SSD ৳100</button><button type="button" data-v="150">OSD ৳150</button></div><input id="dc" type="number" min="0" inputmode="numeric">
+   <label for="dc">Delivery charge</label><div id="dcp"><button type="button" data-v="70">ISD ৳70</button><button type="button" data-v="120">SSD ৳120</button><button type="button" data-v="150">OSD ৳150</button></div><input id="dc" type="number" min="0" inputmode="numeric">
    <div class="two">
     <div><label for="disc">Discount</label><input id="disc" type="number" min="0" inputmode="numeric"></div>
     <div><label for="adv">Advance received</label><input id="adv" type="number" min="0" inputmode="numeric"></div>
@@ -534,15 +632,15 @@ button.main:hover{filter:brightness(1.08)}
 <div id="sheet"></div>
 <style>
 .acw{position:relative}
-.acb{position:absolute;left:0;right:0;top:calc(100% - 6px);z-index:80;background:#fff;border:1px solid #cfd8e3;border-radius:9px;box-shadow:0 12px 30px rgba(15,40,80,.2);max-height:190px;overflow:auto}
-.acb div{padding:9px 11px;font-size:14px;cursor:pointer;border-bottom:1px solid #f1f4f8;line-height:1.25}
+.acb{position:absolute;left:0;right:0;top:calc(100% - 6px);z-index:80;background:#fff;border:1px solid #d4d4d8;border-radius:9px;box-shadow:0 12px 30px rgba(15,40,80,.2);max-height:190px;overflow:auto}
+.acb div{padding:9px 11px;font-size:14px;cursor:pointer;border-bottom:1px solid #f4f4f5;line-height:1.25}
 .acb div:last-child{border-bottom:0}
-.acb div:hover,.acb div.on{background:#eef6ff}
-.acb .sm{display:block;color:#667085;font-size:12px}
-.acw .opt{color:#667085;font-weight:400}
+.acb div:hover,.acb div.on{background:#f6f6f7}
+.acb .sm{display:block;color:#6b6b76;font-size:12px}
+.acw .opt{color:#6b6b76;font-weight:400}
 .crbook{width:100%;margin-top:8px}
 .acsug{margin-top:4px;font-size:12px;color:#b45309;line-height:1.5}
-.acsug button{display:inline-block;padding:1px 7px;margin-left:3px;border:1px solid #f1c27d;border-radius:99px;background:#fff7ed;color:#9a3412;font:inherit;font-weight:700;cursor:pointer}
+.acsug button{display:inline-block;padding:1px 7px;margin-left:3px;border:1px solid #f1c27d;border-radius:99px;background:#fdecee;color:#9a3412;font:inherit;font-weight:700;cursor:pointer}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"><\/script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"><\/script>
@@ -623,7 +721,7 @@ button.main:hover{filter:brightness(1.08)}
     if(!it.n&&!it.p)return;
     rows+='<tr><td>'+esc(it.n)+'</td><td class="r">'+bn(it.q)+'</td><td class="r">'+bn(it.p)+'</td><td class="r">'+bn((+it.q||0)*(+it.p||0))+'</td></tr>';
    });
-   if(!rows)rows='<tr><td colspan="4" style="color:#5a6b80">Products you add will show here</td></tr>';
+   if(!rows)rows='<tr><td colspan="4" style="color:#6b6b76">Products you add will show here</td></tr>';
    var meta='<div class="meta"><b>Invoice</b><br>No: '+esc($("inv").value)+'<br>Date: '+fmtDate($("date").value)+($("time").value?'<br>Time: '+fmtTime($("time").value):"")+(cour?'<br>Courier: <strong>'+esc(cour)+'</strong>':"")+(trk?'<br>Tracking: '+esc(trk)+'<br><img alt="Tracking barcode" style="width:190px;height:42px;object-fit:fill;margin-top:4px" src="'+bcSrc(trk)+'">':"")+'</div>';
    var half=function(label){
     return '<div class="half"><div class="copylabel">'+label+'</div><div class="top">'+c1+'<div class="c2">'+shopHtml+'</div>'+meta+'</div>'+
@@ -839,7 +937,7 @@ function crSync(){
  $("crcfg").hidden=!on;
  var cash=k==="cash",bt=$("crbook"),col={pathao:"#dc2626",steadfast:"#15803d",carrybee:"#facc15",redx:"#800000",courierfast:"#2563eb",paperfly:"#001f5b",cash:"#ffffff"}[k];
  bt.hidden=!on&&!cash;
- if(col){bt.style.setProperty("background",col,"important");bt.style.setProperty("color",cash||k==="carrybee"?"#111":"#fff","important");bt.style.border=cash?"2px solid #94a3b8":"0"}
+ if(col){bt.style.setProperty("background",col,"important");bt.style.setProperty("color",cash||k==="carrybee"?"#111":"#fff","important");bt.style.border=cash?"2px solid #9a9aa5":"0"}
  $("acdiw").hidden=!on;$("acthw").hidden=!on;$("acarw").hidden=!(cf||rx);
  $("crpathao").hidden=!pa;$("crpathao2").hidden=!pa;
  $("crth").disabled=!(cf&&$("crdi").value.trim());
@@ -1226,7 +1324,7 @@ h:ic('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 
 i:ic('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/>'),
 s:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
 cam:ic('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>')};
-var ifl=0,K="pos-v1",db,tab="d",per="month",cr="1m",hideAl=0,cart=[],sc=null,cbk=null,pdv="",cuv="";
+var ifl=0,K="pos-v1",db,tab="d",per="all",cr="1m",hideAl=0,cart=[],sc=null,cbk=null,pdv="",cuv="";
 function $(i){return document.getElementById(i)}
 function n(x){return +x||0}
 function bn(s){return String(s)}
@@ -1322,8 +1420,8 @@ function initFb(){
  };
  $("lgp").addEventListener("keydown",function(e){if(e.key=="Enter")$("lgb").click()});
 }
-function inP(d){var D=new Date(d.replace(" ","T")),N=new Date();
- if(per=="today")return D.toDateString()==N.toDateString();
+function inP(d){if(per=="all")return true;if(!d)return false;var D=new Date(String(d).replace(" ","T")),N=new Date();
+ if(per=="today")return String(d||"").slice(0,10)==nowS().slice(0,10)||D.toDateString()==N.toDateString();
  if(per=="week")return D>=N-6048e5;
  if(per=="month")return D.getMonth()==N.getMonth()&&D.getFullYear()==N.getFullYear();
  return D.getFullYear()==N.getFullYear()}
@@ -1366,7 +1464,7 @@ function bkts(){
 function chartH(){
  var B=bkts(),ts=0,tp=0;
  B.forEach(function(b){b.s=0;b.p=0});
- function add(a,k){a.forEach(function(x){var t=new Date(x.d.replace(" ","T")).getTime();B.forEach(function(b){if(t>=b.a&&t<b.b)b[k]+=n(x.t)})})}
+ function add(a,k){a.forEach(function(x){var t=new Date(String(x.d||"").replace(" ","T")).getTime();if(!isFinite(t))return;B.forEach(function(b){if(t>=b.a&&t<b.b)b[k]+=n(x.t)})})}
  add(db.sa,"s");add(db.pu,"p");
  B.forEach(function(b){ts+=b.s;tp+=b.p});
  var mx=Math.max.apply(null,[1].concat(B.map(function(b){return Math.max(b.s,b.p)})));
@@ -1375,26 +1473,26 @@ function chartH(){
 function dash(){
  var S=db.sa.filter(function(x){return inP(x.d)}),P=db.pu.filter(function(x){return inP(x.d)}),E=db.e.filter(function(x){return inP(x.d)});
  var gp=0,bs={};
- S.forEach(function(x){x.it.forEach(function(i){gp+=(i.price-i.cost)*i.qty;bs[i.name]=(bs[i.name]||0)+i.qty})});
+ S.forEach(function(x){(x.it||[]).forEach(function(i){gp+=(i.price-i.cost)*i.qty;bs[i.name]=(bs[i.name]||0)+i.qty})});
  var ex=sum(E,function(x){return x.a}),st=sum(S,function(x){return x.t}),pt=sum(P,function(x){return x.t}),np=gp-ex;
  var top=Object.keys(bs).sort(function(a,b){return bs[b]-bs[a]}).slice(0,5);
  var low=db.p.filter(function(x){return x.stock<=x.min});
- var pb=[["today","Today"],["week","7 days"],["month","This month"],["year","This year"]];
- var td=nowS().slice(0,10),ot=db.sa.filter(function(x){return x.d.slice(0,10)==td}).length;
+ var pb=[["all","All time"],["today","Today"],["week","7 days"],["month","This month"],["year","This year"]];
+ var td=nowS().slice(0,10),ot=db.sa.filter(function(x){return String(x.d||"").slice(0,10)==td}).length;var TS=db.sa.filter(function(x){return String(x.d||"").slice(0,10)==td}),tsT=sum(TS,function(x){return x.t}),tsD=sum(TS,saDue),tsP=sum(TS,saProfit),tdy='<div class="tdy"><div><small>Today\'s sales</small><b>৳'+f(tsT)+'</b><em>'+bn(TS.length)+' orders today</em></div><div><small>Collected today</small><b>৳'+f(tsT-tsD)+'</b><em>Due ৳'+f(tsD)+'</em></div><div><small>Today\'s profit</small><b>৳'+f(tsP)+'</b><em>before expenses</em></div></div>';
  function kc(bg,ic,v,l,sub){return'<div class="kc" style="background:'+bg+'"><div class="ki">'+ic+'</div><b>৳'+f(v)+'</b><span>'+l+'</span><small>'+sub+'</small></div>'}
  function wc(v,l,ic,bg,fg,money){return'<div class="wc"><div><b>'+(money?"৳"+f(v):bn(v))+'</b><span>'+l+'</span></div><div class="wi" style="background:'+bg+';color:'+fg+'">'+ic+'</div></div>'}
  var C=chartH(),cb=[["1d","1D"],["1w","1W"],["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"]];
  var w=S.filter(isW).length,r=S.length-w,pw=S.length?Math.round(w/S.length*100):0;
- var dn=S.length?'conic-gradient(#fe9f43 0 '+pw+'%,#155eef '+pw+'% 100%)':'#e6edf4';
+ var dn=S.length?'conic-gradient(#d90429 0 '+pw+'%,#15803d '+pw+'% 100%)':'#e4e4e7';
  return'<div class="dh"><div><h2 class="ttl"><img src="'+LOGO+'" alt="">Welcome, Chocomore BD</h2><div class="sm">You have '+bn(ot)+' orders today · '+esc(usr?usr.email:"")+' · <a data-a="lo">Log out</a></div></div><div class="tt">'+pb.map(function(b){return'<button class="'+(per==b[0]?"on":"g")+'" data-a="r" data-i="'+b[0]+'">'+b[1]+'</button>'}).join("")+'</div></div>'+
  (low.length&&!hideAl?'<div class="alr"><span style="margin:0">⚠</span><div>Your product <b>'+esc(low[0].name)+'</b> is running low, already below '+f(low[0].stock+1)+' pcs'+(low.length>1?' (and '+bn(low.length-1)+' more)':'')+'. <a data-a="t" data-i="p">Add stock</a></div><span data-a="xa">✕</span></div>':'')+
- '<div class="k4">'+kc("#fe9f43","🧾",st,"Total sales",bn(S.length)+" orders")+kc("#092c4c","📈",np,"Net profit",st?"Margin "+bn(Math.round(np/st*100))+"%":"Margin 0%")+kc("#0e9384","🛍️",pt,"Total purchase",bn(P.length)+" purchases")+kc("#155eef","💸",ex,"Total expenses",bn(E.length)+" entries")+'</div>'+
- '<div class="k4">'+wc(sum(db.c,function(x){return x.due}),"Receivable from customers","💰","#e0f7ef","#0e9384",1)+wc(sum(db.s,function(x){return x.due}),"Payable to suppliers","🏦","#fdecea","#c62828",1)+wc(sum(db.p,function(x){return x.cost*x.stock}),"Stock value (at cost)","📦","#fff1e0","#fe9f43",1)+wc(db.p.length,"Total products","🏷️","#e6efff","#155eef",0)+'</div>'+
+ tdy+'<div class="k4">'+kc("linear-gradient(135deg,#dc2626,#b91c1c)","🧾",st,"Total sales",bn(S.length)+" orders")+kc("linear-gradient(135deg,#10b981,#059669)","📈",np,"Net profit",st?"Margin "+bn(Math.round(np/st*100))+"%":"Margin 0%")+kc("linear-gradient(135deg,#0f172a,#020617)","🛍️",pt,"Total purchase",bn(P.length)+" purchases")+kc("linear-gradient(135deg,#b91c1c,#7f1d1d)","💸",ex,"Total expenses",bn(E.length)+" entries")+'</div>'+
+ '<div class="k4">'+wc(sum(db.c,function(x){return x.due}),"Receivable from customers","💰","#ecfdf5","#10b981",1)+wc(sum(db.s,function(x){return x.due}),"Payable to suppliers","🏦","#fef2f2","#dc2626",1)+wc(sum(db.p,function(x){return x.cost*x.stock}),"Stock value (at cost)","📦","#ecfdf5","#10b981",1)+wc(db.p.length,"Total products","🏷️","#f1f5f9","#0f172a",0)+'</div>'+
  '<div class="row2"><div class="cd"><div class="ch"><h3>Sales &amp; Purchase</h3><div class="rg">'+cb.map(function(b){return'<button class="'+(cr==b[0]?"on":"g")+'" data-a="cr" data-i="'+b[0]+'">'+b[1]+'</button>'}).join("")+'</div></div><div class="chips"><div>Total purchase<b>৳'+f(C.tp)+'</b></div><div>Total sales<b>৳'+f(C.ts)+'</b></div></div><div class="chp">'+C.h+'</div></div>'+
- '<div class="cd"><h3>Overall information</h3><div class="oi"><div class="ot"><b>'+bn(db.s.length)+'</b><span>Suppliers</span></div><div class="ot"><b>'+bn(db.c.length)+'</b><span>Customers</span></div><div class="ot"><b>'+bn(S.length)+'</b><span>Orders</span></div></div><div class="dn" style="background:'+dn+'"><div>'+bn(S.length)+'<small>orders</small></div></div><div class="lgd"><span><i style="background:#fe9f43"></i>Walk-in '+bn(w)+'</span><span><i style="background:#155eef"></i>Registered '+bn(r)+'</span></div></div></div>'+
+ '<div class="cd"><h3>Overall information</h3><div class="oi"><div class="ot"><b>'+bn(db.s.length)+'</b><span>Suppliers</span></div><div class="ot"><b>'+bn(db.c.length)+'</b><span>Customers</span></div><div class="ot"><b>'+bn(S.length)+'</b><span>Orders</span></div></div><div class="dn" style="background:'+dn+'"><div>'+bn(S.length)+'<small>orders</small></div></div><div class="lgd"><span><i style="background:#dc2626"></i>Walk-in '+bn(w)+'</span><span><i style="background:#10b981"></i>Registered '+bn(r)+'</span></div></div></div>'+
  '<div class="g2c"><div class="cd"><h3>Top selling</h3>'+(top.length?top.map(function(k){return'<div class="it"><span>'+esc(k)+'</span><b>'+f(bs[k])+'</b></div>'}).join(""):'<div class="sm">No sales in this period</div>')+'</div>'+
  '<div class="cd"><h3>Low stock ('+bn(low.length)+')</h3>'+(low.length?low.slice(0,8).map(function(x){return'<div class="it"><span>'+esc(x.name)+'</span><span class="lw">'+f(x.stock)+'</span></div>'}).join(""):'<div class="sm">All stocked</div>')+'</div></div>'+
- '<div class="g2c"><div class="cd"><h3>Recent sales</h3>'+(db.sa.length?db.sa.slice(0,5).map(function(x){return'<div class="it"><span><div>'+esc(x.cn)+'</div><div class="sm">'+bn(x.d.slice(0,16))+'</div></span><span style="text-align:right"><b>৳'+f(x.t)+'</b><div><a data-a="inv" data-i="'+x.id+'">Invoice</a></div></span></div>'}).join('<hr style="border:0;border-top:1px solid var(--bd)">'):'<div class="sm">No sales yet</div>')+'</div>'+logCard()+'</div>';
+ '<div class="g2c"><div class="cd"><h3>Recent sales</h3>'+(db.sa.length?db.sa.slice(0,5).map(function(x){return'<div class="it"><span><div>'+esc(x.cn)+'</div><div class="sm">'+bn(String(x.d||"").slice(0,16))+'</div></span><span style="text-align:right"><b>৳'+f(x.t)+'</b><div><a data-a="inv" data-i="'+x.id+'">Invoice</a></div></span></div>'}).join('<hr style="border:0;border-top:1px solid var(--bd)">'):'<div class="sm">No sales yet</div>')+'</div>'+logCard()+'</div>';
 }
 
 function pos(){return'<h2>Sales (POS)</h2><div class="r"><input id="ps" placeholder="Name or barcode" autocomplete="off"><button data-a="scp">'+IC.cam+'</button></div><div id="pr"></div><div id="cart"></div>'}
@@ -1430,12 +1528,12 @@ function done(){
 }
 
 function prods(){
- return'<h2>Products</h2><div class="r"><input id="pl" placeholder="Search" autocomplete="off"><button data-a="scs">'+IC.cam+'</button></div><button data-a="ap" style="width:100%;margin-bottom:10px">＋ New product</button>'+dfBar("p")+'<div id="plist">'+pl("")+'</div>'}
+ return'<h2>Products</h2><div class="r"><input id="pl" placeholder="Search" autocomplete="off"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl("")+'</div>'}
 function pl(q){
  q=q.toLowerCase();
  var a=db.p.filter(function(x){return(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code).indexOf(q)>-1)&&inR("p",pDate(x))});
  var tot=a.length;a=pgSlice("p",a);
- return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+'</span><span class="pp pg2">Price ৳'+f(x.price)+'</span></div></div><div class="ps2"><span class="sb'+(lo?' low':'')+'">'+f(x.stock)+'</span><span class="sl2">'+(lo?'Low stock':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">No products</div>')+pgr("p",tot);
+ return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+'</span><span class="pp pg2">Price ৳'+f(x.price)+'</span></div></div><div class="ps2"><span class="sb'+(lo?' low':'')+'">'+f(x.stock)+'</span><span class="sl2">'+(lo?'Low stock':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">No products</div>')+pgr("p",tot);
 }
 function pform(p,code){
  frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"stock",l:"Stock",t:"number",v:p?p.stock:""},{k:"min",l:"Low-stock limit",t:"number",v:p?p.min:""}],function(o){
@@ -1457,10 +1555,10 @@ function puView(id){
  var x=fd(db.pu,id);if(!x)return;
  var items=x.it||[{name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}],sup=byName(db.s,x.sn)||{},date=x.date||String(x.d||"").slice(0,10);
  var total=n(x.t),paid=n(x.pd),due=Math.max(0,total-paid),qty=0;
- var th='padding:8px 6px;text-align:left;font-size:12px;color:#fff;background:#0a4d9c',td='padding:9px 6px;border-bottom:1px solid #e6eef6;font-size:14px';
- var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td style="'+td+';width:30px;color:#5a6b80">'+(k+1)+'</td><td style="'+td+'">'+esc(i.name)+'</td><td style="'+td+';text-align:right">'+f(i.q)+'</td><td style="'+td+';text-align:right">৳'+f(i.c)+'</td><td style="'+td+';text-align:right"><b>৳'+f(n(i.q)*n(i.c))+'</b></td></tr>'}).join("");
+ var th='padding:8px 6px;text-align:left;font-size:12px;color:#fff;background:#c1121f',td='padding:9px 6px;border-bottom:1px solid #ececef;font-size:14px';
+ var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td style="'+td+';width:30px;color:#6b6b76">'+(k+1)+'</td><td style="'+td+'">'+esc(i.name)+'</td><td style="'+td+';text-align:right">'+f(i.q)+'</td><td style="'+td+';text-align:right">৳'+f(i.c)+'</td><td style="'+td+';text-align:right"><b>৳'+f(n(i.q)*n(i.c))+'</b></td></tr>'}).join("");
  $("m").innerHTML='<div class="ov"><div class="md" style="max-width:680px">'
- +'<div style="border-bottom:3px solid #0a4d9c;padding-bottom:10px;margin-bottom:12px"><div style="font-size:12px;color:#0f8a4b;font-weight:700">CHOCOMORE BD · PURCHASE</div><h3 style="margin:4px 0">'+esc(x.sn)+'</h3><div class="sm">PUR-'+esc(x.id)+' · '+bn(date)+(sup.ph?' · '+esc(sup.ph):'')+'</div></div>'
+ +'<div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:12px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD · PURCHASE</div><h3 style="margin:4px 0">'+esc(x.sn)+'</h3><div class="sm">PUR-'+esc(x.id)+' · '+bn(date)+(sup.ph?' · '+esc(sup.ph):'')+'</div></div>'
  +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px"><thead><tr><th style="'+th+';border-radius:8px 0 0 8px">#</th><th style="'+th+'">Product</th><th style="'+th+';text-align:right">Qty</th><th style="'+th+';text-align:right">Unit cost</th><th style="'+th+';text-align:right;border-radius:0 8px 8px 0">Amount</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
  +'<div style="margin:12px 0 0 auto;max-width:280px"><div class="it"><span class="sm">Items / Total qty</span><b>'+items.length+' / '+f(qty)+'</b></div><div class="it"><span>Total</span><b>৳'+f(total)+'</b></div><div class="it"><span>Paid</span><b>৳'+f(paid)+'</b></div><div class="it"><span>Due</span><b class="'+(due>0?'lw':'')+'">৳'+f(due)+'</b></div></div>'
  +'<div class="r" style="margin-top:12px"><button data-a="pui" data-i="'+x.id+'" style="flex:1">Print A4 invoice</button><button class="g" data-a="epu" data-i="'+x.id+'">Edit</button><button class="g" data-a="no">Close</button></div></div></div>';
@@ -1486,7 +1584,7 @@ function puRes(q){
  q=String(q||"").trim().toLowerCase();
  if(!q){box.innerHTML="";return}
  var a=db.p.filter(function(x){return String(x.name).toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1}).slice(0,8);
- box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="pap" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+f(x.stock)+' · Cost ৳'+f(x.cost)+'</div></span><b style="color:#0f8a4b">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
+ box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="pap" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+f(x.stock)+' · Cost ৳'+f(x.cost)+'</div></span><b style="color:#18181b">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
 }
 function addByText(v){
  v=String(v||"").trim();if(!v)return;
@@ -1536,8 +1634,8 @@ function printPurchaseInvoice(id){
  var items=x.it||[{name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}],qty=0;
  var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td class="c">'+(k+1)+'</td><td>'+esc(i.name)+'</td><td class="r">'+f(i.q)+'</td><td class="r">৳ '+f(i.c)+'</td><td class="r">৳ '+f(n(i.q)*n(i.c))+'</td></tr>'}).join("");
  var total=n(x.t),paid=n(x.pd),due=Math.max(0,total-paid);
- var st=due<=0?"PAID":(paid>0?"PARTIAL":"DUE"),stc=due<=0?"#0f8a4b":"#c62828";
- var css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali","Nirmala UI",sans-serif;color:#0b2545;margin:0;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #0a4d9c;padding-bottom:14px}.brand{font-size:26px;font-weight:800;color:#0a4d9c}.muted{color:#5a6b80;font-size:12px;margin-top:3px}.meta{text-align:right;line-height:1.8}.meta .ti{font-size:17px;font-weight:800;color:#0a4d9c}.st{display:inline-block;border:2px solid '+stc+';color:'+stc+';padding:2px 12px;border-radius:6px;font-weight:bold;letter-spacing:1px}.party{margin:18px 0 6px;padding:12px 14px;background:#eef4f9;border-radius:8px;display:flex;justify-content:space-between}.party small{display:block;color:#5a6b80;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}table{width:100%;border-collapse:collapse;margin-top:16px}thead{display:table-header-group}tr{page-break-inside:avoid}th{background:#0a4d9c;color:#fff;text-align:left;padding:10px;font-size:12px}td{padding:10px;border-bottom:1px solid #d5e1ec}.r{text-align:right}.c{text-align:center;width:40px}.sum{width:290px;margin:18px 0 0 auto;page-break-inside:avoid}.sum div{display:flex;justify-content:space-between;padding:6px 8px}.sum .total{background:#0a4d9c;color:#fff;font-weight:bold;border-radius:6px;font-size:16px}.sum .due{color:#c62828;font-weight:bold}.sign{display:flex;justify-content:space-between;margin-top:70px;page-break-inside:avoid}.sign div{width:200px;border-top:1px solid #5a6b80;text-align:center;padding-top:6px;color:#5a6b80;font-size:12px}.barcode{margin-top:28px;text-align:center;page-break-inside:avoid}.barcode img{width:240px;height:54px;object-fit:fill}.foot{margin-top:26px;border-top:1px solid #d5e1ec;padding-top:10px;text-align:center;color:#5a6b80;font-size:11px}';
+ var st=due<=0?"PAID":(paid>0?"PARTIAL":"DUE"),stc=due<=0?"#18181b":"#c62828";
+ var css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali","Nirmala UI",sans-serif;color:#17171a;margin:0;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #c1121f;padding-bottom:14px}.brand{font-size:26px;font-weight:800;color:#c1121f}.muted{color:#6b6b76;font-size:12px;margin-top:3px}.meta{text-align:right;line-height:1.8}.meta .ti{font-size:17px;font-weight:800;color:#c1121f}.st{display:inline-block;border:2px solid '+stc+';color:'+stc+';padding:2px 12px;border-radius:6px;font-weight:bold;letter-spacing:1px}.party{margin:18px 0 6px;padding:12px 14px;background:#f4f4f5;border-radius:8px;display:flex;justify-content:space-between}.party small{display:block;color:#6b6b76;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}table{width:100%;border-collapse:collapse;margin-top:16px}thead{display:table-header-group}tr{page-break-inside:avoid}th{background:#c1121f;color:#fff;text-align:left;padding:10px;font-size:12px}td{padding:10px;border-bottom:1px solid #e4e4e7}.r{text-align:right}.c{text-align:center;width:40px}.sum{width:290px;margin:18px 0 0 auto;page-break-inside:avoid}.sum div{display:flex;justify-content:space-between;padding:6px 8px}.sum .total{background:#c1121f;color:#fff;font-weight:bold;border-radius:6px;font-size:16px}.sum .due{color:#c62828;font-weight:bold}.sign{display:flex;justify-content:space-between;margin-top:70px;page-break-inside:avoid}.sign div{width:200px;border-top:1px solid #6b6b76;text-align:center;padding-top:6px;color:#6b6b76;font-size:12px}.barcode{margin-top:28px;text-align:center;page-break-inside:avoid}.barcode img{width:240px;height:54px;object-fit:fill}.foot{margin-top:26px;border-top:1px solid #e4e4e7;padding-top:10px;text-align:center;color:#6b6b76;font-size:11px}';
  var html='<!doctype html><html><head><meta charset="utf-8"><title>'+ref+'</title><style>'+css+'</style></head><body>'
  +'<div class="head"><div><div class="brand">Chocomore BD</div><div class="muted">Purchase / Stock-in invoice</div></div><div class="meta"><div class="ti">PURCHASE INVOICE</div>Invoice: <b>'+ref+'</b><br>Date: '+esc(date)+'<br><span class="st">'+st+'</span></div></div>'
  +'<div class="party"><div><small>Supplier</small><b style="font-size:15px">'+esc(x.sn)+'</b>'+(sup.ph?'<div class="muted">Phone: '+esc(sup.ph)+'</div>':'')+'</div><div class="r"><small>Items / Total qty</small><b>'+items.length+' / '+f(qty)+'</b></div></div>'
@@ -1576,8 +1674,9 @@ function puSave(id){
  it.forEach(function(i){var p=fd(db.p,i.id);p.stock=n(p.stock)+i.q;if(i.c)p.cost=i.c});
  s.due=n(s.due)+(t-pd);
  var nmx=it[0].name+(it.length>1?" +"+(it.length-1)+" more":"");
- if(x){x.sn=s.name;x.name=nmx;x.it=it;x.t=t;x.pd=pd}
- else db.pu.unshift({id:Date.now(),d:nowS(),sn:s.name,name:nmx,it:it,t:t,pd:pd});
+ var pdate=($("pudate")&&$("pudate").value)||nowS().slice(0,10),ptime=(x&&String(x.d||"").slice(11))||nowS().slice(11);
+ if(x){x.sn=s.name;x.name=nmx;x.it=it;x.t=t;x.pd=pd;x.date=pdate;x.d=pdate+" "+ptime}
+ else db.pu.unshift({id:Date.now(),d:pdate+" "+ptime,date:pdate,sn:s.name,name:nmx,it:it,t:t,pd:pd});
  var rid=x?x.id:db.pu[0].id;
  sv();$("m").innerHTML="";render();return rid;
 }
@@ -1598,10 +1697,10 @@ function exList(){
 function exView(id){
  var x=fd(db.e,id);if(!x)return;
  var items=exItems(x),date=x.date||String(x.d||"").slice(0,10);
- var th='padding:8px 6px;text-align:left;font-size:12px;color:#fff;background:#0a4d9c',td='padding:9px 6px;border-bottom:1px solid #e6eef6;font-size:14px';
- var rows=items.map(function(i,k){return'<tr><td style="'+td+';width:30px;color:#5a6b80">'+(k+1)+'</td><td style="'+td+'">'+esc(i.n)+'</td><td style="'+td+';text-align:right"><b>৳'+f(i.a)+'</b></td></tr>'}).join("");
+ var th='padding:8px 6px;text-align:left;font-size:12px;color:#fff;background:#c1121f',td='padding:9px 6px;border-bottom:1px solid #ececef;font-size:14px';
+ var rows=items.map(function(i,k){return'<tr><td style="'+td+';width:30px;color:#6b6b76">'+(k+1)+'</td><td style="'+td+'">'+esc(i.n)+'</td><td style="'+td+';text-align:right"><b>৳'+f(i.a)+'</b></td></tr>'}).join("");
  $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px">'
- +'<div style="border-bottom:3px solid #0a4d9c;padding-bottom:10px;margin-bottom:12px"><div style="font-size:12px;color:#0f8a4b;font-weight:700">CHOCOMORE BD · EXPENSE</div><h3 style="margin:4px 0">EXP-'+esc(x.id)+'</h3><div class="sm">'+bn(date)+'</div></div>'
+ +'<div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:12px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD · EXPENSE</div><h3 style="margin:4px 0">EXP-'+esc(x.id)+'</h3><div class="sm">'+bn(date)+'</div></div>'
  +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse"><thead><tr><th style="'+th+';border-radius:8px 0 0 8px">#</th><th style="'+th+'">Description</th><th style="'+th+';text-align:right;border-radius:0 8px 8px 0">Amount</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
  +'<div class="it" style="margin:12px 0 0 auto;max-width:260px"><b>Total</b><b style="font-size:18px">৳'+f(x.a)+'</b></div>'
  +'<div class="r" style="margin-top:12px"><button data-a="eii" data-i="'+x.id+'" style="flex:1">Print A4 invoice</button><button class="g" data-a="epe" data-i="'+x.id+'">Edit</button><button class="g" data-a="no">Close</button></div></div></div>';
@@ -1616,7 +1715,7 @@ function expenseForm(id){
  var x=id?fd(db.e,id):null,d=x?(x.date||x.d.slice(0,10)):nowS().slice(0,10),seen={},names=[];
  db.e.forEach(function(y){exItems(y).forEach(function(i){var k=String(i.n||"").trim();if(k&&!seen[k.toLowerCase()]){seen[k.toLowerCase()]=1;names.push(k)}})});
  names.sort(function(p,q){return p.localeCompare(q,undefined,{sensitivity:"base"})});
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px"><div style="border-bottom:3px solid #0a4d9c;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#0f8a4b;font-weight:700">CHOCOMORE BD</div><h3 style="margin:4px 0">'+(x?"Edit expense":"Expense invoice")+'</h3><div class="sm">Add one or more expenses under a single dated invoice</div></div><label>Expense date</label><input id="exdate" type="date" value="'+esc(d)+'"><label>Expenses (add as many as you need)</label><datalist id="exdl">'+names.map(function(k){return'<option value="'+esc(k)+'">'}).join("")+'</datalist><div id="exrow"></div><div class="r"><button class="g" data-a="exad">＋ Add expense</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="extot">৳0</b></div><div class="r" style="margin-top:12px"><button data-a="esv" data-i="'+(x?x.id:"")+'" style="flex:1">Save expense</button><button class="g" data-a="esp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px"><div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD</div><h3 style="margin:4px 0">'+(x?"Edit expense":"Expense invoice")+'</h3><div class="sm">Add one or more expenses under a single dated invoice</div></div><label>Expense date</label><input id="exdate" type="date" value="'+esc(d)+'"><label>Expenses (add as many as you need)</label><datalist id="exdl">'+names.map(function(k){return'<option value="'+esc(k)+'">'}).join("")+'</datalist><div id="exrow"></div><div class="r"><button class="g" data-a="exad">＋ Add expense</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="extot">৳0</b></div><div class="r" style="margin-top:12px"><button data-a="esv" data-i="'+(x?x.id:"")+'" style="flex:1">Save expense</button><button class="g" data-a="esp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  (x?exItems(x):[{}]).forEach(exRow);
  $("m").oninput=calcEx;$("m").onchange=null;
 }
@@ -1634,7 +1733,7 @@ function printExpenseInvoice(id){
  var x=fd(db.e,id);if(!x)return;
  var ref="EXP-"+String(x.id),date=x.date||String(x.d||"").slice(0,10),items=exItems(x),total=n(x.a);
  var rows=items.map(function(i,k){return'<tr><td class="c">'+(k+1)+'</td><td>'+esc(i.n)+'</td><td class="r">৳ '+f(i.a)+'</td></tr>'}).join("");
- var css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali","Nirmala UI",sans-serif;color:#0b2545;margin:0;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #0a4d9c;padding-bottom:14px}.brand{font-size:26px;font-weight:800;color:#0a4d9c}.muted{color:#5a6b80;font-size:12px;margin-top:3px}.meta{text-align:right;line-height:1.8}.meta .ti{font-size:17px;font-weight:800;color:#0a4d9c}.party{margin:18px 0 6px;padding:12px 14px;background:#eef4f9;border-radius:8px;display:flex;justify-content:space-between}.party small{display:block;color:#5a6b80;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}table{width:100%;border-collapse:collapse;margin-top:16px}thead{display:table-header-group}tr{page-break-inside:avoid}th{background:#0a4d9c;color:#fff;text-align:left;padding:10px;font-size:12px}td{padding:10px;border-bottom:1px solid #d5e1ec}.r{text-align:right}.c{text-align:center;width:40px}.sum{width:290px;margin:18px 0 0 auto;page-break-inside:avoid}.sum div{display:flex;justify-content:space-between;padding:6px 8px}.sum .total{background:#0a4d9c;color:#fff;font-weight:bold;border-radius:6px;font-size:16px}.sign{display:flex;justify-content:space-between;margin-top:70px;page-break-inside:avoid}.sign div{width:200px;border-top:1px solid #5a6b80;text-align:center;padding-top:6px;color:#5a6b80;font-size:12px}.barcode{margin-top:28px;text-align:center;page-break-inside:avoid}.barcode img{width:240px;height:54px;object-fit:fill}.foot{margin-top:26px;border-top:1px solid #d5e1ec;padding-top:10px;text-align:center;color:#5a6b80;font-size:11px}';
+ var css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali","Nirmala UI",sans-serif;color:#17171a;margin:0;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #c1121f;padding-bottom:14px}.brand{font-size:26px;font-weight:800;color:#c1121f}.muted{color:#6b6b76;font-size:12px;margin-top:3px}.meta{text-align:right;line-height:1.8}.meta .ti{font-size:17px;font-weight:800;color:#c1121f}.party{margin:18px 0 6px;padding:12px 14px;background:#f4f4f5;border-radius:8px;display:flex;justify-content:space-between}.party small{display:block;color:#6b6b76;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}table{width:100%;border-collapse:collapse;margin-top:16px}thead{display:table-header-group}tr{page-break-inside:avoid}th{background:#c1121f;color:#fff;text-align:left;padding:10px;font-size:12px}td{padding:10px;border-bottom:1px solid #e4e4e7}.r{text-align:right}.c{text-align:center;width:40px}.sum{width:290px;margin:18px 0 0 auto;page-break-inside:avoid}.sum div{display:flex;justify-content:space-between;padding:6px 8px}.sum .total{background:#c1121f;color:#fff;font-weight:bold;border-radius:6px;font-size:16px}.sign{display:flex;justify-content:space-between;margin-top:70px;page-break-inside:avoid}.sign div{width:200px;border-top:1px solid #6b6b76;text-align:center;padding-top:6px;color:#6b6b76;font-size:12px}.barcode{margin-top:28px;text-align:center;page-break-inside:avoid}.barcode img{width:240px;height:54px;object-fit:fill}.foot{margin-top:26px;border-top:1px solid #e4e4e7;padding-top:10px;text-align:center;color:#6b6b76;font-size:11px}';
  var html='<!doctype html><html><head><meta charset="utf-8"><title>'+ref+'</title><style>'+css+'</style></head><body>'
  +'<div class="head"><div><div class="brand">Chocomore BD</div><div class="muted">Business expense invoice</div></div><div class="meta"><div class="ti">EXPENSE INVOICE</div>Invoice: <b>'+ref+'</b><br>Date: '+esc(date)+'</div></div>'
  +'<div class="party"><div><small>Type</small><b style="font-size:15px">Business expense</b></div><div class="r"><small>Items</small><b>'+items.length+'</b></div></div>'
@@ -1650,7 +1749,7 @@ function printLedgerInvoice(kind,id){
  var rows=isP?(x.it||[]).map(function(i){return'<tr><td>'+esc(i.name)+'</td><td>'+f(i.q)+'</td><td>৳ '+f(i.c)+'</td><td>৳ '+f(i.q*i.c)+'</td></tr>'}).join(""):'<tr><td>'+esc(x.n)+'</td><td>1</td><td>৳ '+f(x.a)+'</td><td>৳ '+f(x.a)+'</td></tr>';
  var total=isP?x.t:x.a,paid=isP?x.pd:x.a,due=isP?Math.max(0,x.t-x.pd):0,party=isP?x.sn:"Business expense";
  var w={document:{write:printHtml,close:function(){}}};
- w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ref+'</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#0b2545;margin:0}.head{display:flex;justify-content:space-between;border-bottom:4px solid #0a4d9c;padding-bottom:16px}.brand{font-size:25px;font-weight:800;color:#0a4d9c}.muted{color:#5a6b80;font-size:12px}.meta{text-align:right;line-height:1.8}.tag{display:inline-block;background:#e8f6ee;color:#0f8a4b;padding:5px 12px;border-radius:20px;font-weight:bold;margin:22px 0 10px}h1{font-size:23px;margin:0}.party{margin:15px 0;padding:14px;background:#eef4f9;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:22px}th{background:#0a4d9c;color:white;text-align:left;padding:11px}td{padding:12px 10px;border-bottom:1px solid #d5e1ec}.sum{width:280px;margin:20px 0 0 auto}.sum div{display:flex;justify-content:space-between;padding:7px}.total{background:#0a4d9c;color:white;font-weight:bold;border-radius:6px;font-size:18px}.barcode{margin-top:30px;text-align:center}.barcode img{width:260px;height:58px;object-fit:fill}.foot{margin-top:55px;border-top:1px solid #d5e1ec;padding-top:12px;text-align:center;color:#5a6b80;font-size:12px}</style></head><body><div class="head"><div><div class="brand">Chocomore BD</div><div class="muted">Business management invoice</div></div><div class="meta"><b>'+(isP?"PURCHASE INVOICE":"EXPENSE INVOICE")+'</b><br>Invoice: '+ref+'<br>Date: '+date+'</div></div><div class="tag">'+(isP?"PURCHASE RECORD":"EXPENSE RECORD")+'</div><h1>'+(isP?"Supplier details":"Expense details")+'</h1><div class="party"><b>'+esc(party)+'</b></div><table><thead><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sum"><div><span>Subtotal</span><b>৳ '+f(total)+'</b></div>'+(isP?'<div><span>Paid</span><b>৳ '+f(paid)+'</b></div><div><span>Due</span><b>৳ '+f(due)+'</b></div>':'')+'<div class="total"><span>Total</span><span>৳ '+f(total)+'</span></div></div><div class="barcode"><img src="'+bcSrc(ref)+'" alt="Invoice barcode"><div><b>'+ref+'</b></div></div><div class="foot">Thank you · Chocomore BD</div><script>window.onload=function(){window.print()}<\/script></body></html>');
+ w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ref+'</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17171a;margin:0}.head{display:flex;justify-content:space-between;border-bottom:4px solid #c1121f;padding-bottom:16px}.brand{font-size:25px;font-weight:800;color:#c1121f}.muted{color:#6b6b76;font-size:12px}.meta{text-align:right;line-height:1.8}.tag{display:inline-block;background:#f1f1f3;color:#18181b;padding:5px 12px;border-radius:20px;font-weight:bold;margin:22px 0 10px}h1{font-size:23px;margin:0}.party{margin:15px 0;padding:14px;background:#f4f4f5;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:22px}th{background:#c1121f;color:white;text-align:left;padding:11px}td{padding:12px 10px;border-bottom:1px solid #e4e4e7}.sum{width:280px;margin:20px 0 0 auto}.sum div{display:flex;justify-content:space-between;padding:7px}.total{background:#c1121f;color:white;font-weight:bold;border-radius:6px;font-size:18px}.barcode{margin-top:30px;text-align:center}.barcode img{width:260px;height:58px;object-fit:fill}.foot{margin-top:55px;border-top:1px solid #e4e4e7;padding-top:12px;text-align:center;color:#6b6b76;font-size:12px}</style></head><body><div class="head"><div><div class="brand">Chocomore BD</div><div class="muted">Business management invoice</div></div><div class="meta"><b>'+(isP?"PURCHASE INVOICE":"EXPENSE INVOICE")+'</b><br>Invoice: '+ref+'<br>Date: '+date+'</div></div><div class="tag">'+(isP?"PURCHASE RECORD":"EXPENSE RECORD")+'</div><h1>'+(isP?"Supplier details":"Expense details")+'</h1><div class="party"><b>'+esc(party)+'</b></div><table><thead><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sum"><div><span>Subtotal</span><b>৳ '+f(total)+'</b></div>'+(isP?'<div><span>Paid</span><b>৳ '+f(paid)+'</b></div><div><span>Due</span><b>৳ '+f(due)+'</b></div>':'')+'<div class="total"><span>Total</span><span>৳ '+f(total)+'</span></div></div><div class="barcode"><img src="'+bcSrc(ref)+'" alt="Invoice barcode"><div><b>'+ref+'</b></div></div><div class="foot">Thank you · Chocomore BD</div><script>window.onload=function(){window.print()}<\/script></body></html>');
  w.document.close();
 }
 
@@ -1830,7 +1929,7 @@ function crSetup(){
 }
 function crChip(x){
  if(!x.cr)return"";
- return'<div class="sm">🚚 <b>'+esc(CRN[x.cr.c]||x.cr.c)+'</b> · '+esc(x.cr.code||x.cr.id)+' · <span class="crs '+esc(x.cr.ns||"pending")+'">'+esc(x.cr.st||"Sent")+'</span>'+(x.dlv?' · <b style="color:#0f8a4b">Delivered, ৳'+f(x.dlv.amt)+' received</b>':'')+'</div>';
+ return'<div class="sm">🚚 <b>'+esc(CRN[x.cr.c]||x.cr.c)+'</b> · '+esc(x.cr.code||x.cr.id)+' · <span class="crs '+esc(x.cr.ns||"pending")+'">'+esc(x.cr.st||"Sent")+'</span>'+(x.dlv?' · <b style="color:#18181b">Delivered, ৳'+f(x.dlv.amt)+' received</b>':'')+'</div>';
 }
 function crCall(path,body){
  var u=crUrl();
@@ -1936,6 +2035,93 @@ function scan(cb){
 }
 function byCode(c){return db.p.filter(function(x){return x.code&&x.code===c})[0]}
 
+
+/* ---------- barcode label printing ---------- */
+var LBS={"38x25":[38,25,1,"38 × 25 mm (roll)"]};
+var LB_SEL=[],LB_OPT={size:"38x25",shop:1,name:1,price:1};
+function lblCss(W,H){
+ var s=function(k,m){return Math.max(m,+(H*k).toFixed(2))};
+ return '.lbx{box-sizing:border-box;width:'+W+'mm;height:'+H+'mm;padding:'+(H*.05).toFixed(1)+'mm '+(W*.04).toFixed(1)+'mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:'+(H*.012).toFixed(2)+'mm;text-align:center;overflow:hidden;background:#fff;color:#000;font-family:Arial,"Noto Sans Bengali","Nirmala UI",sans-serif;page-break-inside:avoid;break-inside:avoid}'
+ +'.lbx .t0{font-size:'+s(.085,2)+'mm;font-weight:700;letter-spacing:.15mm;text-transform:uppercase;line-height:1}'
+ +'.lbx .t1{font-size:'+s(.105,2.4)+'mm;font-weight:700;line-height:1.1;width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}'
+ +'.lbx .bc{display:block;width:100%;height:'+(H*.3).toFixed(1)+'mm;object-fit:fill}'
+ +'.lbx .t2{font-size:'+s(.085,2)+'mm;letter-spacing:.2mm;line-height:1;font-variant-numeric:tabular-nums}'
+ +'.lbx .t3{font-size:'+s(.13,3)+'mm;font-weight:800;line-height:1}';
+}
+function lblOne(p,o){
+ return '<div class="lbx">'+(o.shop?'<div class="t0">Chocomore BD</div>':'')+(o.name?'<div class="t1">'+esc(p.name)+'</div>':'')+'<img class="bc" src="'+bcSrc(p.code)+'" alt="">'+'<div class="t2">'+esc(p.code)+'</div>'+(o.price?'<div class="t3">৳'+f(p.price)+'</div>':'')+'</div>';
+}
+function lblDlg(id){
+ LB_SEL=[];
+ if(id){var p=fd(db.p,id);if(p)LB_SEL.push({id:p.id,q:Math.max(1,n(p.stock)||1)})}
+ var so=Object.keys(LBS).map(function(k){return'<option value="'+k+'"'+(LB_OPT.size==k?' selected':'')+'>'+LBS[k][3]+'</option>'}).join("");
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px"><h3>Print barcode labels</h3>'
+  +'<label>Add product (name or barcode)</label><input id="lbq" placeholder="Type product name or barcode" autocomplete="off"><div id="lbres"></div>'
+  +'<div id="lbrows"></div>'
+  +'<div class="r"><button class="g" data-a="lbs" style="flex:1">Use stock qty as copies</button></div>'
+  +'<label>Label size</label><select id="lbsz">'+so+'</select>'
+  +'<div class="lbc"><label><input type="checkbox" id="lbo0"'+(LB_OPT.shop?' checked':'')+'> Shop name</label><label><input type="checkbox" id="lbo1"'+(LB_OPT.name?' checked':'')+'> Product name</label><label><input type="checkbox" id="lbo2"'+(LB_OPT.price?' checked':'')+'> Price</label></div>'
+  +'<div class="sm">Preview (first label)</div><div id="lbprev"></div>'
+  +'<div class="r"><button data-a="lbp" style="flex:1">Print labels</button><button class="g" data-a="no">Close</button></div></div></div>';
+ lblRows();
+}
+function lblRows(){
+ var box=$("lbrows");if(!box)return;
+ box.innerHTML=LB_SEL.length?LB_SEL.map(function(s,k){
+  var p=fd(db.p,s.id);if(!p)return"";
+  return'<div class="lbr"><span><b>'+esc(p.name)+'</b><div class="sm">'+(p.code?esc(p.code):'<span class="lw">No barcode · will be skipped</span>')+' · ৳'+f(p.price)+' · Stock '+f(p.stock)+'</div></span><input type="number" min="1" inputmode="numeric" data-lq="'+k+'" value="'+s.q+'" aria-label="Copies"><button class="g" data-a="lbd" data-i="'+k+'">✕</button></div>'}).join(""):'<div class="sm" style="padding:4px 2px 10px">No product selected yet</div>';
+ lblPrev();
+}
+function lblPrev(){
+ var b=$("lbprev");if(!b)return;
+ var z=LBS[LB_OPT.size],p=null,i;
+ for(i=0;i<LB_SEL.length;i++){var q=fd(db.p,LB_SEL[i].id);if(q&&q.code){p=q;break}}
+ b.innerHTML=p?'<style>'+lblCss(z[0],z[1])+'</style>'+lblOne(p,LB_OPT):'<div class="sm">Add a product that has a barcode to see the preview</div>';
+}
+function lblRes(q){
+ var box=$("lbres");if(!box)return;
+ q=String(q||"").trim().toLowerCase();
+ if(!q){box.innerHTML="";return}
+ var a=db.p.filter(function(x){return String(x.name).toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1}).slice(0,8);
+ box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="lba" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+f(x.stock)+'</div></span><b style="color:var(--red)">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
+}
+function lblAdd(id){
+ var p=fd(db.p,id);if(!p)return;
+ var s=LB_SEL.filter(function(x){return x.id==p.id})[0];
+ if(s)s.q++;else LB_SEL.push({id:p.id,q:Math.max(1,n(p.stock)||1)});
+ var qi=$("lbq");if(qi){qi.value="";qi.focus()}
+ lblRes("");lblRows();
+}
+function lblDel(k){LB_SEL.splice(+k,1);lblRows()}
+function lblStock(){LB_SEL.forEach(function(s){var p=fd(db.p,s.id);if(p)s.q=Math.max(1,Math.round(n(p.stock))||1)});lblRows()}
+function lblPrint(){
+ var z=LBS[LB_OPT.size],W=z[0],H=z[1],cols=z[2],html=[],skipped=[],tot=0;
+ LB_SEL.forEach(function(s){
+  var p=fd(db.p,s.id);if(!p)return;
+  if(!p.code){skipped.push(p.name);return}
+  var one=lblOne(p,LB_OPT),q=Math.max(1,Math.min(500,Math.round(n(s.q))||1));
+  for(var i=0;i<q&&tot<2000;i++){html.push(one);tot++}
+ });
+ if(!html.length){alert(skipped.length?"These products have no barcode: "+skipped.join(", "):"Add at least one product first");return}
+ if(skipped.length&&!confirm("No barcode, will be skipped:\n"+skipped.join(", ")+"\n\nPrint the rest?"))return;
+ var page=cols>1?'@page{size:A4;margin:0}html,body{margin:0;padding:0}.sheet{display:grid;grid-template-columns:repeat('+cols+','+W+'mm);grid-auto-rows:'+H+'mm;width:210mm}'
+  :'@page{size:'+W+'mm '+H+'mm;margin:0}html,body{margin:0;padding:0}.lbx{page-break-after:always;break-after:page}.lbx:last-child{page-break-after:auto;break-after:auto}';
+ var doc='<!doctype html><html><head><meta charset="utf-8"><title>Barcode labels</title><style>*{box-sizing:border-box}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}'+page+lblCss(W,H)+'</style></head><body>'+(cols>1?'<div class="sheet">'+html.join("")+'</div>':html.join(""))+'</body></html>';
+ printHtml(doc);
+}
+document.addEventListener("input",function(e){
+ var t=e.target;if(!t)return;
+ if(t.id=="lbq")lblRes(t.value);
+ else if(t.getAttribute&&t.getAttribute("data-lq")!==null){var s=LB_SEL[+t.getAttribute("data-lq")];if(s)s.q=Math.max(1,Math.round(n(t.value))||1)}
+});
+document.addEventListener("change",function(e){
+ var t=e.target;if(!t||!t.id)return;
+ if(t.id=="lbsz"){LB_OPT.size=t.value;lblPrev()}
+ else if(t.id=="lbo0"){LB_OPT.shop=t.checked?1:0;lblPrev()}
+ else if(t.id=="lbo1"){LB_OPT.name=t.checked?1:0;lblPrev()}
+ else if(t.id=="lbo2"){LB_OPT.price=t.checked?1:0;lblPrev()}
+});
+
 document.addEventListener("click",function(e){
  var a=e.target.closest("[data-a]");if(!a)return;
  var A=a.getAttribute("data-a"),i=a.getAttribute("data-i");
@@ -1949,7 +2135,7 @@ document.addEventListener("click",function(e){
  else if(A=="scs")scan(function(c){pg.p=1;$("pl").value=c;$("plist").innerHTML=pl(c);if(!byCode(c)&&confirm("No product has this barcode. Add a new one?"))pform(null,c)});
  else if(A=="scf")scan(function(c){$("f_code").value=c});
  else if(A=="sx")stop();
- else if(A=="ap")pform();
+ else if(A=="lbl")lblDlg();else if(A=="lb1")lblDlg(i);else if(A=="lba")lblAdd(i);else if(A=="lbd")lblDel(i);else if(A=="lbs")lblStock();else if(A=="lbp")lblPrint();else if(A=="ap")pform();
  else if(A=="ep")pform(fd(db.p,i));
  else if(A=="dp"){if(confirm("Delete this product?")){db.p=db.p.filter(function(x){return x.id!=i});sv();render()}}
  else if(A=="inv")inv(fd(db.sa,i));
