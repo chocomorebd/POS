@@ -940,9 +940,9 @@ function crSync(){
  if(col){bt.style.setProperty("background",col,"important");bt.style.setProperty("color",cash||k==="carrybee"?"#111":"#fff","important");bt.style.border=cash?"2px solid #9a9aa5":"0"}
  $("acdiw").hidden=!on;$("acthw").hidden=!on;$("acarw").hidden=!(cf||rx);
  $("crpathao").hidden=!pa;$("crpathao2").hidden=!pa;
- $("crth").disabled=!(cf&&$("crdi").value.trim());
+ $("crth").disabled=!((cf||pa)&&$("crdi").value.trim());
  $("crar").disabled=!(rx||(cf&&$("crth").value.trim()));
- $("crth").placeholder=(cf&&!$("crdi").value.trim())?"Select district first":"Type to search, e.g. Badda / বাড্ডা";
+ $("crth").placeholder=((cf||pa)&&!$("crdi").value.trim())?"Select district first":"Type to search, e.g. Badda / বাড্ডা";
  $("crar").placeholder=rx?"Type to search, e.g. Mirpur":((cf&&!$("crth").value.trim())?"Select thana first":"Type to search (optional)");
  crPaintBtn(k);crDots();
 }
@@ -1958,7 +1958,7 @@ function crForm(id){
  +'<div class="r" style="margin-top:8px"><button id="crgo" data-a="crgo" data-i="'+x.id+'" style="flex:1">Send</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  function fx(){var k=$("crc").value;
   $("crx").innerHTML=k=="courierfast"?'<div class="sm" style="margin-bottom:6px">District and Thana are detected from the address. Fill them in only if it cannot find them (English or বাংলা, e.g. Dhaka / ঢাকা, Badda / বাড্ডা).</div><div class="r"><input id="crdi" placeholder="District"><input id="crth" placeholder="Thana"><input id="crar" placeholder="Area (optional)"></div>':k=="redx"?'<label>Area name (e.g. Mirpur, Uttara)</label><input id="crar" placeholder="Auto-detected from address if blank">'
-   :k=="pathao"?'<div class="sm" style="margin-bottom:6px">Pathao detects the area from the address. Fill these only if it gets rejected.</div><div class="r"><input id="crci" type="number" placeholder="City ID"><input id="crzo" type="number" placeholder="Zone ID"><input id="crai" type="number" placeholder="Area ID"></div>':""}
+   :k=="pathao"?'<div class="sm" style="margin-bottom:6px">Pathao finds the city and zone from the district and thana. Type them in English or বাংলা (e.g. Dhaka / ঢাকা, Dhanmondi / ধানমন্ডি). The ID boxes are optional.</div><div class="r"><input id="crdi" placeholder="District"><input id="crth" placeholder="Thana"></div><div class="r"><input id="crci" type="number" placeholder="City ID (optional)"><input id="crzo" type="number" placeholder="Zone ID (optional)"><input id="crai" type="number" placeholder="Area ID (optional)"></div>':""}
  fx();$("m").onchange=function(e){if(e.target.id=="crc")fx()};$("m").oninput=null;
 }
 function crGo(id){
@@ -1967,7 +1967,7 @@ function crGo(id){
  var o={invoice:x.ref||("SL"+x.id),name:$("crn").value.trim()||(isW(x)?"":x.cn),phone:$("crp").value.trim(),address:adr,cod:n($("crd").value),total:n(x.t),weight:n($("crw").value)||0.5,note:$("crt").value.trim(),desc:crItemsText(x)};
  if(k=="redx"||k=="courierfast")o.area=($("crar")||{}).value||"";
  if(k=="courierfast"){o.district=($("crdi")||{}).value||"";o.thana=($("crth")||{}).value||""}
- if(k=="pathao"){o.city=n(($("crci")||{}).value);o.zone=n(($("crzo")||{}).value);o.areaId=n(($("crai")||{}).value)}
+ if(k=="pathao"){o.district=($("crdi")||{}).value||"";o.thana=($("crth")||{}).value||"";o.city=n(($("crci")||{}).value);o.zone=n(($("crzo")||{}).value);o.areaId=n(($("crai")||{}).value)}
  if(!o.name){alert("Enter customer name");return}
  var b=$("crgo");b.disabled=true;b.textContent="Sending...";
  crCall("/book",{courier:k,order:o}).then(function(d){
