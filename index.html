@@ -508,7 +508,7 @@ button.main:hover{filter:brightness(1.08)}
 .panel fieldset>legend+*{clear:both}
 .panel fieldset>button{margin:0 6px 6px 0}
 .outf .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.outf .actions .main,.outf .actions #reset{grid-column:1/-1}
+.outf .actions .main,.outf .actions #save{grid-column:1/-1}
 .sumbox{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
 .sumbox div{display:flex;justify-content:space-between;padding:2px 0}
 .sumbox .gt{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700;color:var(--accent);font-size:1.08rem}
@@ -567,6 +567,12 @@ button.main:hover{filter:brightness(1.08)}
    <div class="lm">
 <div class="card grp">
 <fieldset>
+   <legend>Product</legend>
+   <div id="items"></div><datalist id="pdl"></datalist>
+   <button type="button" id="add">+ Add product</button>
+   <button type="button" id="scanBtn">Scan barcode</button>
+  </fieldset>
+<fieldset>
    <legend>Courier</legend>
    <div class="two">
     <div><label for="cour">Courier</label>
@@ -584,11 +590,6 @@ button.main:hover{filter:brightness(1.08)}
      <div class="acw" id="acthw"><label for="crth">Thana <span id="crthdot" class="adot"></span></label><input id="crth" autocomplete="off" disabled placeholder="Select district first"><div class="acb" hidden></div><div class="acsug" id="crthsug" hidden></div></div>
     </div>
     <div class="acw" id="acarw"><label for="crar">Area <span class="opt">(optional)</span></label><input id="crar" autocomplete="off" disabled placeholder="Select thana first"><div class="acb" hidden></div></div>
-    <div class="two" id="crpathao" hidden>
-     <div><label for="crci">City ID</label><input id="crci" type="number" inputmode="numeric"></div>
-     <div><label for="crzo">Zone ID</label><input id="crzo" type="number" inputmode="numeric"></div>
-    </div>
-    <div id="crpathao2" hidden><label for="crai">Area ID</label><input id="crai" type="number" inputmode="numeric"></div>
     <div class="two">
      <div><label for="crw">Weight (kg)</label><input id="crw" type="number" min="0.1" step="0.1" inputmode="decimal" value="0.5"></div>
      <div><label for="crcod">COD (৳)</label><input id="crcod" type="number" readonly></div>
@@ -596,19 +597,13 @@ button.main:hover{filter:brightness(1.08)}
    </div>
   </fieldset>
 <fieldset>
-   <legend>Billing</legend>
+   <legend>Bill total</legend>
    <label for="dc">Delivery charge</label><input id="dc" type="number" min="0" inputmode="numeric">
    <div class="two">
     <div><label for="disc">Discount</label><input id="disc" type="number" min="0" inputmode="numeric"></div>
     <div><label for="adv">Advance received</label><input id="adv" type="number" min="0" inputmode="numeric"></div>
    </div>
    
-  </fieldset>
-<fieldset>
-   <legend>Product</legend>
-   <div id="items"></div><datalist id="pdl"></datalist>
-   <button type="button" id="add">+ Add product</button>
-   <button type="button" id="scanBtn">Scan barcode</button>
   </fieldset>
 <div id="sumbox" class="sumbox"></div>
    <button type="button" id="crbook" class="crbook" hidden>🚚 Book courier parcel</button>
@@ -622,13 +617,13 @@ button.main:hover{filter:brightness(1.08)}
   <p class="hint" id="thermalHint" hidden>Thermal printing: pick your thermal printer, set Margins = None, Scale = 100%, and untick "Headers and footers".</p>
 
   <div class="actions" style="margin-top:12px">
-   <button type="button" class="main" id="print">Print</button>
+   <button type="button" class="main" id="save">Save invoice</button>
+   <button type="button" id="print">Print</button>
    <button type="button" id="pdf">Download PDF</button>
    <button type="button" id="copy">Copy text for Messenger</button>
-   <button type="button" id="reset">New invoice</button>
   </div>
   <div class="toast" id="toast" role="status"></div>
-  <p class="hint">Printing, downloading the PDF or copying for Messenger saves the sale and reduces stock automatically. Shop details are saved in this browser. Click “Download PDF” to get the PDF file directly.</p>
+  <p class="hint">Save stores the sale and reduces stock automatically. After saving you can choose to print; choosing No prepares a fresh invoice for the next customer. “Download PDF” saves the PDF file directly.</p>
   </fieldset>
    </div>
   </div>
@@ -794,6 +789,7 @@ button.main:hover{filter:brightness(1.08)}
  function saveShop(){store(LS,JSON.stringify({s:$("shop").value,p:$("shopPhone").value,e:$("shopEmail").value,a:$("shopAddr").value,n:$("note").value}))}
 
  function resetInvoice(){
+  linked=0;
   items=[{n:"",q:1,p:0}];
   ["cname","cphone","caddr","trk","crdi","crth","crar"].forEach(function(i){if($(i))$(i).value=""});
   $("cour").value="";$("dc").value="";$("disc").value="";$("adv").value="";if($("crw"))$("crw").value="0.5";
@@ -826,7 +822,7 @@ $("scanBtn").addEventListener("click",function(){
   renderItems();render();msg(x.name+" added");
  });
 });
-$("reset").addEventListener("click",function(){linked=0});
+$("reset")&&$("reset").addEventListener("click",function(){linked=0});
 var C128=["212222","222122","222221","121223","121322","131222","122213","122312","132212","221213","221312","231212","112232","122132","122231","113222","123122","123221","223211","221132","221231","213212","223112","312131","311222","321122","321221","312212","322112","322211","212123","212321","232121","111323","131123","131321","112313","132113","132311","211313","231113","231311","112133","112331","132131","113123","113321","133121","313121","211331","231131","213113","213311","213131","311123","311321","331121","312113","312311","332111","314111","221411","431111","111224","111422","121124","121421","141122","141221","112214","112412","122114","122411","142112","142211","241211","221114","413111","241112","134111","111242","121142","121241","114212","124112","124211","411212","421112","421211","212141","214121","412121","111143","111341","131141","114113","114311","411113","411311","113141","114131","311141","411131","211412","211214","211232","2331112"];
 function bcSrc(t){
  t=String(t==null?"":t).trim();
@@ -850,15 +846,15 @@ function bcSrc(t){
   }
  });
  x+=10;
- var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+x+'" height="60" viewBox="0 0 '+x+' 60" preserveAspectRatio="none"><rect width="'+x+'" height="60" fill="#fff"/><g fill="#000">'+r+'</g></svg>';
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+x+'" height="60" viewBox="0 0 '+x+' 60" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="'+x+'" height="60" fill="#fff"/><g fill="#000">'+r+'</g></svg>';
  return "data:image/svg+xml;base64,"+btoa(svg);
 }
 function finalizeSale(){
- var p=POS();if(!p)return;
+ var p=POS();if(!p){msg("Open this invoice from the POS to save the sale.");return false}
  var inv=$("inv").value;
  var old=p.db.sa.filter(function(x){return x.ref===inv})[0]||(linked?p.fd(p.db.sa,linked):null);
  var L=items.filter(function(i){return i.n&&(+i.q)>0});
- if(!L.length)return;
+ if(!L.length){msg("Add at least one product before saving.");return false}
  var miss=[],low=[],nc=[];
  var it=L.map(function(i){var x=findP(i.n),cb=x&&p.isCmb?p.isCmb(x):false;if(!x)miss.push(i.n);else if(cb?(p.cmbAvail(x)<(+i.q)):(x.stock<(+i.q)))low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);var o={id:x?x.id:0,name:i.n,qty:+i.q,price:+i.p||0,cost:x?(cb?p.cmbCost(x):x.cost):(+i.c||0)};if(cb)o.cmb=x.cmb;return o});
  var sub=0;it.forEach(function(i){sub+=i.qty*i.price});
@@ -884,6 +880,7 @@ function finalizeSale(){
  if(low.length)w+=" | Low stock: "+low.join(", ");
  if(nc.length)w+=" | No cost entered for: "+nc.join(", ")+" (profit will count the full price)";
  msg(w);
+ return true;
 }
 function custOf2(nm,ph){return dbCust(nm,ph)}
 function dbCust(nm,ph){var p=POS();if(!p)return null;nm=String(nm||"").toLowerCase();return p.db.c.filter(function(x){return(nm&&x.name&&x.name.toLowerCase()===nm)||(ph&&x.ph&&x.ph===ph)})[0]}
@@ -968,7 +965,6 @@ function crSync(){
  bt.hidden=!on&&!cash;
  if(col){bt.style.setProperty("background",col,"important");bt.style.setProperty("color",cash||k==="carrybee"?"#111":"#fff","important");bt.style.border=cash?"2px solid #9a9aa5":"0"}
  $("acdiw").hidden=!on;$("acthw").hidden=!on;$("acarw").hidden=!(cf||rx);
- $("crpathao").hidden=!pa;$("crpathao2").hidden=!pa;
  $("crth").disabled=false;
  $("crar").disabled=!(rx||((cf||pa)&&$("crth").value.trim()));
  $("crth").placeholder="Type to search, e.g. Badda / বাড্ডা";
@@ -1006,7 +1002,7 @@ function crBook(){
  if(k==="courierfast"||k==="redx")o.area=$("crar").value.trim();
  o.district=$("crdi").value.trim();o.thana=$("crth").value.trim();
  if(k==="courierfast"){o.district=$("crdi").value.trim();o.thana=$("crth").value.trim()}
- if(k==="pathao"){o.city=num("crci");o.zone=num("crzo");o.areaId=num("crai")}
+ if(k==="pathao"){o.city=$("crci")?num("crci"):0;o.zone=$("crzo")?num("crzo"):0;o.areaId=$("crai")?num("crai"):0}
  var b=$("crbook");
  b.disabled=true;b.textContent="Booking...";
  crApi("/book",{courier:k,order:o}).then(function(d){
@@ -1330,7 +1326,14 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   }
   job.then(function(blob){return saveFile(nm,blob)}).catch(function(){if(cl)cl.textContent="";msg("Could not create PDF. Please try again.")});
  });
- $("reset").addEventListener("click",function(){resetInvoice();msg("New invoice created.")});
+ $("save").addEventListener("click",function(){
+  if(!finalizeSale())return;
+  if(confirm("Invoice saved.\n\nDo you want to print it now?\n\nOK = Print now\nCancel = Ready for a new invoice")){
+   prepPrint();setTimeout(function(){window.print()},80);
+  }else{
+   resetInvoice();msg("Saved. New invoice is ready.");
+  }
+ });
  $("copy").addEventListener("click",function(){
   var t=plain();
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -1512,7 +1515,7 @@ function dlSaleCard(x){
  return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.cn||"Walk-in customer")+(x.ref?' <span class="sm">'+esc(x.ref)+'</span>':'')+'</div><div class="sm">'+esc(String(x.d||"").slice(0,16))+'</div><div class="sm">'+its+'</div></span><span style="text-align:right"><b>৳'+f(x.t)+'</b><div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'<div><a data-a="sdt" data-i="'+x.id+'">Details</a></div></span></div></div>'
 }
 function dlProfitCard(x){
- var its=(x.it||[]).map(function(i){var m=(n(i.price)-n(i.cost))*n(i.qty);return'<div class="sm" style="margin-top:3px">'+esc(i.name)+' · '+f(i.qty)+' × ৳'+f(i.price)+' − cost ৳'+f(i.cost)+' = <b>৳'+f(m)+'</b></div>'}).join("");
+ var its=(x.it||[]).map(function(i){var cc=itemCost(i),m=(n(i.price)-cc)*n(i.qty);return'<div class="sm" style="margin-top:3px">'+esc(i.name)+' · '+f(i.qty)+' × ৳'+f(i.price)+' − cost ৳'+f(cc)+' = <b>৳'+f(m)+'</b></div>'}).join("");
  return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.cn||"Walk-in customer")+(x.ref?' <span class="sm">'+esc(x.ref)+'</span>':'')+'</div><div class="sm">'+esc(String(x.d||"").slice(0,16))+'</div></span><b>৳'+f(saProfit(x))+'</b></div>'+its+'</div>'
 }
 function dashDetail(k){
@@ -1632,7 +1635,9 @@ function done(){
  cart=[];pdv="";cuv="";sv();render();if(confirm("Sale completed ✔ Total ৳"+f(t)+"\nCreate an invoice?"))inv(db.sa[0]);
 }
 
-var prodTab="p";
+var prodTab="p",lowOnly=0;
+function lowCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)<=n(x.min)}).length}
+function plowLabel(){return "Low stock ("+lowCount()+")"}
 function isCmb(p){return!!(p&&p.cmb&&p.cmb.length)}
 function cmbCost(p){var t=0;(p&&p.cmb||[]).forEach(function(c){var x=fd(db.p,c.id);if(x)t+=n(x.cost)*n(c.q)});return t}
 function cmbAvail(p){var m=null;(p&&p.cmb||[]).forEach(function(c){var x=fd(db.p,c.id),a=x?Math.floor(n(x.stock)/Math.max(1,n(c.q))):0;m=m===null?a:Math.min(m,a)});return m===null?0:Math.max(0,m)}
@@ -1689,14 +1694,15 @@ function cmbSave(id){
  sv();$("m").innerHTML="";render();
 }
 function prods(){
- var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+'</div>';
+ var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?'<button class="'+(lowOnly?"on":"g")+'" data-a="plow" title="Show only products at or below their low-stock limit">'+plowLabel()+'</button>':'')+'</div>';
  if(prodTab==="c")return'<h2>Products</h2>'+bar+cmbPage();
  return'<h2>Products</h2>'+bar+'<div class="r"><input id="pl" placeholder="Search" autocomplete="off"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl("")+'</div>'}
 function pl(q){
  q=q.toLowerCase();
- var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code).indexOf(q)>-1)&&inR("p",pDate(x))});
+ var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code).indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&inR("p",pDate(x))});
+ if(lowOnly)a=a.slice().sort(function(x,y){var d=(n(x.stock)-n(x.min))-(n(y.stock)-n(y.min));return d||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
- return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+'</span><span class="pp pg2">Price ৳'+f(x.price)+'</span></div></div><div class="ps2"><span class="sb'+(lo?' low':'')+'">'+f(x.stock)+'</span><span class="sl2">'+(lo?'Low stock':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">No products</div>')+pgr("p",tot);
+ return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+'</span><span class="pp pg2">Price ৳'+f(x.price)+'</span></div></div><div class="ps2"><span class="sb'+(lo?' low':'')+'">'+f(x.stock)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+')':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":"No products")+'</div>')+pgr("p",tot);
 }
 function pform(p,code){
  frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"stock",l:"Stock",t:"number",v:p?p.stock:""},{k:"min",l:"Low-stock limit",t:"number",v:p?p.min:""}],function(o){
@@ -1779,7 +1785,7 @@ function bcSrc(t){
   }
  });
  x+=10;
- var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+x+'" height="60" viewBox="0 0 '+x+' 60" preserveAspectRatio="none"><rect width="'+x+'" height="60" fill="#fff"/><g fill="#000">'+r+'</g></svg>';
+ var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+x+'" height="60" viewBox="0 0 '+x+' 60" preserveAspectRatio="none" shape-rendering="crispEdges"><rect width="'+x+'" height="60" fill="#fff"/><g fill="#000">'+r+'</g></svg>';
  return "data:image/svg+xml;base64,"+btoa(svg);
 }
 function printHtml(h){
@@ -1948,7 +1954,19 @@ function payForm(k,id){
 var sq="";
 function custOf(nm,ph){nm=String(nm||"").toLowerCase();return db.c.filter(function(x){return(nm&&x.name&&x.name.toLowerCase()===nm)||(ph&&x.ph&&x.ph===ph)})[0]}
 function saDue(x){return Math.max(0,n(x.t)-n(x.pd))}
-function saProfit(x){return sum(x.it||[],function(i){return(n(i.price)-n(i.cost))*n(i.qty)})}
+function itemCurCost(i){
+ var p=null;
+ if(i&&i.id)p=fd(db.p,i.id);
+ if(!p&&i&&i.name){var nm=String(i.name).trim().toLowerCase();p=db.p.filter(function(x){return String(x.name).trim().toLowerCase()===nm})[0]||null}
+ if(p)return isCmb(p)?cmbCost(p):n(p.cost);
+ if(i&&i.cmb&&i.cmb.length){var t=0;i.cmb.forEach(function(c){var x=fd(db.p,c.id);if(x)t+=n(x.cost)*n(c.q)});return t}
+ return null;
+}
+function itemCost(i){
+ var st=n(i&&i.cost),cur=itemCurCost(i);
+ return st>0?st:(cur!=null&&cur>0?cur:st);
+}
+function saProfit(x){return sum(x.it||[],function(i){return(n(i.price)-itemCost(i))*n(i.qty)})}
 function saList(q){
  q=(q||"").toLowerCase();
  var a=db.sa.filter(function(x){return!x.manual&&(!q||[x.cn,x.cp,x.ref].join(" ").toLowerCase().indexOf(q)>-1||(x.it||[]).some(function(i){return String(i.name).toLowerCase().indexOf(q)>-1}))});
@@ -2223,7 +2241,7 @@ function crForm(id){
  +'<div class="r" style="margin-top:8px"><button id="crgo" data-a="crgo" data-i="'+x.id+'" style="flex:1">Send</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  function fx(){var k=$("crc").value;
   $("crx").innerHTML=k=="courierfast"?'<div class="sm" style="margin-bottom:6px">District and Thana are detected from the address. Fill them in only if it cannot find them (English or বাংলা, e.g. Dhaka / ঢাকা, Badda / বাড্ডা).</div><div class="r"><input id="crdi" placeholder="District"><input id="crth" placeholder="Thana"><input id="crar" placeholder="Area (optional)"></div>':k=="redx"?'<label>Area name (e.g. Mirpur, Uttara)</label><input id="crar" placeholder="Auto-detected from address if blank">'
-   :k=="pathao"?'<div class="sm" style="margin-bottom:6px">Pathao finds the city and zone from the district and thana. Type them in English or বাংলা (e.g. Dhaka / ঢাকা, Dhanmondi / ধানমন্ডি). The ID boxes are optional.</div><div class="r"><input id="crdi" placeholder="District"><input id="crth" placeholder="Thana"></div><div class="r"><input id="crci" type="number" placeholder="City ID (optional)"><input id="crzo" type="number" placeholder="Zone ID (optional)"><input id="crai" type="number" placeholder="Area ID (optional)"></div>':""}
+   :k=="pathao"?'<div class="sm" style="margin-bottom:6px">Pathao finds the city and zone from the district and thana. Type them in English or বাংলা (e.g. Dhaka / ঢাকা, Dhanmondi / ধানমন্ডি).</div><div class="r"><input id="crdi" placeholder="District"><input id="crth" placeholder="Thana"></div>':""}
  fx();$("m").onchange=function(e){if(e.target.id=="crc")fx()};$("m").oninput=null;
 }
 function crGo(id){
@@ -2459,6 +2477,7 @@ document.addEventListener("click",function(e){
   else if(A=="crr")crRefreshAll();
   else if(A=="crs")crSetup();
   else if(A=="ptb"){prodTab=i;pg.p=1;render()}
+  else if(A=="plow"){lowOnly=lowOnly?0:1;pg.p=1;var _pq=($("pl")||{}).value||"";var _pl=$("plist");if(_pl)_pl.innerHTML=pl(_pq);var _pb=document.querySelector('[data-a="plow"]');if(_pb){_pb.className=lowOnly?"on":"g";_pb.textContent=plowLabel()}}
   else if(A=="ncb")cmbForm();
   else if(A=="ecb")cmbForm(fd(db.p,i));
   else if(A=="dcb"){var cb=fd(db.p,i);if(cb&&confirm("Delete the combo "+cb.name+"?\nProduct stock will not change.")){db.p=db.p.filter(function(x){return x.id!=i});sv();render()}}
