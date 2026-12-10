@@ -525,7 +525,7 @@ button.main:hover{filter:brightness(1.08)}
 <style>:root{--pr:#c1121f;--accent:#c1121f;--ok:#15803d;--wr:#dc2626}h1,legend{color:#c1121f}fieldset{border-top:3px solid #15803d}
 .actions .main{background:linear-gradient(135deg,#c1121f,#18181b);color:#fff}#pdf{background:#dc2626;color:#fff}
 #crbook{width:100%;padding:15px;margin-top:12px;border:0;border-radius:14px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#dc2626,#1d4ed8,#15803d);box-shadow:0 8px 20px rgba(29,78,216,.3)}
-.adot{display:none;width:11px;height:11px;border-radius:50%;margin-left:6px;background:#16a34a;vertical-align:middle}.adot.ok{display:inline-block;background:#16a34a}.adot.warn{display:inline-block;background:#f59e0b}.adot.no{display:inline-block;background:#dc2626}</style><style>#dcp{display:flex;gap:6px;margin-bottom:6px}#dcp button{flex:1;padding:10px 4px;font-weight:700;border:2px solid #c1121f;border-radius:10px;background:#fff;color:#c1121f}#dcp button.on{background:#15803d;border-color:#15803d;color:#fff}</style></head>
+.adot{display:none;width:11px;height:11px;border-radius:50%;margin-left:6px;background:#16a34a;vertical-align:middle}.adot.ok{display:inline-block;background:#16a34a}.adot.warn{display:inline-block;background:#f59e0b}.adot.no{display:inline-block;background:#dc2626}</style></head>
 <body>
 <div class="wrap">
  <div class="panel noprint">
@@ -597,7 +597,7 @@ button.main:hover{filter:brightness(1.08)}
   </fieldset>
 <fieldset>
    <legend>Billing</legend>
-   <label for="dc">Delivery charge</label><div id="dcp"><button type="button" data-v="70">ISD ৳70</button><button type="button" data-v="120">SSD ৳120</button><button type="button" data-v="150">OSD ৳150</button></div><input id="dc" type="number" min="0" inputmode="numeric">
+   <label for="dc">Delivery charge</label><input id="dc" type="number" min="0" inputmode="numeric">
    <div class="two">
     <div><label for="disc">Discount</label><input id="disc" type="number" min="0" inputmode="numeric"></div>
     <div><label for="adv">Advance received</label><input id="adv" type="number" min="0" inputmode="numeric"></div>
@@ -688,8 +688,8 @@ button.main:hover{filter:brightness(1.08)}
  function calc(){
   var sub=0;items.forEach(function(it){sub+=(+it.q||0)*(+it.p||0)});
   var dc=num("dc"),disc=num("disc"),adv=num("adv");
-  [].forEach.call($("dcp").children,function(b){b.className=+b.getAttribute("data-v")===dc?"on":""});
-  var total=Math.max(0,sub+dc-disc-adv);
+  var total=Math.max(0,sub+dc-disc);
+  var cash=$("cour").value==="cash";if(cash)adv=0;
   return{sub:sub,dc:dc,disc:disc,adv:adv,total:total,due:Math.max(0,total-adv)};
  }
 
@@ -722,7 +722,7 @@ button.main:hover{filter:brightness(1.08)}
   if(T){
    html='<div class="slip"><div class="top"><div class="brand">'+logoImg+'<div class="binfo">'+shopHead+'</div></div>'+shopRest+'</div>'+
     ((cour||trk)?'<div class="ship">'+(cour?'<b>'+esc(cour)+'</b>':"")+(trk?'<img class="bcimg" alt="" src="'+bcSrc(trk)+'"><div class="bct">'+esc(trk)+'</div>':"")+'</div>':"")+custHtml+
-    '<div class="sum"><div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div>'+(c.dc?'<div><span>Delivery</span><span>৳ '+bn(c.dc)+'</span></div>':"")+(c.disc?'<div><span>Discount</span><span>- ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Advance</span><span>- ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="due"><span>Total</span><span>৳ '+bn(c.total)+'</span></div></div>'+foot+'</div>';
+    '<div class="sum"><div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div>'+(c.dc?'<div><span>Delivery</span><span>৳ '+bn(c.dc)+'</span></div>':"")+(c.disc?'<div><span>Discount</span><span>- ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance</span><span>- ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="due"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div></div>'+foot+'</div>';
   }else{
    var rows="";
    items.forEach(function(it){
@@ -737,8 +737,8 @@ button.main:hover{filter:brightness(1.08)}
      '<div class="sum"><div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div>'+
      '<div><span>Delivery charge</span><span>৳ '+bn(c.dc)+'</span></div>'+
      (c.disc?'<div><span>Discount</span><span>− ৳ '+bn(c.disc)+'</span></div>':"")+
-     (c.adv?'<div><span>Advance received</span><span>− ৳ '+bn(c.adv)+'</span></div>':"")+
-     '<div class="due"><span>Total</span><span>৳ '+bn(c.total)+'</span></div></div>'+foot+'</div>';
+     (c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance received</span><span>− ৳ '+bn(c.adv)+'</span></div>':"")+
+     '<div class="due"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div></div>'+foot+'</div>';
    };
    html=half("");
   }
@@ -747,8 +747,8 @@ button.main:hover{filter:brightness(1.08)}
   $("paper").innerHTML=html;
   $("sheet").innerHTML=T?"":'<div class="cell"><div class="rot"><div class="paper a4">'+half("Office copy")+'</div></div></div><div class="cell"><div class="rot"><div class="paper a4">'+half("Customer copy")+'</div></div></div>';
   var ds=$("dsum");if(ds)ds.textContent=[$("shop").value,$("inv").value,fmtDate($("date").value)].filter(Boolean).join(" · ");
-  var sb=$("sumbox");if(sb)sb.innerHTML='<div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div><div><span>Delivery charge</span><span>৳ '+bn(c.dc)+'</span></div>'+(c.disc?'<div><span>Discount</span><span>− ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Advance received</span><span>− ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="gt"><span>Total</span><span>৳ '+bn(c.total)+'</span></div>';
-  var codEl=$("crcod");if(codEl)codEl.value=c.total;
+  var sb=$("sumbox");if(sb)sb.innerHTML='<div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div><div><span>Delivery charge</span><span>৳ '+bn(c.dc)+'</span></div>'+(c.disc?'<div><span>Discount</span><span>− ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance received</span><span>− ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="gt"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div>';
+  var codEl=$("crcod");if(codEl)codEl.value=c.due;
   if(T)fitSlip();
  }
 
@@ -982,7 +982,7 @@ function crBook(){
  if(k==="courierfast"&&!$("crdi").value.trim()){msg("Select the district.");$("crdi").focus();return}
  if(k==="courierfast"&&!$("crth").value.trim()){msg("Select the thana.");$("crth").focus();return}
  var desc=items.filter(function(i){return i.n}).map(function(i){return i.n+" x"+i.q}).join(", ")||"Items";
- var o={invoice:$("inv").value,name:name,phone:ph,address:adr,cod:c.total,total:c.total,weight:num("crw")||0.5,note:"",desc:desc};
+ var o={invoice:$("inv").value,name:name,phone:ph,address:adr,cod:c.due,total:c.total,weight:num("crw")||0.5,note:"",desc:desc};
  if(k==="courierfast"||k==="redx")o.area=$("crar").value.trim();
  o.district=$("crdi").value.trim();o.thana=$("crth").value.trim();
  if(k==="courierfast"){o.district=$("crdi").value.trim();o.thana=$("crth").value.trim()}
@@ -1133,17 +1133,6 @@ function crDots(){
  bdDot("adot",$("caddr").value.trim()?((okD&&okT)?"ok":"no"):"");
 }
 function phDots(){var v=$("cphone").value.replace(/\D/g,"");bdDot("phdot",v?(v.length===11?"ok":"no"):"")}
-var OSD150={dhaka:1,narayanganj:1,narayangonj:1,gazipur:1,savar:1,keraniganj:1},autoDC="";
-function paintDC(){var v=String($("dc").value||"").trim();[].forEach.call(document.querySelectorAll("#dcp button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v)})}
-function dcAuto(){
- var dv=bdDistrict($("crdi").value)||"",tv=$("crth").value.trim(),cur=String($("dc").value||"").trim();
- if(!dv){paintDC();return}
- var dk=bdFlat(dv),tk=bdFlat(tv);
- var metro=!!OSD150[dk]||!!OSD150[tk];
- if(metro){if(autoDC==="150"&&cur==="150"){$("dc").value="";autoDC=""}}
- else if(!cur||cur===autoDC){$("dc").value=150;autoDC="150"}
- paintDC();
-}
 function crShowSug(det){
  det=det||{};
  var ds=$("crdisug"),ts=$("crthsug"),h="",lab=det.bn?"এটা কি: ":"Did you mean? ";
@@ -1190,22 +1179,21 @@ function adDetect(){
   autoT=det.tExact;
  }else if(autoT&&$("crth").value===autoT){$("crth").value="";autoT=""}
  var ar=$("crar");if(ar)ar.value=a?a.split(",")[0].trim():"";
- crSync();crDots();dcAuto();phDots();crShowSug(det);
+ crSync();crDots();phDots();crShowSug(det);
 }
 $("caddr").addEventListener("input",adDetect);
 $("cphone").addEventListener("input",phDots);
 $("crdisug").addEventListener("click",function(e){var b=e.target.closest("[data-sug]");if(b)crPickSug(b.getAttribute("data-sug"))});
 $("crthsug").addEventListener("click",function(e){var b=e.target.closest("[data-sug]");if(b)crPickSug(b.getAttribute("data-sug"))});
-$("dcp").addEventListener("click",function(e){var v=e.target.getAttribute("data-v");if(!v)return;autoDC="";$("dc").value=v;$("dc").dispatchEvent(new Event("input",{bubbles:true}))});
-$("dc").addEventListener("input",function(){autoDC="";paintDC()});
+
 $("cour").addEventListener("change",crSync);
-$("crdi").addEventListener("input",function(){crSync();crDots();dcAuto()});
-$("crth").addEventListener("input",function(){crSync();crDots();dcAuto()});
+$("crdi").addEventListener("input",function(){crSync();crDots()});
+$("crth").addEventListener("input",function(){crSync();crDots()});
 crSuggest("crdi",function(q){return crAreaList("district","",q).then(function(a){return (a&&a.length)?a:bdListDistrict(q)})},function(){$("crth").value="";$("crar").value="";lastDetect={};crShowSug({});crSync();crDots()});
 crSuggest("crth",function(q){return crAreaList("thana",$("crdi").value.trim(),q).then(function(a){return (a&&a.length)?a:bdListThana(bdDistrict($("crdi").value),q)})},function(){$("crar").value="";lastDetect={};crShowSug({});crSync();crDots()});
 crSuggest("crar",function(q){return crAreaList("area",$("crth").value.trim(),q)},null);
 $("crbook").addEventListener("click",crBook);
-crSync();dcAuto();phDots();paintDC();
+crSync();phDots();
 ["print","pdf","copy"].forEach(function(k){$(k).addEventListener("click",finalizeSale)});
 // POS handoff
 try{var ho=load("pos-handoff");if(ho){var H=JSON.parse(ho);linked=H.sid||0;try{localStorage.removeItem("pos-handoff")}catch(e){}
@@ -1878,7 +1866,7 @@ function payForm(k,id){
 var sq="";
 function custOf(nm,ph){nm=String(nm||"").toLowerCase();return db.c.filter(function(x){return(nm&&x.name&&x.name.toLowerCase()===nm)||(ph&&x.ph&&x.ph===ph)})[0]}
 function saDue(x){return Math.max(0,n(x.t)-n(x.pd))}
-function saProfit(x){return sum(x.it||[],function(i){return(n(i.price)-n(i.cost))*n(i.qty)})+n(x.dc)}
+function saProfit(x){return sum(x.it||[],function(i){return(n(i.price)-n(i.cost))*n(i.qty)})}
 function saList(q){
  q=(q||"").toLowerCase();
  var a=db.sa.filter(function(x){return!x.manual&&(!q||[x.cn,x.cp,x.ref].join(" ").toLowerCase().indexOf(q)>-1||(x.it||[]).some(function(i){return String(i.name).toLowerCase().indexOf(q)>-1}))});
