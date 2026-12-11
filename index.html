@@ -55,6 +55,7 @@ label{font-size:12px;color:var(--mu)}
 .ps2{display:flex;flex-direction:column;align-items:center;gap:3px}
 .sb{min-width:46px;text-align:center;font-size:18px;font-weight:800;padding:6px 10px;border-radius:12px;background:#fdecee;color:#c1121f}
 .sb.low{background:#fdecea;color:#c62828}
+.sb.pk{font-size:13px;padding:7px 9px;white-space:nowrap;line-height:1.25}
 .sl2{font-size:10px;font-weight:600;color:#8b8b95;text-transform:uppercase;letter-spacing:.4px}
 .pa{grid-column:1/-1;display:flex;gap:6px;padding-top:10px;border-top:1px solid #f1f1f3}
 .pa a{margin:0;padding:5px 14px;border-radius:99px;font-size:12px;font-weight:700;background:#f1f1f3;color:#c1121f}
@@ -183,6 +184,8 @@ button svg{display:block}
 .lgd{display:flex;justify-content:center;gap:14px;font-size:12px;color:#6b6b76}.lgd i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .pur-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 78px 66px 34px;gap:6px;align-items:center;margin-bottom:6px}
 .pur-row select,.pur-row input{margin:0;padding:9px 8px;font-size:14px}.pur-row b{font-size:12px;text-align:right}.pur-row button{padding:8px 0}
+.pur-row.ub{grid-template-columns:minmax(0,1fr) 52px 58px 78px 64px 34px}
+.pur-row .pu{font-size:11px;font-weight:700;color:#b91c1c;background:#fdecee;border-color:#f1c27d}
 @media(max-width:900px){.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.row2,.g2c{grid-template-columns:1fr}}
 .cd a{display:inline-block;padding:5px 3px}
 .sa-row{display:grid;grid-template-columns:minmax(0,1fr) 52px 66px 66px 58px 34px;gap:6px;align-items:center;margin-bottom:6px}
@@ -344,6 +347,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .item .mcc{display:none}.item.mc .mcc{display:block}
 .item{display:grid;grid-template-columns:minmax(0,1fr) 62px 86px 34px;gap:6px;margin-bottom:6px;align-items:center}
 .item input{padding:8px 8px}
+.item.ub{grid-template-columns:minmax(0,1fr) 50px 50px 74px 34px}
+.item.ub.mc{grid-template-columns:minmax(0,1fr) 50px 50px 64px 64px 34px}
+.item .un{padding:6px 0;font-size:11px;font-weight:700;color:#b91c1c;background:#fdecee;border-color:#f1c27d;letter-spacing:.02em}
+@media(max-width:600px){
+ .item.ub,.item.ub.mc{grid-template-columns:52px minmax(0,1fr) 84px 34px}
+ .item.ub>[data-f="n"]{grid-column:1/-1;grid-row:1}
+ .item.ub>.un{grid-column:1;grid-row:2}
+ .item.ub>[data-f="q"]{grid-column:2;grid-row:2}
+ .item.ub>[data-f="p"]{grid-column:3;grid-row:2}
+ .item.ub>.x{grid-column:4;grid-row:2}
+ .item.ub>.mcc{grid-column:1/span 3;grid-row:3}
+ .item.ub>.lamt{grid-column:1/-1}
+}
 button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--field);color:var(--ink);padding:9px 14px}
 button.x{padding:6px 0;color:var(--mute)}
 input[readonly],textarea[readonly]{opacity:.7;border-style:dashed;cursor:not-allowed}
@@ -672,7 +688,9 @@ button.main:hover{filter:brightness(1.08)}
   var h="";
   items.forEach(function(it,i){
    var man=!!(it.n&&POS()&&!findP(it.n));
-   h+='<div class="item'+(man?' mc':'')+'"><input data-i="'+i+'" data-f="n" placeholder="Product name" list="pdl" value="'+esc(it.n)+'" aria-label="Product name">'+
+   var xp=it.n?findP(it.n):null,pk=xp?pkOf(xp):0;
+   h+='<div class="item'+(man?' mc':'')+(pk?' ub':'')+'"><input data-i="'+i+'" data-f="n" placeholder="Product name" list="pdl" value="'+esc(it.n)+'" aria-label="Product name">'+
+   (pk?'<button type="button" class="un" data-u="1" data-i="'+i+'" title="Switch piece / box">'+(it.u==="box"?"BOX":"PCS")+'</button>':'')+
    '<input data-i="'+i+'" data-f="q" type="number" min="1" inputmode="numeric" value="'+it.q+'" aria-label="Qty">'+
    '<input data-i="'+i+'" data-f="p" type="number" min="0" inputmode="numeric" placeholder="Price" value="'+(it.p||"")+'" aria-label="Price">'+
    '<input class="mcc" data-i="'+i+'" data-f="c" type="number" min="0" inputmode="decimal" placeholder="Cost" title="Your buying cost per piece (for profit)" value="'+(it.c||"")+'" aria-label="Cost">'+
@@ -684,7 +702,7 @@ button.main:hover{filter:brightness(1.08)}
   var box=$("items");if(!box)return;
   items.forEach(function(it,i){
    var el=box.querySelector('[data-amt="'+i+'"]');
-   if(el)el.textContent="৳"+bn(it.p||0)+" × "+bn(it.q||0)+" = ৳"+bn((+it.q||0)*(+it.p||0));
+   if(el)el.textContent="৳"+bn(it.p||0)+" × "+bn(it.q||0)+(it.u==="box"?" box":"")+" = ৳"+bn((+it.q||0)*(+it.p||0));
   });
  }
 
@@ -700,9 +718,17 @@ button.main:hover{filter:brightness(1.08)}
   var pe=$("paper"),sl=pe.querySelector(".slip");if(!sl)return;
   pe.style.zoom="1";
   var cs=getComputedStyle(pe),av=pe.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  var lg=sl.querySelector(".logo");if(lg)lg.style.display="";
+  [".em1",".ad1",".foot"].forEach(function(s){var e=sl.querySelector(s);if(e)e.style.display=""});
   var fs=10;sl.style.fontSize=fs+"px";
+  while(sl.offsetHeight>av&&fs>6){fs-=0.5;sl.style.fontSize=fs+"px"}
+  var hide=function(sel){var e=sl.querySelector(sel);if(!e||e.style.display==="none")return false;e.style.display="none";return sl.offsetHeight>av};
+  if(sl.offsetHeight>av)hide(".logo");
+  if(sl.offsetHeight>av)hide(".em1");
+  if(sl.offsetHeight>av)hide(".ad1");
+  if(sl.offsetHeight>av)hide(".foot");
   while(sl.offsetHeight>av&&fs>5){fs-=0.5;sl.style.fontSize=fs+"px"}
-  var e1=sl.querySelector(".em1");if(e1){e1.style.fontSize="";var ef=parseFloat(getComputedStyle(e1).fontSize);while(e1.scrollWidth>e1.clientWidth+1&&ef>4){ef-=0.25;e1.style.fontSize=ef+"px"}}
+  var e1=sl.querySelector(".em1");if(e1&&e1.style.display!=="none"){e1.style.fontSize="";var ef=parseFloat(getComputedStyle(e1).fontSize);while(e1.scrollWidth>e1.clientWidth+1&&ef>4){ef-=0.25;e1.style.fontSize=ef+"px"}}
   pe.style.zoom="";
  }
  function render(){
@@ -724,13 +750,14 @@ button.main:hover{filter:brightness(1.08)}
   var html;
   if(T){
    html='<div class="slip"><div class="top"><div class="brand">'+logoImg+'<div class="binfo">'+shopHead+'</div></div>'+shopRest+'</div>'+
-    ((cour||trk)?'<div class="ship">'+(cour?'<b>'+esc(cour)+'</b>':"")+(trk?'<img class="bcimg" alt="" src="'+bcSrc(trk)+'"><div class="bct">'+esc(trk)+'</div>':"")+'</div>':"")+custHtml+
-    '<div class="sum"><div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div>'+(c.dc?'<div><span>Delivery</span><span>৳ '+bn(c.dc)+'</span></div>':"")+(c.disc?'<div><span>Discount</span><span>- ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance</span><span>- ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="due"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div></div>'+foot+'</div>';
+    custHtml+
+    '<div class="sum"><div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div>'+(c.dc?'<div><span>Delivery</span><span>৳ '+bn(c.dc)+'</span></div>':"")+(c.disc?'<div><span>Discount</span><span>- ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance</span><span>- ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="due"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div></div>'+
+     ((cour||trk)?'<div class="ship">'+(cour?'<b>'+esc(cour)+'</b>':"")+(trk?'<img class="bcimg" alt="" src="'+bcSrc(trk)+'"><div class="bct">'+esc(trk)+'</div>':"")+'</div>':"")+foot+'</div>';
   }else{
    var rows="";
    items.forEach(function(it){
     if(!it.n&&!it.p)return;
-    rows+='<tr><td>'+esc(it.n)+'</td><td class="r">'+bn(it.q)+'</td><td class="r">'+bn(it.p)+'</td><td class="r">'+bn((+it.q||0)*(+it.p||0))+'</td></tr>';
+    rows+='<tr><td>'+esc(it.n)+'</td><td class="r">'+bn(it.q)+(it.u==="box"?' box':'')+'</td><td class="r">'+bn(it.p)+'</td><td class="r">'+bn((+it.q||0)*(+it.p||0))+'</td></tr>';
    });
    if(!rows)rows='<tr><td colspan="4" style="color:#6b6b76">Products you add will show here</td></tr>';
    var meta='<div class="meta"><b>Invoice</b><br>No: '+esc($("inv").value)+'<br>Date: '+fmtDate($("date").value)+($("time").value?'<br>Time: '+fmtTime($("time").value):"")+(cour?'<br>Courier: <strong>'+esc(cour)+'</strong>':"")+(trk?'<br>Tracking: '+esc(trk)+'<br><img alt="Tracking barcode" style="width:100%;max-width:220px;height:auto;display:block;margin-top:4px" src="'+bcSrc(trk)+'">':"")+'</div>';
@@ -752,7 +779,7 @@ button.main:hover{filter:brightness(1.08)}
   var ds=$("dsum");if(ds)ds.textContent=[$("shop").value,$("inv").value,fmtDate($("date").value)].filter(Boolean).join(" · ");
   var sb=$("sumbox");if(sb)sb.innerHTML='<div><span>Subtotal</span><span>৳ '+bn(c.sub)+'</span></div><div><span>Delivery charge</span><span>৳ '+bn(c.dc)+'</span></div>'+(c.disc?'<div><span>Discount</span><span>− ৳ '+bn(c.disc)+'</span></div>':"")+(c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance received</span><span>− ৳ '+bn(c.adv)+'</span></div>':"")+'<div class="gt"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div>';
   var codEl=$("crcod");if(codEl)codEl.value=c.due;
-  if(T)fitSlip();
+  if(T){fitSlip();[].forEach.call($("paper").querySelectorAll("img"),function(im){if(!im.complete)im.addEventListener("load",fitSlip,{once:true})});setTimeout(fitSlip,150);setTimeout(fitSlip,450)}
  }
 
  function msg(t){$("toast").textContent=t;setTimeout(function(){if($("toast").textContent===t)$("toast").textContent=""},3000)}
@@ -767,7 +794,7 @@ button.main:hover{filter:brightness(1.08)}
   L.push("Phone: "+$("cphone").value);
   L.push("📍 "+$("caddr").value);
   L.push("");
-  items.forEach(function(it){if(it.n)L.push(it.n+" x "+bn(it.q)+" = ৳"+bn((+it.q||0)*(+it.p||0)))});
+  items.forEach(function(it){if(it.n)L.push(it.n+" x "+bn(it.q)+(it.u==="box"?" box":"")+" = ৳"+bn((+it.q||0)*(+it.p||0)))});
   L.push("");
   L.push("Delivery charge: ৳"+bn(c.dc));
   if(c.disc)L.push("Discount: ৳"+bn(c.disc));
@@ -811,6 +838,8 @@ function POS(){try{var P=window.parent;return P&&P.db&&P.db.p?P:null}catch(e){re
 function fillDl(){var p=POS(),h="";if(p)p.db.p.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:"base",numeric:true})}).forEach(function(x){h+='<option value="'+esc(x.name)+'">'});$("pdl").innerHTML=h}
 window.fillDl=fillDl;
 function findP(v){var p=POS();if(!p||!v)return null;v=String(v).trim().toLowerCase();return p.db.p.filter(function(x){return x.name.toLowerCase()===v||(x.code&&String(x.code)===v)})[0]||null}
+function pkOf(x){try{var P=POS();if(P&&typeof P.packOf==="function")return P.packOf(x)}catch(e){}return 0}
+function boxPriceOf(x){try{var P=POS();if(P&&typeof P.boxPrice==="function")return P.boxPrice(x)}catch(e){}var k=pkOf(x);return (+x.price||0)*k}
 fillDl();
 $("scanBtn").addEventListener("click",function(){
  var p=POS();if(!p){msg("POS data not found");return}
@@ -856,13 +885,13 @@ function finalizeSale(){
  var L=items.filter(function(i){return i.n&&(+i.q)>0});
  if(!L.length){msg("Add at least one product before saving.");return false}
  var miss=[],low=[],nc=[];
- var it=L.map(function(i){var x=findP(i.n),cb=x&&p.isCmb?p.isCmb(x):false;if(!x)miss.push(i.n);else if(cb?(p.cmbAvail(x)<(+i.q)):(x.stock<(+i.q)))low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);var o={id:x?x.id:0,name:i.n,qty:+i.q,price:+i.p||0,cost:x?(cb?p.cmbCost(x):x.cost):(+i.c||0)};if(cb)o.cmb=x.cmb;return o});
+ var it=L.map(function(i){var x=findP(i.n),cb=x&&p.isCmb?p.isCmb(x):false,pk=x?pkOf(x):0,ub=pk&&i.u==="box",m=ub?pk:1;if(!x)miss.push(i.n);else if(cb?(p.cmbAvail(x)<(+i.q)):((+x.stock)<(+i.q)*m))low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);var o={id:x?x.id:0,name:i.n,qty:+i.q,price:+i.p||0,cost:x?(cb?p.cmbCost(x):(ub?(+x.cost)*pk:(+x.cost))):(+i.c||0)};if(cb)o.cmb=x.cmb;if(ub){o.u="box";o.ppb=pk}return o});
  var sub=0;it.forEach(function(i){sub+=i.qty*i.price});
  var dcv=num("dc");
  var t=Math.max(0,sub+dcv-num("disc")),pd=$("cour").value==="cash"?t:Math.min(num("adv"),t);
  var nm=$("cname").value.trim(),ph=$("cphone").value.trim();
  var c=p.db.c.filter(function(x){return(nm&&x.name&&x.name.toLowerCase()===nm.toLowerCase())||(ph&&x.ph&&x.ph===ph)})[0];
- function stk(list,s){list.forEach(function(i){if(!i.id)return;var x=p.fd(p.db.p,i.id);if(!x)return;if(i.cmb&&i.cmb.length){i.cmb.forEach(function(cc){var y=p.fd(p.db.p,cc.id);if(y)y.stock=(+y.stock||0)+s*(+(cc.q)||0)*(+(i.qty)||0)})}else x.stock=(+x.stock||0)+s*(+(i.qty)||0)})}
+ function stk(list,s){list.forEach(function(i){if(!i.id)return;var x=p.fd(p.db.p,i.id);if(!x)return;if(i.cmb&&i.cmb.length){i.cmb.forEach(function(cc){var y=p.fd(p.db.p,cc.id);if(y)y.stock=(+y.stock||0)+s*(+(cc.q)||0)*(+(i.qty)||0)})}else{var m=(i.u==="box")?(+(i.ppb)||1):1;x.stock=(+x.stock||0)+s*((+(i.qty)||0)*m)}})}
  if(old){
   var oc=custOf2(old.cn,old.cp);if(oc)oc.due=Math.max(0,n(oc.due)-saDue2(old));
   stk(old.it||[],1);
@@ -1265,16 +1294,23 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   if(t.dataset&&t.dataset.i!==undefined){
    var it=items[+t.dataset.i],f=t.dataset.f;
    it[f]=f==="n"?t.value:(parseFloat(t.value)||0);
-   if(f==="n"){var fp=findP(t.value);if(fp&&!it.p){it.p=fp.price;var pi=t.parentNode.querySelector('[data-f="p"]');if(pi)pi.value=it.p}t.parentNode.classList.toggle("mc",!!(t.value.trim()&&POS()&&!fp))}
+   if(f==="n"){var fp=findP(t.value),pk=fp?pkOf(fp):0;if(fp){if(pk>1&&it.u==="box"){it.ppb=pk;it.p=boxPriceOf(fp);var pi=t.parentNode.querySelector('[data-f="p"]');if(pi)pi.value=it.p}else{if(!it.p){it.p=fp.price;var pj=t.parentNode.querySelector('[data-f="p"]');if(pj)pj.value=it.p}if(pk<2){it.u="";it.ppb=0}}}t.parentNode.classList.toggle("mc",!!(t.value.trim()&&POS()&&!fp))}
    paintAmt();
   }
   if(t.id==="shop"||t.id==="shopPhone"||t.id==="shopEmail"||t.id==="shopAddr"||t.id==="note")saveShop();
   render();
  });
  document.addEventListener("wheel",function(e){var t=e.target;if(t&&t.tagName==="INPUT"&&t.type==="number"&&document.activeElement===t){t.blur();e.preventDefault()}},{capture:true,passive:false});
- document.addEventListener("change",function(e){if(e.target&&e.target.id==="paperSize")store("cmb_invoice_paper",e.target.value);render()});
+ document.addEventListener("change",function(e){if(e.target&&e.target.id==="paperSize")store("cmb_invoice_paper",e.target.value);if(e.target&&e.target.dataset&&e.target.dataset.f==="n")renderItems();render()});
  document.addEventListener("click",function(e){
   var t=e.target;
+  if(t.dataset&&t.dataset.u!==undefined){
+   var ui=+t.dataset.i,uit=items[ui],ux=findP(uit.n);if(!ux)return;
+   var upk=pkOf(ux);
+   if(uit.u==="box"){uit.u="";uit.ppb=0;uit.p=+ux.price||0;uit.c=+ux.cost||0}
+   else{uit.u="box";uit.ppb=upk;uit.p=boxPriceOf(ux);uit.c=(+ux.cost||0)*upk}
+   renderItems();render();return;
+  }
   if(t.dataset&&t.dataset.del!==undefined){
    items.splice(+t.dataset.del,1);if(!items.length)items=[{n:"",q:1,p:0}];
    renderItems();render();
@@ -1375,7 +1411,7 @@ function ld(){try{db=JSON.parse(localStorage.getItem(K))}catch(e){}if(!db)db={p:
 function invSrc(){return $("isrc").textContent.replace(/<\\\/script/g,"</script").replace(/<\\!--/g,"<!--")+"\n<!-- "+Date.now()+" -->"}
 function inv(x){
  if(!x)return;
- try{localStorage.setItem("pos-handoff",JSON.stringify({n:(x.cn=="ওয়াক-ইন কাস্টমার"||x.cn=="Walk-in customer")?"":x.cn,ph:x.cp||"",it:x.it.map(function(i){return{n:i.name,q:i.qty,p:i.price,c:i.cost}}),adv:x.pd,sid:x.id,ref:x.ref||"",dc:x.dc||0,cr:x.cr||null}))}catch(e){}
+ try{localStorage.setItem("pos-handoff",JSON.stringify({n:(x.cn=="ওয়াক-ইন কাস্টমার"||x.cn=="Walk-in customer")?"":x.cn,ph:x.cp||"",it:x.it.map(function(i){return{n:i.name,q:i.qty,p:i.price,c:i.cost,u:i.u||"",ppb:i.u==="box"?(i.ppb||0):0}}),adv:x.pd,sid:x.id,ref:x.ref||"",dc:x.dc||0,cr:x.cr||null}))}catch(e){}
  ifl=1;$("ifr").srcdoc=invSrc();tab="i";render();
 }
 var fb=window.firebase,usr=null,FS=null,AU=null,logs=[],unsub=[],last={},rd={},mig=0;
@@ -1511,11 +1547,11 @@ function perLabel(){return{all:"All time",today:"Today",week:"Last 7 days",month
 function dlEm(t){return'<div class="em">'+t+'</div>'}
 function dlInfo(rows){return'<div class="cd" style="margin-bottom:10px">'+rows.map(function(r){return'<div class="it" style="padding:3px 0"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join("")+'</div>'}
 function dlSaleCard(x){
- var its=(x.it||[]).map(function(i){return esc(i.name)+" × "+f(i.qty)}).join(", ");
+ var its=(x.it||[]).map(function(i){return esc(i.name)+" × "+f(i.qty)+(i.u==="box"?" box":"")}).join(", ");
  return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.cn||"Walk-in customer")+(x.ref?' <span class="sm">'+esc(x.ref)+'</span>':'')+'</div><div class="sm">'+esc(String(x.d||"").slice(0,16))+'</div><div class="sm">'+its+'</div></span><span style="text-align:right"><b>৳'+f(saGoods(x))+'</b><div class="sm">Product value</div>'+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':'')+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'<div><a data-a="sdt" data-i="'+x.id+'">Details</a></div></span></div></div>'
 }
 function dlProfitCard(x){
- var its=(x.it||[]).map(function(i){var cc=itemCost(i),m=(n(i.price)-cc)*n(i.qty);return'<div class="sm" style="margin-top:3px">'+esc(i.name)+' · '+f(i.qty)+' × ৳'+f(i.price)+' − cost ৳'+f(cc)+' = <b>৳'+f(m)+'</b></div>'}).join("");
+ var its=(x.it||[]).map(function(i){var cc=itemCost(i),m=(n(i.price)-cc)*n(i.qty);return'<div class="sm" style="margin-top:3px">'+esc(i.name)+' · '+f(i.qty)+(i.u==="box"?" box":"")+' × ৳'+f(i.price)+' − cost ৳'+f(cc)+' = <b>৳'+f(m)+'</b></div>'}).join("");
  return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.cn||"Walk-in customer")+(x.ref?' <span class="sm">'+esc(x.ref)+'</span>':'')+'</div><div class="sm">'+esc(String(x.d||"").slice(0,16))+'</div></span><b>৳'+f(saProfit(x))+'</b></div>'+its+'</div>'
 }
 function dashDetail(k){
@@ -1543,7 +1579,7 @@ function dashDetail(k){
   }
  }else if(k==="kpurchase"){
   title="Purchases · "+lbl;
-  h=dlInfo([["Purchases",bn(P.length)],["Total purchase","৳"+f(sum(P,function(x){return x.t}))]])+(P.length?P.map(function(x){var its=(x.it||[]).map(function(i){return esc(i.name)+" × "+f(i.q)+" @ ৳"+f(i.c)}).join(", ");return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.sn||"Supplier")+'</div><div class="sm">'+esc(String(x.date||x.d||"").slice(0,16))+'</div><div class="sm">'+its+'</div></span><span style="text-align:right"><b>৳'+f(x.t)+'</b><div class="sm">Paid ৳'+f(x.pd)+'</div><div><a data-a="pvw" data-i="'+x.id+'">View</a></div></span></div></div>'}).join(""):dlEm("No purchases in this period"));
+  h=dlInfo([["Purchases",bn(P.length)],["Total purchase","৳"+f(sum(P,function(x){return x.t}))]])+(P.length?P.map(function(x){var its=(x.it||[]).map(function(i){return esc(i.name)+" × "+f(i.q)+(i.u==="box"?" box":"")+" @ ৳"+f(i.c)}).join(", ");return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.sn||"Supplier")+'</div><div class="sm">'+esc(String(x.date||x.d||"").slice(0,16))+'</div><div class="sm">'+its+'</div></span><span style="text-align:right"><b>৳'+f(x.t)+'</b><div class="sm">Paid ৳'+f(x.pd)+'</div><div><a data-a="pvw" data-i="'+x.id+'">View</a></div></span></div></div>'}).join(""):dlEm("No purchases in this period"));
  }else if(k==="kexpense"){
   title="Expenses · "+lbl;
   h=dlInfo([["Entries",bn(E.length)],["Total expenses","৳"+f(EX)]])+(E.length?E.map(function(x){var its=(x.it&&x.it.length?x.it:[{n:x.n,a:x.a}]).map(function(i){return esc(i.n)+" ৳"+f(i.a)}).join(" · ");return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.n||"Expense")+'</div><div class="sm">'+esc(String(x.date||x.d||"").slice(0,10))+'</div><div class="sm">'+its+'</div></span><b>৳'+f(x.a)+'</b></div><div><a data-a="evw" data-i="'+x.id+'">View</a></div></div>'}).join(""):dlEm("No expenses in this period"));
@@ -1558,11 +1594,11 @@ function dashDetail(k){
  }else if(k==="kstock"){
   var ps=db.p.filter(function(x){return n(x.cost)*n(x.stock)>0}).slice().sort(function(a,b){return n(b.cost)*n(b.stock)-n(a.cost)*n(a.stock)});
   title="Stock value (at cost)";
-  h=dlInfo([["Products in stock",bn(ps.length)],["Total stock value","৳"+f(sum(db.p,function(x){return n(x.cost)*n(x.stock)}))]])+(ps.length?ps.map(function(x){return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+f(x.stock)+' pcs × cost ৳'+f(x.cost)+'</div></span><b>৳'+f(n(x.cost)*n(x.stock))+'</b></div></div>'}).join(""):dlEm("No stock"));
+  h=dlInfo([["Products in stock",bn(ps.length)],["Total stock value","৳"+f(sum(db.p,function(x){return n(x.cost)*n(x.stock)}))]])+(ps.length?ps.map(function(x){return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+stkTxt(x)+' × cost ৳'+f(x.cost)+'</div></span><b>৳'+f(n(x.cost)*n(x.stock))+'</b></div></div>'}).join(""):dlEm("No stock"));
  }else if(k==="kprod"){
   var pp=db.p.slice().sort(cmpN);
   title="Products";
-  h=dlInfo([["Products",bn(pp.filter(function(x){return!isCmb(x)}).length)],["Combos",bn(pp.filter(isCmb).length)]])+(pp.length?pp.map(function(x){return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.name)+(isCmb(x)?' <span class="crs">COMBO</span>':'')+'</div><div class="sm">Sell ৳'+f(x.price)+' · Cost ৳'+f(x.cost)+'</div></span><b>'+f(x.stock)+'</b></div></div>'}).join(""):dlEm("No products yet"));
+  h=dlInfo([["Products",bn(pp.filter(function(x){return!isCmb(x)}).length)],["Combos",bn(pp.filter(isCmb).length)]])+(pp.length?pp.map(function(x){return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.name)+(isCmb(x)?' <span class="crs">COMBO</span>':'')+'</div><div class="sm">Sell ৳'+f(x.price)+' · Cost ৳'+f(x.cost)+'</div></span><b>'+stkTxt(x)+'</b></div></div>'}).join(""):dlEm("No products yet"));
  }
  $("m").oninput=null;$("m").onchange=null;
  $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+title+'</h3>'+h+'<div class="r" style="margin-top:12px"><button class="g" data-a="no" style="flex:1">Close</button></div></div></div>';
@@ -1594,7 +1630,7 @@ function dash(){
  '<div class="row2"><div class="cd"><div class="ch"><h3>Sales &amp; Purchase</h3><div class="rg">'+cb.map(function(b){return'<button class="'+(cr==b[0]?"on":"g")+'" data-a="cr" data-i="'+b[0]+'">'+b[1]+'</button>'}).join("")+'</div></div><div class="chips"><div>Total purchase<b>৳'+f(C.tp)+'</b></div><div>Total sales<b>৳'+f(C.ts)+'</b></div></div><div class="chp">'+C.h+'</div></div>'+
  '<div class="cd"><h3>Overall information</h3><div class="oi"><div class="ot"><b>'+bn(db.s.length)+'</b><span>Suppliers</span></div><div class="ot"><b>'+bn(db.c.length)+'</b><span>Customers</span></div><div class="ot"><b>'+bn(S.length)+'</b><span>Orders</span></div></div><div class="dn" style="background:'+dn+'"><div>'+bn(S.length)+'<small>orders</small></div></div><div class="lgd"><span><i style="background:#dc2626"></i>Walk-in '+bn(w)+'</span><span><i style="background:#10b981"></i>Registered '+bn(r)+'</span></div></div></div>'+
  '<div class="g2c"><div class="cd"><h3>Top selling</h3>'+(top.length?top.map(function(k){return'<div class="it"><span>'+esc(k)+'</span><b>'+f(bs[k])+'</b></div>'}).join(""):'<div class="sm">No sales in this period</div>')+'</div>'+
- '<div class="cd"><h3>Low stock ('+bn(low.length)+')</h3>'+(low.length?low.slice(0,8).map(function(x){return'<div class="it"><span>'+esc(x.name)+'</span><span class="lw">'+f(x.stock)+'</span></div>'}).join(""):'<div class="sm">All stocked</div>')+'</div></div>'+
+ '<div class="cd"><h3>Low stock ('+bn(low.length)+')</h3>'+(low.length?low.slice(0,8).map(function(x){return'<div class="it"><span>'+esc(x.name)+'</span><span class="lw">'+stkTxt(x)+'</span></div>'}).join(""):'<div class="sm">All stocked</div>')+'</div></div>'+
  '<div class="g2c"><div class="cd"><h3>Recent sales</h3>'+(RS.length?RS.slice(0,5).map(function(x){return'<div class="it"><span><div>'+esc(x.cn)+'</div><div class="sm">'+bn(String(x.d||"").slice(0,16))+'</div></span><span style="text-align:right"><b>৳'+f(saGoods(x))+'</b>'+(n(x.dc)?'<div class="sm">COD ৳'+f(x.t)+'</div>':'')+'<div><a data-a="inv" data-i="'+x.id+'">Invoice</a></div></span></div>'}).join('<hr style="border:0;border-top:1px solid var(--bd)">'):'<div class="sm">No sales yet</div>')+'</div>'+logCard()+'</div>';
 }
 
@@ -1603,19 +1639,19 @@ function showRes(){
  var q=$("ps").value.trim().toLowerCase(),o="";
  if(q){db.p.filter(function(x){return x.name.toLowerCase().indexOf(q)>-1||String(x.code).indexOf(q)>-1}).slice(0,6).forEach(function(x){
   var cb=isCmb(x);
-  o+='<div class="cd it" data-a="add" data-i="'+x.id+'"><span><div class="bd">'+esc(x.name)+(cb?' <span class="crs">COMBO</span>':'')+'</div><div class="sm">'+(cb?('Can sell '+f(cmbAvail(x))+' · '+x.cmb.length+' items'):('Stock '+f(x.stock)))+'</div></span><b>৳'+f(x.price)+'</b></div>'});
+  o+='<div class="cd it" data-a="add" data-i="'+x.id+'"><span><div class="bd">'+esc(x.name)+(cb?' <span class="crs">COMBO</span>':'')+'</div><div class="sm">'+(cb?('Can sell '+f(cmbAvail(x))+' · '+x.cmb.length+' items'):('Stock '+stkTxt(x)))+'</div></span><b>৳'+f(x.price)+'</b></div>'});
   if(!o)o='<div class="em">No products found</div>'}
  $("pr").innerHTML=o;
 }
 function addC(id){
  var p=fd(db.p,id),c=cart.filter(function(x){return x.id==id})[0],cb=isCmb(p);
- if(c)c.qty++;else cart.push({id:p.id,name:p.name,qty:1,price:p.price,cost:cb?cmbCost(p):p.cost,cmb:cb?p.cmb:null});
+ if(c)c.qty++;else cart.push({id:p.id,name:p.name,qty:1,price:p.price,cost:cb?cmbCost(p):p.cost,cmb:cb?p.cmb:null,u:"pc",ppb:packOf(p)});
  $("ps").value="";$("pr").innerHTML="";rc();
 }
 function rc(){
  var t=sum(cart,function(x){return x.qty*x.price});
  $("cart").innerHTML=cart.length?'<div class="cd"><h3>Cart</h3>'+cart.map(function(x,i){
-  return'<div class="it" style="margin-bottom:6px"><span><div class="bd">'+esc(x.name)+(x.cmb?' <span class="crs">COMBO</span>':'')+'</div><div class="sm">৳'+f(x.price)+' × '+f(x.qty)+' = ৳'+f(x.price*x.qty)+'</div></span><span class="r" style="margin:0"><button class="g" data-a="cm" data-i="'+i+'">−</button><button class="g" data-a="cp" data-i="'+i+'">＋</button></span></div>'}).join("")+
+  return'<div class="it" style="margin-bottom:6px"><span><div class="bd">'+esc(x.name)+(x.cmb?' <span class="crs">COMBO</span>':'')+'</div><div class="sm">৳'+f(x.price)+' × '+f(x.qty)+(x.u==="box"?' box':'')+' = ৳'+f(x.price*x.qty)+'</div></span><span class="r" style="margin:0">'+(packOf(fd(db.p,x.id))&&!x.cmb?'<button class="g" data-a="cu" data-i="'+i+'" title="Switch piece / box">'+(x.u==="box"?'BOX':'PCS')+'</button>':'')+'<button class="g" data-a="cm" data-i="'+i+'">−</button><button class="g" data-a="cp" data-i="'+i+'">＋</button></span></div>'}).join("")+
   '<hr style="border:0;border-top:1px solid var(--bd)"><div class="it"><b>Total</b><b style="font-size:20px">৳'+f(t)+'</b></div>'+
   '<label>Customer</label><select id="pc"><option value="">Walk-in customer</option>'+db.c.map(function(c){return'<option value="'+c.id+'"'+(c.id==cuv?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")+'</select>'+
   '<label>Amount paid (leave blank for full amount)</label><input id="pp" type="number" inputmode="decimal" value="'+esc(pdv)+'" placeholder="'+t+'"><button data-a="done" style="width:100%">✔ Complete sale</button></div>':'<div class="em">Cart is empty. Scan or search for a product.</div>';
@@ -1624,11 +1660,12 @@ function done(){
  var t=sum(cart,function(x){return x.qty*x.price}),pd=$("pp").value===""?t:n($("pp").value),ci=$("pc").value,c=ci?fd(db.c,ci):null;
  if(pd<t&&!c){alert("Select a customer to sell on credit");return}
  for(var i=0;i<cart.length;i++){var p=fd(db.p,cart[i].id);if(!p)continue;
+  var need=n(cart[i].qty)*lineMult(cart[i]);
   if(isCmb(p)){var av=cmbAvail(p);if(av<cart[i].qty&&!confirm(p.name+" can only make "+av+" with current stock. Sell anyway?"))return}
-  else if(p.stock<cart[i].qty&&!confirm(p.name+" is low on stock ("+p.stock+"). Sell anyway?"))return}
+  else if(n(p.stock)<need&&!confirm(p.name+" needs "+f(need)+" pcs but stock is "+stkTxt(p)+". Sell anyway?"))return}
  cart.forEach(function(x){var p=fd(db.p,x.id);if(!p)return;
   if(x.cmb&&x.cmb.length)x.cmb.forEach(function(cc){var y=fd(db.p,cc.id);if(y)y.stock=n(y.stock)-n(cc.q)*n(x.qty)});
-  else p.stock=n(p.stock)-n(x.qty)});
+  else p.stock=n(p.stock)-n(x.qty)*lineMult(x)});
  if(c&&pd<t)c.due=n(c.due)+(t-pd);
  var d=nowS();
  db.sa.unshift({id:Date.now(),d:d,cn:c?c.name:"Walk-in customer",cp:c?(c.ph||""):"",it:cart,t:t,pd:Math.min(pd,t)});
@@ -1638,6 +1675,11 @@ function done(){
 var prodTab="p",lowOnly=0;
 function lowCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)<=n(x.min)}).length}
 function plowLabel(){return "Low stock ("+lowCount()+")"}
+function packOf(p){var v=n(p&&p.ppb);return v>1?Math.floor(v):0}
+function boxPrice(p){var k=packOf(p),b=n(p&&p.bp);if(!k)return n(p&&p.price);return b>0?b:n(p.price)*k}
+function stkTxt(p){var q=Math.max(0,n(p&&p.stock)),k=packOf(p);if(!k)return f(q)+" pcs";var b=Math.floor(q/k),r=Math.round((q-b*k)*100)/100;return f(b)+" box"+(r?" + "+f(r)+" pcs":" + 0 pcs")}
+function lineMult(i){return i&&i.u==="box"?Math.max(1,n(i.ppb)||packOf(fd(db.p,i.id))||1):1}
+function lineQty(i){return n(i&&i.qty)*lineMult(i)}
 function isCmb(p){return!!(p&&p.cmb&&p.cmb.length)}
 function cmbCost(p){var t=0;(p&&p.cmb||[]).forEach(function(c){var x=fd(db.p,c.id);if(x)t+=n(x.cost)*n(c.q)});return t}
 function cmbAvail(p){var m=null;(p&&p.cmb||[]).forEach(function(c){var x=fd(db.p,c.id),a=x?Math.floor(n(x.stock)/Math.max(1,n(c.q))):0;m=m===null?a:Math.min(m,a)});return m===null?0:Math.max(0,m)}
@@ -1702,14 +1744,25 @@ function pl(q){
  var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code).indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&inR("p",pDate(x))});
  if(lowOnly)a=a.slice().sort(function(x,y){var d=(n(x.stock)-n(x.min))-(n(y.stock)-n(y.min));return d||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
- return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+'</span><span class="pp pg2">Price ৳'+f(x.price)+'</span></div></div><div class="ps2"><span class="sb'+(lo?' low':'')+'">'+f(x.stock)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+')':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":"No products")+'</div>')+pgr("p",tot);
+ return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+' pcs)':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":"No products")+'</div>')+pgr("p",tot);
 }
 function pform(p,code){
- frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"stock",l:"Stock",t:"number",v:p?p.stock:""},{k:"min",l:"Low-stock limit",t:"number",v:p?p.min:""}],function(o){
+ var pk=p?packOf(p):0,st=n(p?p.stock:0),bx=pk&&st>0?Math.floor(st/pk):0,pc=pk?st-bx*pk:st;
+ frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"ppb",l:"Pieces per box (chocolate/food only · 0 or blank = no box)",t:"number",v:p&&p.ppb?p.ppb:""},{k:"bp",l:"Box selling price (blank = piece price × pieces per box)",t:"number",v:p&&p.bp?p.bp:""},{k:"sbox",l:"Stock — boxes",t:"number",v:pk?bx:""},{k:"spc",l:"Stock — loose pieces",t:"number",v:pk?pc:st},{k:"min",l:"Low-stock limit (pieces)",t:"number",v:p?p.min:""}],function(o){
   if(!o.name.trim()){alert("Enter a name");return}
-  var d={code:o.code.trim(),name:o.name.trim(),cost:n(o.cost),price:n(o.price),stock:n(o.stock),min:n(o.min)};
-  if(p){var q=fd(db.p,p.id)||p;for(var k in d)q[k]=d[k]}else{d.id=Date.now();db.p.unshift(d)}
+  var k=Math.floor(n(o.ppb));if(k<2)k=0;
+   var stk=k?Math.floor(n(o.sbox))*k+n(o.spc):n(o.spc);
+   var d={code:o.code.trim(),name:o.name.trim(),cost:n(o.cost),price:n(o.price),ppb:k,bp:k?n(o.bp):0,stock:stk,min:n(o.min)};
+  if(p){var q=fd(db.p,p.id)||p;for(var j in d)q[j]=d[j]}else{d.id=Date.now();db.p.unshift(d)}
   return 1});
+ var pin=$("f_ppb");
+ if(pin){
+  var hid=function(id,h){var el=$(id);if(!el)return;var row=el.parentNode,lb=row.previousElementSibling;if(lb&&lb.tagName==="LABEL")lb.style.display=h?"none":"";row.style.display=h?"none":""};
+  var lastK=pk||0;
+  var sync=function(){var k=Math.floor(n(pin.value)),on=k>1;if(on)lastK=k;hid("f_sbox",!on);hid("f_bp",!on);var sp=$("f_spc"),lb=sp&&sp.parentNode.previousElementSibling;if(lb)lb.textContent=on?"Stock — loose pieces":"Stock (pieces)";if(!on){var sb=$("f_sbox");if(sb&&sb.value!==""&&lastK){sp.value=Math.round((n(sb.value)*lastK+n(sp&&sp.value))*100)/100;sb.value=""}}};
+  var split=function(){var k=Math.floor(n(pin.value));if(k<2)return;var sb=$("f_sbox"),sp=$("f_spc");if(!sb||sb.value!=="")return;var tot=n(sp&&sp.value);if(tot<=0)return;var b=Math.floor(tot/k);if(b>0){sb.value=b;sp.value=Math.round((tot-b*k)*100)/100}};
+  pin.addEventListener("input",function(){sync();split()});sync();
+ }
 }
 
 function byName(a,nm){nm=String(nm||"").toLowerCase();return a.filter(function(x){return String(x.name).toLowerCase()===nm})[0]}
@@ -1725,7 +1778,7 @@ function puView(id){
  var items=x.it||[{name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}],sup=byName(db.s,x.sn)||{},date=x.date||String(x.d||"").slice(0,10);
  var total=n(x.t),paid=n(x.pd),due=Math.max(0,total-paid),qty=0;
  var th='padding:8px 6px;text-align:left;font-size:12px;color:#fff;background:#c1121f',td='padding:9px 6px;border-bottom:1px solid #ececef;font-size:14px';
- var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td style="'+td+';width:30px;color:#6b6b76">'+(k+1)+'</td><td style="'+td+'">'+esc(i.name)+'</td><td style="'+td+';text-align:right">'+f(i.q)+'</td><td style="'+td+';text-align:right">৳'+f(i.c)+'</td><td style="'+td+';text-align:right"><b>৳'+f(n(i.q)*n(i.c))+'</b></td></tr>'}).join("");
+ var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td style="'+td+';width:30px;color:#6b6b76">'+(k+1)+'</td><td style="'+td+'">'+esc(i.name)+'</td><td style="'+td+';text-align:right">'+f(i.q)+(i.u==="box"?' box':'')+'</td><td style="'+td+';text-align:right">৳'+f(i.c)+'</td><td style="'+td+';text-align:right"><b>৳'+f(n(i.q)*n(i.c))+'</b></td></tr>'}).join("");
  $("m").innerHTML='<div class="ov"><div class="md" style="max-width:680px">'
  +'<div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:12px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD · PURCHASE</div><h3 style="margin:4px 0">'+esc(x.sn)+'</h3><div class="sm">PUR-'+esc(x.id)+' · '+bn(date)+(sup.ph?' · '+esc(sup.ph):'')+'</div></div>'
  +'<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:420px"><thead><tr><th style="'+th+';border-radius:8px 0 0 8px">#</th><th style="'+th+'">Product</th><th style="'+th+';text-align:right">Qty</th><th style="'+th+';text-align:right">Unit cost</th><th style="'+th+';text-align:right;border-radius:0 8px 8px 0">Amount</th></tr></thead><tbody>'+rows+'</tbody></table></div>'
@@ -1733,9 +1786,9 @@ function puView(id){
  +'<div class="r" style="margin-top:12px"><button data-a="pui" data-i="'+x.id+'" style="flex:1">Print A4 invoice</button><button class="g" data-a="epu" data-i="'+x.id+'">Edit</button><button class="g" data-a="no">Close</button></div></div></div>';
 }
 function calcPu(){var t=0;document.querySelectorAll(".pur-row").forEach(function(r){var l=n(r.querySelector(".pq").value)*n(r.querySelector(".pc").value);r.querySelector(".pl").textContent="৳"+f(l);t+=l});var e=$("ptot");if(e)e.textContent="৳"+f(t)}
-function addRow(pid,q,c){
- var p=pid?fd(db.p,pid):db.p[0],d=document.createElement("div");d.className="pur-row";
- d.innerHTML='<select class="pp">'+db.p.filter(function(x){return!isCmb(x)}).map(function(x){return'<option value="'+x.id+'"'+(p&&x.id==p.id?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select><input class="pq" type="number" inputmode="decimal" placeholder="Qty" value="'+esc(q==null?1:q)+'"><input class="pc" type="number" inputmode="decimal" placeholder="Cost" value="'+esc(c==null?(p&&p.cost?p.cost:""):c)+'"><b class="pl">৳0</b><button class="g" data-a="pdl">✕</button>';
+function addRow(pid,q,c,u){
+ var p=pid?fd(db.p,pid):db.p[0],pk=packOf(p),ub=pk&&u==="box",d=document.createElement("div");d.className="pur-row"+(pk?" ub":"");
+ d.innerHTML='<select class="pp">'+db.p.filter(function(x){return!isCmb(x)}).map(function(x){return'<option value="'+x.id+'"'+(p&&x.id==p.id?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select><button type="button" class="pu" data-a="puu" title="Switch piece / box"'+(pk?'':' hidden')+'>'+(ub?'BOX':'PCS')+'</button><input class="pq" type="number" inputmode="decimal" placeholder="'+(ub?'Boxes':'Qty')+'" value="'+esc(q==null?1:q)+'"><input class="pc" type="number" inputmode="decimal" placeholder="Cost" value="'+esc(c==null?(p&&p.cost?p.cost:""):c)+'"><b class="pl">৳0</b><button class="g" data-a="pdl">✕</button>';
  $("prow").appendChild(d);calcPu();
 }
 function addByCode(c){
@@ -1753,7 +1806,7 @@ function puRes(q){
  q=String(q||"").trim().toLowerCase();
  if(!q){box.innerHTML="";return}
  var a=db.p.filter(function(x){return!isCmb(x)&&(String(x.name).toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1)}).slice(0,8);
- box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="pap" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+f(x.stock)+' · Cost ৳'+f(x.cost)+'</div></span><b style="color:#18181b">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
+ box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="pap" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+stkTxt(x)+' · Cost ৳'+f(x.cost)+'</div></span><b style="color:#18181b">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
 }
 function addByText(v){
  v=String(v||"").trim();if(!v)return;
@@ -1801,7 +1854,7 @@ function printPurchaseInvoice(id){
  var x=fd(db.pu,id);if(!x)return;
  var ref="PUR-"+String(x.id),date=x.date||String(x.d||"").slice(0,10),sup=byName(db.s,x.sn)||{};
  var items=x.it||[{name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}],qty=0;
- var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td class="c">'+(k+1)+'</td><td>'+esc(i.name)+'</td><td class="r">'+f(i.q)+'</td><td class="r">৳ '+f(i.c)+'</td><td class="r">৳ '+f(n(i.q)*n(i.c))+'</td></tr>'}).join("");
+ var rows=items.map(function(i,k){qty+=n(i.q);return'<tr><td class="c">'+(k+1)+'</td><td>'+esc(i.name)+'</td><td class="r">'+f(i.q)+(i.u==="box"?' box':'')+'</td><td class="r">৳ '+f(i.c)+'</td><td class="r">৳ '+f(n(i.q)*n(i.c))+'</td></tr>'}).join("");
  var total=n(x.t),paid=n(x.pd),due=Math.max(0,total-paid);
  var st=due<=0?"PAID":(paid>0?"PARTIAL":"DUE"),stc=due<=0?"#18181b":"#c62828";
  var css='@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,"Noto Sans Bengali","Nirmala UI",sans-serif;color:#17171a;margin:0;font-size:13px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:4px solid #c1121f;padding-bottom:14px}.brand{font-size:26px;font-weight:800;color:#c1121f}.muted{color:#6b6b76;font-size:12px;margin-top:3px}.meta{text-align:right;line-height:1.8}.meta .ti{font-size:17px;font-weight:800;color:#c1121f}.st{display:inline-block;border:2px solid '+stc+';color:'+stc+';padding:2px 12px;border-radius:6px;font-weight:bold;letter-spacing:1px}.party{margin:18px 0 6px;padding:12px 14px;background:#f4f4f5;border-radius:8px;display:flex;justify-content:space-between}.party small{display:block;color:#6b6b76;font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}table{width:100%;border-collapse:collapse;margin-top:16px}thead{display:table-header-group}tr{page-break-inside:avoid}th{background:#c1121f;color:#fff;text-align:left;padding:10px;font-size:12px}td{padding:10px;border-bottom:1px solid #e4e4e7}.r{text-align:right}.c{text-align:center;width:40px}.sum{width:290px;margin:18px 0 0 auto;page-break-inside:avoid}.sum div{display:flex;justify-content:space-between;padding:6px 8px}.sum .total{background:#c1121f;color:#fff;font-weight:bold;border-radius:6px;font-size:16px}.sum .due{color:#c62828;font-weight:bold}.sign{display:flex;justify-content:space-between;margin-top:70px;page-break-inside:avoid}.sign div{width:200px;border-top:1px solid #6b6b76;text-align:center;padding-top:6px;color:#6b6b76;font-size:12px}.barcode{margin-top:28px;text-align:center;page-break-inside:avoid}.barcode img{width:240px;height:54px;object-fit:fill}.foot{margin-top:26px;border-top:1px solid #e4e4e7;padding-top:10px;text-align:center;color:#6b6b76;font-size:11px}';
@@ -1820,14 +1873,14 @@ function puform(x){
  $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Type product name or barcode (Enter to add)" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="pres"></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="psp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  if(x){
   var L=x.it||[{id:0,name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}];
-  L.forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)addRow(p.id,i.q,i.c)});
+  L.forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)addRow(p.id,i.q,i.c,i.u)});
   $("pup").value=n(x.pd)>=n(x.t)?"":x.pd;
  }
  $("m").oninput=calcPu;
- $("m").onchange=function(e){if(e.target.className=="pp"){var p=fd(db.p,e.target.value),c=e.target.parentNode.querySelector(".pc");if(p&&c)c.value=p.cost||""}calcPu()};
+ $("m").onchange=function(e){if(e.target.className=="pp"){var r=e.target.parentNode,p=fd(db.p,e.target.value),c=r.querySelector(".pc"),b=r.querySelector(".pu"),pk=packOf(p);if(p&&c)c.value=p.cost||"";if(b){b.hidden=!pk;b.textContent="PCS"}r.classList.toggle("ub",!!pk)}calcPu()};
 }
 function puRevert(x){
- (x.it||[{id:0,name:x.name,q:x.q}]).forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)p.stock=n(p.stock)-n(i.q)});
+ (x.it||[{id:0,name:x.name,q:x.q}]).forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p){var m=i.u==="box"?Math.max(1,n(i.ppb)||packOf(p)):1;p.stock=n(p.stock)-n(i.q)*m}});
  var o=byName(db.s,x.sn);if(o)o.due=n(o.due)-(n(x.t)-n(x.pd));
 }
 function puSave(id){
@@ -1835,12 +1888,13 @@ function puSave(id){
  if(!s){alert("Choose a supplier");return}
  document.querySelectorAll(".pur-row").forEach(function(r){
   var p=fd(db.p,r.querySelector(".pp").value),q=n(r.querySelector(".pq").value),c=n(r.querySelector(".pc").value);
-  if(p&&q>0){it.push({id:p.id,name:p.name,q:q,c:c});t+=q*c}
+  var b=r.querySelector(".pu"),ub=b&&!b.hidden&&b.textContent==="BOX"&&packOf(p)>1,pk=packOf(p);
+  if(p&&q>0){it.push({id:p.id,name:p.name,q:q,c:c,u:ub?"box":"",ppb:ub?pk:0});t+=q*c}
  });
  if(!it.length){alert("Add at least one product with a quantity");return}
  var pd=$("pup").value===""?t:Math.min(n($("pup").value),t);
  if(x)puRevert(x);
- it.forEach(function(i){var p=fd(db.p,i.id);p.stock=n(p.stock)+i.q;if(i.c)p.cost=i.c});
+ it.forEach(function(i){var p=fd(db.p,i.id);if(!p)return;var m=i.u==="box"?Math.max(1,n(i.ppb)||packOf(p)):1;p.stock=n(p.stock)+n(i.q)*m;if(i.c)p.cost=i.u==="box"?n(i.c)/m:n(i.c)});
  s.due=n(s.due)+(t-pd);
  var nmx=it[0].name+(it.length>1?" +"+(it.length-1)+" more":"");
  var pdate=($("pudate")&&$("pudate").value)||nowS().slice(0,10),ptime=(x&&String(x.d||"").slice(11))||nowS().slice(11);
@@ -1915,7 +1969,7 @@ function printExpenseInvoice(id){
 function printLedgerInvoice(kind,id){
  var x=fd(kind==="purchase"?db.pu:db.e,id);if(!x)return;
  var isP=kind==="purchase",ref=(isP?"PUR-":"EXP-")+String(x.id),date=x.date||x.d.slice(0,10);
- var rows=isP?(x.it||[]).map(function(i){return'<tr><td>'+esc(i.name)+'</td><td>'+f(i.q)+'</td><td>৳ '+f(i.c)+'</td><td>৳ '+f(i.q*i.c)+'</td></tr>'}).join(""):'<tr><td>'+esc(x.n)+'</td><td>1</td><td>৳ '+f(x.a)+'</td><td>৳ '+f(x.a)+'</td></tr>';
+ var rows=isP?(x.it||[]).map(function(i){return'<tr><td>'+esc(i.name)+'</td><td>'+f(i.q)+(i.u==="box"?" box":"")+'</td><td>৳ '+f(i.c)+'</td><td>৳ '+f(i.q*i.c)+'</td></tr>'}).join(""):'<tr><td>'+esc(x.n)+'</td><td>1</td><td>৳ '+f(x.a)+'</td><td>৳ '+f(x.a)+'</td></tr>';
  var total=isP?x.t:x.a,paid=isP?x.pd:x.a,due=isP?Math.max(0,x.t-x.pd):0,party=isP?x.sn:"Business expense";
  var w={document:{write:printHtml,close:function(){}}};
  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ref+'</title><style>@page{size:A4;margin:16mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#17171a;margin:0}.head{display:flex;justify-content:space-between;border-bottom:4px solid #c1121f;padding-bottom:16px}.brand{font-size:25px;font-weight:800;color:#c1121f}.muted{color:#6b6b76;font-size:12px}.meta{text-align:right;line-height:1.8}.tag{display:inline-block;background:#f1f1f3;color:#18181b;padding:5px 12px;border-radius:20px;font-weight:bold;margin:22px 0 10px}h1{font-size:23px;margin:0}.party{margin:15px 0;padding:14px;background:#f4f4f5;border-radius:8px}table{width:100%;border-collapse:collapse;margin-top:22px}th{background:#c1121f;color:white;text-align:left;padding:11px}td{padding:12px 10px;border-bottom:1px solid #e4e4e7}.sum{width:280px;margin:20px 0 0 auto}.sum div{display:flex;justify-content:space-between;padding:7px}.total{background:#c1121f;color:white;font-weight:bold;border-radius:6px;font-size:18px}.barcode{margin-top:30px;text-align:center}.barcode img{width:260px;height:58px;object-fit:fill}.foot{margin-top:55px;border-top:1px solid #e4e4e7;padding-top:12px;text-align:center;color:#6b6b76;font-size:12px}</style></head><body><div class="head"><div><div class="brand">Chocomore BD</div><div class="muted">Business management invoice</div></div><div class="meta"><b>'+(isP?"PURCHASE INVOICE":"EXPENSE INVOICE")+'</b><br>Invoice: '+ref+'<br>Date: '+date+'</div></div><div class="tag">'+(isP?"PURCHASE RECORD":"EXPENSE RECORD")+'</div><h1>'+(isP?"Supplier details":"Expense details")+'</h1><div class="party"><b>'+esc(party)+'</b></div><table><thead><tr><th>Description</th><th>Qty</th><th>Unit cost</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div class="sum"><div><span>Subtotal</span><b>৳ '+f(total)+'</b></div>'+(isP?'<div><span>Paid</span><b>৳ '+f(paid)+'</b></div><div><span>Due</span><b>৳ '+f(due)+'</b></div>':'')+'<div class="total"><span>Total</span><span>৳ '+f(total)+'</span></div></div><div class="barcode"><img src="'+bcSrc(ref)+'" alt="Invoice barcode"><div><b>'+ref+'</b></div></div><div class="foot">Thank you · Chocomore BD</div><script>window.onload=function(){window.print()}<\/script></body></html>');
@@ -1956,12 +2010,13 @@ function custOf(nm,ph){nm=String(nm||"").toLowerCase();return db.c.filter(functi
 function saDue(x){return Math.max(0,n(x.t)-n(x.pd))}
 function saGoods(x){return Math.max(0,n(x.t)-n(x.dc))}
 function itemCurCost(i){
- var p=null;
+ var p=null,c=null;
  if(i&&i.id)p=fd(db.p,i.id);
  if(!p&&i&&i.name){var nm=String(i.name).trim().toLowerCase();p=db.p.filter(function(x){return String(x.name).trim().toLowerCase()===nm})[0]||null}
- if(p)return isCmb(p)?cmbCost(p):n(p.cost);
- if(i&&i.cmb&&i.cmb.length){var t=0;i.cmb.forEach(function(c){var x=fd(db.p,c.id);if(x)t+=n(x.cost)*n(c.q)});return t}
- return null;
+ if(p)c=isCmb(p)?cmbCost(p):n(p.cost);
+ else if(i&&i.cmb&&i.cmb.length){c=0;i.cmb.forEach(function(cc){var x=fd(db.p,cc.id);if(x)c+=n(x.cost)*n(cc.q)})}
+ if(c!=null&&i&&i.u==="box")c=c*Math.max(1,n(i.ppb)||packOf(p));
+ return c;
 }
 function itemCost(i){
  var st=n(i&&i.cost),cur=itemCurCost(i);
@@ -1974,7 +2029,7 @@ function saList(q){
  a=a.filter(function(x){return inR("s",String(x.d||"").slice(0,10))});
  var T=sum(a,saGoods),D=sum(a,saDue),COD=sum(a,function(x){return n(x.t)}),all=a;a=pgSlice("s",a);
  return'<div class="g2c" style="margin:10px 0"><div class="wc"><div><b>'+bn(all.length)+'</b><span>Sales</span></div></div><div class="wc"><div><b>৳'+f(T)+'</b><span>Product value'+(D?' · Due ৳'+f(D):'')+(COD>T?' · COD ৳'+f(COD):'')+'</span></div></div></div>'+
- (a.length?a.map(function(x){var L=(x.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)}).join(", ");
+ (a.length?a.map(function(x){var L=(x.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ");
   return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'</div><div class="sm">'+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div>'+crChip(x)+(x.rt&&x.rt.length?'<div class="sm lw">↩ '+((x.it||[]).length?'Returned ৳'+f(sum(x.rt,function(r){return n(r.amt)})):'Fully returned')+'</div>':'')+'</span><span style="text-align:right"><b>৳'+f(saGoods(x))+'</b><div class="sm">Product value</div>'+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':'')+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'</span></div><div style="margin-top:6px"><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sed" data-i="'+x.id+'">Edit</a><a data-a="sin" data-i="'+x.id+'">Invoice</a><a data-a="scr" data-i="'+x.id+'">Courier</a>'+(x.cr?'<a data-a="crt" data-i="'+x.id+'">Track</a>':'')+'<a data-a="srt" data-i="'+x.id+'">Return</a><a class="x" data-a="sdl" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No sales found</div>')+pgr("s",all.length);
 }
 function salesPg(){return'<h2>Sales</h2><div class="crbar"><button class="g" data-a="crr">↻ Refresh courier status</button><button class="g" data-a="crs">⚙ Courier setup</button></div><input id="sq" placeholder="Search customer, phone, invoice no. or product" autocomplete="off" value="'+esc(sq)+'">'+dfBar("s")+'<div id="slist">'+saList(sq)+'</div>'}
@@ -2075,12 +2130,12 @@ function parcelsPage(){
  (v.length?v.map(function(x){return'<div class="cd it" data-a="vsel" data-i="'+x.k+'" style="cursor:pointer"><span><div class="bd">'+esc(x.nm)+'</div><div class="sm">'+esc(x.ph||"")+'</div><div class="sm">'+pc(x.t,"parcel")+' · '+bn(x.a)+' active'+(x.due?' · due ৳'+f(x.due):'')+'</div></span><span style="text-align:right"><b>৳'+f(x.amt)+'</b><div class="sm">value</div><div class="sm" style="margin-top:4px">View →</div></span></div>'}).join(""):'<div class="em">No suppliers added yet</div>')}
 function saDetail(id){
  var x=fd(db.sa,id);if(!x)return;
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:560px"><h3>Sale details'+(x.manual?' <span class="crs">MANUAL</span>':'')+'</h3><div class="sm">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'<br>'+bn(x.d.slice(0,16))+(x.ref?' · Invoice '+esc(x.ref):'')+'</div><div style="margin:12px 0">'+(x.it||[]).map(function(i){return'<div class="it" style="margin-bottom:6px"><span><div class="bd">'+esc(i.name)+'</div><div class="sm">৳'+f(i.price)+' × '+f(i.qty)+'</div></span><b>৳'+f(n(i.price)*n(i.qty))+'</b></div>'}).join("")+'</div><hr style="border:0;border-top:1px solid var(--bd)"><div class="it"><span>Product value</span><b>৳'+f(saGoods(x))+'</b></div>'+(n(x.dc)?'<div class="it"><span>Delivery charge</span><b>৳'+f(x.dc)+'</b></div>':'')+'<div class="it"><span>Total (COD)</span><b>৳'+f(x.t)+'</b></div><div class="it"><span>Paid</span><b>৳'+f(x.pd)+'</b></div>'+(saDue(x)?'<div class="it"><span>Due</span><b class="lw">৳'+f(saDue(x))+'</b></div>':'')+(x.manual?'':'<div class="it"><span>Profit</span><b>৳'+f(saProfit(x))+'</b></div>')+(x.cr?'<div style="margin:8px 0">'+crChip(x)+(x.ad?'<div class="sm">📍 '+esc(x.ad)+'</div>':'')+'</div>':'')+saRtHtml(x)+'<div class="r" style="margin-top:12px"><button data-a="scr" data-i="'+x.id+'">Courier</button><button data-a="sed" data-i="'+x.id+'">Edit</button><button class="g" data-a="srt" data-i="'+x.id+'">Return</button><button class="g" data-a="sin" data-i="'+x.id+'">Invoice</button>'+(x.manual?'<button class="g" data-a="sdl" data-i="'+x.id+'">Delete</button>':'')+'<button class="g" data-a="no">Close</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:560px"><h3>Sale details'+(x.manual?' <span class="crs">MANUAL</span>':'')+'</h3><div class="sm">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'<br>'+bn(x.d.slice(0,16))+(x.ref?' · Invoice '+esc(x.ref):'')+'</div><div style="margin:12px 0">'+(x.it||[]).map(function(i){return'<div class="it" style="margin-bottom:6px"><span><div class="bd">'+esc(i.name)+'</div><div class="sm">৳'+f(i.price)+' × '+f(i.qty)+(i.u==="box"?' box':'')+'</div></span><b>৳'+f(n(i.price)*n(i.qty))+'</b></div>'}).join("")+'</div><hr style="border:0;border-top:1px solid var(--bd)"><div class="it"><span>Product value</span><b>৳'+f(saGoods(x))+'</b></div>'+(n(x.dc)?'<div class="it"><span>Delivery charge</span><b>৳'+f(x.dc)+'</b></div>':'')+'<div class="it"><span>Total (COD)</span><b>৳'+f(x.t)+'</b></div><div class="it"><span>Paid</span><b>৳'+f(x.pd)+'</b></div>'+(saDue(x)?'<div class="it"><span>Due</span><b class="lw">৳'+f(saDue(x))+'</b></div>':'')+(x.manual?'':'<div class="it"><span>Profit</span><b>৳'+f(saProfit(x))+'</b></div>')+(x.cr?'<div style="margin:8px 0">'+crChip(x)+(x.ad?'<div class="sm">📍 '+esc(x.ad)+'</div>':'')+'</div>':'')+saRtHtml(x)+'<div class="r" style="margin-top:12px"><button data-a="scr" data-i="'+x.id+'">Courier</button><button data-a="sed" data-i="'+x.id+'">Edit</button><button class="g" data-a="srt" data-i="'+x.id+'">Return</button><button class="g" data-a="sin" data-i="'+x.id+'">Invoice</button>'+(x.manual?'<button class="g" data-a="sdl" data-i="'+x.id+'">Delete</button>':'')+'<button class="g" data-a="no">Close</button></div></div></div>';
 }
 function calcSa(){var t=0;document.querySelectorAll(".sa-row").forEach(function(r){var l=n(r.querySelector(".sq").value)*n(r.querySelector(".sp").value);r.querySelector(".sl").textContent="৳"+f(l);t+=l});var e=$("stot");if(e)e.textContent="৳"+f(t)}
 function saRow(i){
  var d=document.createElement("div");d.className="sa-row";
- d.innerHTML='<input class="sn" list="sdl" placeholder="Product" value="'+esc(i.name||"")+'"><input class="sq" type="number" inputmode="decimal" placeholder="Qty" value="'+esc(i.qty==null?1:i.qty)+'"><input class="sp" type="number" inputmode="decimal" placeholder="Price" value="'+esc(i.price==null?"":i.price)+'"><input class="sc" type="number" inputmode="decimal" placeholder="Cost" value="'+esc(i.cost==null?"":i.cost)+'"><b class="sl">৳0</b><button class="g" data-a="sdr">✕</button>';
+ d.innerHTML='<input class="sn" list="sdl" placeholder="Product" value="'+esc(i.name||"")+'"><input class="sq" type="number" inputmode="decimal" placeholder="'+(i.u==="box"?"Boxes":"Qty")+'" value="'+esc(i.qty==null?1:i.qty)+'"><input class="sp" type="number" inputmode="decimal" placeholder="Price" value="'+esc(i.price==null?"":i.price)+'"><input class="sc" type="number" inputmode="decimal" placeholder="Cost" value="'+esc(i.cost==null?"":i.cost)+'"><b class="sl">৳0</b><button class="g" data-a="sdr">✕</button>';
  $("srow").appendChild(d);calcSa();
 }
 function saAddCode(c){
@@ -2092,7 +2147,7 @@ function saAddCode(c){
 var DCM=["","Delivery charge kept by shop","Delivery charge refunded to customer","Return delivery charged to customer","Return delivery paid by shop"];
 function saRtHtml(x){
  if(!x.rt||!x.rt.length)return'';
- return'<hr style="border:0;border-top:1px solid var(--bd)"><div style="margin:8px 0 4px"><b>Returns</b></div>'+x.rt.map(function(r){var cash=r.cash==null?r.rf:r.cash;return'<div class="cd" style="padding:10px;margin:0 0 6px"><div class="it"><span><div class="sm">'+bn(String(r.d||"").slice(0,16))+(r.note?' · '+esc(r.note):'')+'</div><div class="bd" style="font-size:13px">'+(r.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)}).join(", ")+'</div>'+(r.dm?'<div class="sm">'+DCM[r.dm]+' · ৳'+f(r.dc)+(n(r.short)>0?' · ৳'+f(r.short)+' added to customer due':'')+'</div>':'')+'</span><span style="text-align:right"><b class="lw">−৳'+f(r.amt)+'</b><div class="sm">Cash back ৳'+f(cash)+(n(r.cr)>0?' · Credit ৳'+f(r.cr):'')+'</div></span></div></div>'}).join("");
+ return'<hr style="border:0;border-top:1px solid var(--bd)"><div style="margin:8px 0 4px"><b>Returns</b></div>'+x.rt.map(function(r){var cash=r.cash==null?r.rf:r.cash;return'<div class="cd" style="padding:10px;margin:0 0 6px"><div class="it"><span><div class="sm">'+bn(String(r.d||"").slice(0,16))+(r.note?' · '+esc(r.note):'')+'</div><div class="bd" style="font-size:13px">'+(r.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ")+'</div>'+(r.dm?'<div class="sm">'+DCM[r.dm]+' · ৳'+f(r.dc)+(n(r.short)>0?' · ৳'+f(r.short)+' added to customer due':'')+'</div>':'')+'</span><span style="text-align:right"><b class="lw">−৳'+f(r.amt)+'</b><div class="sm">Cash back ৳'+f(cash)+(n(r.cr)>0?' · Credit ৳'+f(r.cr):'')+'</div></span></div></div>'}).join("");
 }
 function saRet(id){
  var x=fd(db.sa,id);if(!x)return;
@@ -2101,7 +2156,7 @@ function saRet(id){
  var c=custOf(x.cn,x.cp);
  $("m").innerHTML='<div class="ov"><div class="md rtm" style="max-width:560px"><h3>Return items</h3><div class="sm">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+' · '+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div>'
  +'<div class="it" style="margin:10px 0 6px"><label style="margin:0">Quantity the customer is returning</label><a data-a="rall" data-i="'+x.id+'" style="margin:0">Return all items</a></div>'
- +its.map(function(i,k){return'<div class="ret-row" data-k="'+k+'"><span><div class="bd">'+esc(i.name)+'</div><div class="sm">Sold '+f(i.qty)+' × ৳'+f(i.price)+'</div></span><input class="rq" type="number" min="0" max="'+n(i.qty)+'" inputmode="decimal" placeholder="0"></div>'}).join("")
+ +its.map(function(i,k){return'<div class="ret-row" data-k="'+k+'"><span><div class="bd">'+esc(i.name)+'</div><div class="sm">Sold '+f(i.qty)+(i.u==="box"?' box':'')+' × ৳'+f(i.price)+'</div></span><input class="rq" type="number" min="0" max="'+n(i.qty)+'" inputmode="decimal" placeholder="0"></div>'}).join("")
  +'<div class="it" style="margin:8px 0"><b>Return value</b><b id="rtot">৳0</b></div>'
  +'<label>Delivery charge</label><select id="rdm"><option value="0">No delivery charge involved</option><option value="1">Customer paid it · shop keeps it</option><option value="2">Customer paid it · refund it too</option><option value="3">Customer did not pay · charge return delivery to customer</option><option value="4">Shop bears the delivery cost (adds to Expenses)</option></select>'
  +'<div id="rdw" style="display:none"><label>Delivery charge amount (৳)</label><input id="rdc" type="number" min="0" inputmode="decimal"></div>'
@@ -2152,8 +2207,8 @@ function saRetSave(id){
  x.it.forEach(function(i,k){
   var q=Math.min(Math.max(n(qs[k]),0),n(i.qty));if(q<=0)return;
   var p=i.id?fd(db.p,i.id):null;
-  if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},q,1);else if(p)p.stock=n(p.stock)+q;
-  var rr={id:i.id||0,name:i.name,qty:q,price:n(i.price),cost:n(i.cost)};if(i.cmb&&i.cmb.length)rr.cmb=i.cmb;
+  if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},q,1);else if(p)p.stock=n(p.stock)+q*lineMult(i);
+  var rr={id:i.id||0,name:i.name,qty:q,price:n(i.price),cost:n(i.cost),u:i.u||"",ppb:i.u==="box"?(i.ppb||0):0};if(i.cmb&&i.cmb.length)rr.cmb=i.cmb;
   rec.push(rr);
   i.qty=n(i.qty)-q;
  });
@@ -2177,15 +2232,15 @@ function saSave(id){
  document.querySelectorAll(".sa-row").forEach(function(r){
   var nm=r.querySelector(".sn").value.trim(),q=n(r.querySelector(".sq").value),pr=n(r.querySelector(".sp").value);
   if(nm&&q>0){var p=byName(db.p,nm),o=(x.it||[]).filter(function(i){return String(i.name).toLowerCase()===nm.toLowerCase()})[0];
-   var cv=r.querySelector(".sc").value;var rec={id:o?o.id:(p?p.id:0),name:o?o.name:(p?p.name:nm),qty:q,price:pr,cost:cv!==""?n(cv):(o?o.cost:(p?p.cost:0))};if(p&&isCmb(p))rec.cmb=p.cmb;it.push(rec);t+=q*pr}
+   var cv=r.querySelector(".sc").value;var rec={id:o?o.id:(p?p.id:0),name:o?o.name:(p?p.name:nm),qty:q,price:pr,cost:cv!==""?n(cv):(o?o.cost:(p?p.cost:0)),u:o&&o.u==="box"?"box":"",ppb:o&&o.u==="box"?(o.ppb||0):0};if(p&&isCmb(p))rec.cmb=p.cmb;it.push(rec);t+=q*pr}
  });
  if(!it.length){alert("Add at least one product with a quantity");return}
  t+=n(x.dc);
  var cn=$("sec").value.trim()||"Walk-in customer",cp=$("sep").value.trim();
  var pd=$("sepd").value===""?t:Math.min(n($("sepd").value),t);
- (x.it||[]).forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),1);else if(p)p.stock=n(p.stock)+n(i.qty)});
+ (x.it||[]).forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),1);else if(p)p.stock=n(p.stock)+lineQty(i)});
  var oc=custOf(x.cn,x.cp);if(oc)oc.due=n(oc.due)-saDue(x);
- it.forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),-1);else if(p)p.stock=n(p.stock)-n(i.qty)});
+ it.forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),-1);else if(p)p.stock=n(p.stock)-n(i.qty)*lineMult(i)});
  var nc=custOf(cn,cp);if(nc)nc.due=n(nc.due)+(t-pd);
  x.cn=cn;x.cp=cp;x.it=it;x.t=t;x.pd=pd;
  sv();$("m").innerHTML="";render();
@@ -2194,7 +2249,7 @@ function saDel(id){
  var x=fd(db.sa,id);if(!x)return;
  if(!confirm(x.manual?"Delete this manual courier entry?":"Delete this sale? Product stock will be added back"+(saDue(x)?" and the customer's due reduced.":".")))return;
  if(x.manual){db.sa=db.sa.filter(function(y){return y.id!=id});sv();$("m").innerHTML="";render();return}
- (x.it||[]).forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),1);else if(p)p.stock=n(p.stock)+n(i.qty)});
+ (x.it||[]).forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),1);else if(p)p.stock=n(p.stock)+lineQty(i)});
  var c=custOf(x.cn,x.cp);if(c)c.due=n(c.due)-saDue(x);
  db.sa=db.sa.filter(function(y){return y.id!=id});sv();$("m").innerHTML="";render();
 }
@@ -2353,7 +2408,7 @@ function lblRows(){
  var box=$("lbrows");if(!box)return;
  box.innerHTML=LB_SEL.length?LB_SEL.map(function(s,k){
   var p=fd(db.p,s.id);if(!p)return"";
-  return'<div class="lbr"><span><b>'+esc(p.name)+'</b><div class="sm">'+(p.code?esc(p.code):'<span class="lw">No barcode · will be skipped</span>')+' · ৳'+f(p.price)+' · Stock '+f(p.stock)+'</div></span><input type="number" min="1" inputmode="numeric" data-lq="'+k+'" value="'+s.q+'" aria-label="Copies"><button class="g" data-a="lbd" data-i="'+k+'">✕</button></div>'}).join(""):'<div class="sm" style="padding:4px 2px 10px">No product selected yet</div>';
+  return'<div class="lbr"><span><b>'+esc(p.name)+'</b><div class="sm">'+(p.code?esc(p.code):'<span class="lw">No barcode · will be skipped</span>')+' · ৳'+f(p.price)+' · Stock '+stkTxt(p)+'</div></span><input type="number" min="1" inputmode="numeric" data-lq="'+k+'" value="'+s.q+'" aria-label="Copies"><button class="g" data-a="lbd" data-i="'+k+'">✕</button></div>'}).join(""):'<div class="sm" style="padding:4px 2px 10px">No product selected yet</div>';
  lblPrev();
 }
 function lblPrev(){
@@ -2367,7 +2422,7 @@ function lblRes(q){
  q=String(q||"").trim().toLowerCase();
  if(!q){box.innerHTML="";return}
  var a=db.p.filter(function(x){return String(x.name).toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1}).slice(0,8);
- box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="lba" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+f(x.stock)+'</div></span><b style="color:var(--red)">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
+ box.innerHTML=a.length?a.map(function(x){return'<div class="cd it" data-a="lba" data-i="'+x.id+'" style="cursor:pointer;padding:8px 12px;margin:0 0 4px"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(x.code||"No barcode")+' · Stock '+stkTxt(x)+'</div></span><b style="color:var(--red)">＋ Add</b></div>'}).join(""):'<div class="sm" style="padding:6px 2px 10px">No product found</div>';
 }
 function lblAdd(id){
  var p=fd(db.p,id);if(!p)return;
@@ -2418,6 +2473,7 @@ document.addEventListener("click",function(e){
  else if(A=="kdet")dashDetail(i)
  else if(A=="add")addC(i);
  else if(A=="cp"){cart[i].qty++;rc()}
+ else if(A=="cu"){var cc=cart[i],pp=fd(db.p,cc.id);if(pp){if(cc.u==="box"){cc.u="pc";cc.price=n(pp.price);cc.cost=n(pp.cost)}else{cc.u="box";cc.ppb=packOf(pp);cc.price=boxPrice(pp);cc.cost=n(pp.cost)*packOf(pp)}rc()}}
  else if(A=="cm"){cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);rc()}
  else if(A=="done")done();
  else if(A=="scp")scan(function(c){var p=byCode(c);if(p)addC(p.id);else{$("ps").value=c;showRes();alert("No product has this barcode")}});
@@ -2448,6 +2504,7 @@ document.addEventListener("click",function(e){
   else if(A=="ssv")saSave(i);
  else if(A=="pad")addRow();
  else if(A=="pdl"){a.closest(".pur-row").remove();calcPu()}
+ else if(A=="puu"){var pr=a.closest(".pur-row"),pp=fd(db.p,pr.querySelector(".pp").value),pk=packOf(pp);if(pp&&pk){var toBox=a.textContent!=="BOX";a.textContent=toBox?"BOX":"PCS";pr.querySelector(".pq").placeholder=toBox?"Boxes":"Qty";var pcst=pr.querySelector(".pc");if(pcst)pcst.value=toBox?(n(pp.cost)*pk):(pp.cost||"");calcPu()}}
  else if(A=="psc")scan(addByCode);
  else if(A=="pap"){addProd(i);var pb=$("pbc");if(pb){pb.value="";pb.focus()}puRes("")}
  else if(A=="psp"){var rid=puSave(i);if(rid)printPurchaseInvoice(rid)}
