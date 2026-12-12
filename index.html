@@ -586,20 +586,6 @@ button.main:hover{filter:brightness(1.08)}
    <div class="lm">
 <div class="card grp">
 <fieldset>
-   <legend>Product</legend>
-   <div id="items"></div><datalist id="pdl"></datalist>
-   <button type="button" id="add">+ Add product</button>
-   <button type="button" id="scanBtn">Scan barcode</button>
-  </fieldset>
-<fieldset>
-   <legend>Courier</legend>
-   <div class="two">
-    <div><label for="cour">Courier</label>
-     <select id="cour"><option value="">Select</option><option value="other">Other</option><option value="cash">Cash Sale</option><option value="carrybee">Carrybee</option><option value="courierfast">Courier Fast</option><option value="paperfly">Paperfly</option><option value="pathao">Pathao</option><option value="redx">RedX</option><option value="steadfast">Steadfast</option></select></div>
-    <div><label for="trk">Tracking code</label><input id="trk"></div>
-   </div>
-  </fieldset>
-<fieldset>
    <legend>Customer</legend>
    <div class="two"><div><label for="cname">Name</label><input id="cname"></div><div><label for="cphone">Phone <span id="phdot" class="adot"></span></label><input id="cphone" inputmode="tel"></div></div>
    <div id="crhist" class="crhist" hidden aria-live="polite"></div>
@@ -615,6 +601,26 @@ button.main:hover{filter:brightness(1.08)}
      <div><label for="crcod">COD (৳)</label><input id="crcod" type="number" readonly></div>
     </div>
    </div>
+  </fieldset>
+<fieldset>
+   <legend>Courier</legend>
+   <div class="two">
+    <div><label for="cour">Courier</label>
+     <select id="cour"><option value="">Select</option><option value="other">Other</option><option value="cash">Cash Sale</option><option value="carrybee">Carrybee</option><option value="courierfast">Courier Fast</option><option value="paperfly">Paperfly</option><option value="pathao">Pathao</option><option value="redx">RedX</option><option value="steadfast">Steadfast</option></select></div>
+    <div><label for="trk">Tracking code</label><input id="trk"></div>
+   </div>
+   <div class="dcpick" id="dcpick" role="group" aria-label="Delivery area charge">
+    <span>Delivery area</span>
+    <button type="button" class="dcb" data-dc="70" aria-pressed="false">ISD ৳70</button>
+    <button type="button" class="dcb" data-dc="100" aria-pressed="false">SSD ৳100</button>
+    <button type="button" class="dcb" data-dc="130" aria-pressed="false">OSD ৳130</button>
+   </div>
+  </fieldset>
+<fieldset>
+   <legend>Product</legend>
+   <div id="items"></div><datalist id="pdl"></datalist>
+   <button type="button" id="add">+ Add product</button>
+   <button type="button" id="scanBtn">Scan barcode</button>
   </fieldset>
 <fieldset>
    <legend>Bill total</legend>
@@ -664,6 +670,11 @@ button.main:hover{filter:brightness(1.08)}
 .acb .sm{display:block;color:#6b6b76;font-size:12px}
 .acw .opt{color:#6b6b76;font-weight:400}
 .crbook{width:100%;margin-top:8px}
+.dcpick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:10px}
+.dcpick>span{grid-column:1/-1;font-size:12px;color:var(--mute);font-weight:700;margin-bottom:1px}
+.dcb{width:100%;min-width:0;padding:7px 4px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.2;white-space:nowrap}
+.dcb:hover{border-color:#b91c1c}
+.dcb.on{background:#c1121f;border-color:#c1121f;color:#fff}
 .acsug{margin-top:4px;font-size:12px;color:#b45309;line-height:1.5}
 .acsug button{display:inline-block;padding:1px 7px;margin-left:3px;border:1px solid #f1c27d;border-radius:99px;background:#fdecee;color:#9a3412;font:inherit;font-weight:700;cursor:pointer}
 .item .lamt{grid-column:1/-1;font-size:11.5px;color:#6b6b76;text-align:right;line-height:1.2;margin-top:-2px}
@@ -745,6 +756,7 @@ button.main:hover{filter:brightness(1.08)}
   pe.style.zoom="";
  }
  function render(){
+  syncDcPick();
   var c=calc(),T=isT();
   var ph=$("shopPhone").value.trim(),em=$("shopEmail").value.trim(),ad=$("shopAddr").value.trim();
   var cour=courName(),trk=$("trk").value.trim();
@@ -1044,6 +1056,15 @@ function custHistory(){
  if(a)bits.push('<span><b>'+a+'</b> active</span>');
  el.hidden=false;
  el.innerHTML='<div class="hp">'+bits.join(" · ")+'</div>'+(last?'<div class="mut">Last order: '+fmtDate(last)+'</div>':"");
+}
+function syncDcPick(){
+ var v=String(num("dc")||"");
+ var bs=document.querySelectorAll("#dcpick .dcb");
+ for(var i=0;i<bs.length;i++){
+  var on=bs[i].getAttribute("data-dc")===v;
+  bs[i].classList.toggle("on",on);
+  bs[i].setAttribute("aria-pressed",on?"true":"false");
+ }
 }
 /* ---------- courier booking straight from the invoice ---------- */
 var CRK={carrybee:"Carrybee",steadfast:"Steadfast",pathao:"Pathao",redx:"RedX",paperfly:"Paperfly",courierfast:"Courier Fast"};
@@ -1451,6 +1472,12 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   document.addEventListener("change",function(e){if(e.target&&e.target.id==="paperSize")store("cmb_invoice_paper",e.target.value);if(e.target&&e.target.dataset&&e.target.dataset.f==="n"&&e.target.isConnected)fillFromProduct(e.target,true);render()});
  document.addEventListener("click",function(e){
   var t=e.target;
+  if(t.closest&&t.closest(".dcb")){
+   var db=t.closest(".dcb");
+   $("dc").value=db.getAttribute("data-dc");
+   $("dc").dispatchEvent(new Event("input",{bubbles:true}));
+   return;
+  }
   if(t.dataset&&t.dataset.u!==undefined){
    var ui=+t.dataset.i,uit=items[ui],ux=findP(uit.n);if(!ux)return;
    var upk=pkOf(ux);
