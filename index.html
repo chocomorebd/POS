@@ -113,21 +113,47 @@ a{color:#c1121f;font-weight:650}
 .ov{align-items:center;padding:16px;backdrop-filter:blur(5px)}
 .md{border:1px solid #e4e4e7;border-radius:22px;box-shadow:0 20px 60px rgba(11,37,69,.2);padding:22px}
 .em{padding:28px;color:#8b8b95}
-/* Courier parcel timeline (Track) */
-.trk{max-width:470px}
+/* Courier parcel timeline (Track) — Pathao-style stepper + history */
+.trk{max-width:470px;display:flex;flex-direction:column;max-height:88vh}
 .trk h3{margin:0;font-size:19px}
 .trk .sm{color:#6b6b76;font-size:12.5px;margin-top:2px}
-.trk .steps{max-height:56vh;overflow:auto;padding-right:4px}
-.trk .stp{position:relative;padding:0 0 15px 24px;margin-left:7px;border-left:2px solid #e4e4e7}
+.trk .pstp{margin:14px 0 4px;padding:2px 0 0}
+.trk .ptrk{position:relative;height:30px;margin:0 12px}
+.trk .pbase{position:absolute;left:0;right:0;top:13px;height:3px;border-radius:2px;background:#e5e7eb}
+.trk .pfill{position:absolute;left:0;top:13px;height:3px;border-radius:2px;background:#ef4444;transition:width .4s ease}
+.trk .pfill.bad{background:#b91c1c}
+.trk .pfill.ok{background:#16a34a}
+.trk .ptruck{position:absolute;top:-4px;transform:translateX(-50%);line-height:0;transition:left .4s ease}
+.trk .plab{display:flex;justify-content:space-between;margin:2px 0 0}
+.trk .plab span{flex:1;font-size:10px;line-height:1.3;color:#9ca3af;text-align:center;padding:0;white-space:nowrap}
+.trk .plab span:first-child{text-align:left}
+.trk .plab span:last-child{text-align:right}
+.trk .plab span.on{color:#111827;font-weight:700}
+.trk .plab span.cur{color:#dc2626;font-weight:800}
+.trk .pstp.ok .plab span.cur{color:#15803d}
+.trk .pstp.bad .plab span.cur{color:#b91c1c}
+.trk .steps{flex:1 1 auto;min-height:0;overflow:auto;padding:16px 4px 0 0;margin-top:6px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+@media(max-width:430px){.trk .plab span{font-size:9px}.trk .ptrk{height:26px}.trk .ptruck svg{width:46px;height:24px}}
+.trk .stp{position:relative;padding:0 0 18px 26px;margin-left:6px;border-left:2px solid #16a34a}
 .trk .stp:last-child{border-left-color:transparent;padding-bottom:2px}
-.trk .stp::before{content:"";position:absolute;left:-7px;top:3px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #cbd5e1;box-sizing:border-box}
-.trk .stp.on::before{border-color:#c1121f;background:#c1121f;box-shadow:0 0 0 3px #fdecee}
-.trk .steps.ok .stp.on::before{border-color:#15803d;background:#15803d;box-shadow:0 0 0 3px #e8f7ee}
-.trk .steps.bad .stp.on::before{border-color:#b91c1c;background:#b91c1c;box-shadow:0 0 0 3px #fdecee}
-.trk .stp .st{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:13.5px;line-height:1.35}
-.trk .stp .st time{font-weight:600;color:#8b8b95;font-size:11.5px;white-space:nowrap;text-align:right}
-.trk .stp .nt{color:#6b6b76;font-size:12px;margin-top:2px;line-height:1.4}
-.trk .empty{color:#6b6b76;font-size:13px;padding:8px 0 6px;line-height:1.5}
+.trk .stp::before{content:"";position:absolute;left:-9px;top:1px;width:16px;height:16px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 3px #ecfdf5}
+.trk .steps.ok .stp::before{background:#16a34a}
+.trk .steps.bad .stp{border-left-color:#dc2626}
+.trk .steps.bad .stp::before{background:#dc2626;box-shadow:0 0 0 3px #fef2f2}
+.trk .steps.mute .stp{border-left-color:#e4e4e7}
+.trk .steps.mute .stp::before{background:#cbd5e1;box-shadow:0 0 0 3px #f8fafc}
+.trk .stp:first-child::before{width:18px;height:18px;left:-10px;top:0}
+.trk .stp .ck{position:absolute;left:-5px;top:5px;width:8px;height:8px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg);border-radius:1px;display:none}
+.trk .stp:first-child .ck{display:block}
+.trk .stp .st{font-weight:600;font-size:13.5px;line-height:1.4;color:#111827}
+.trk .stp .st .dash{color:#6b7280;margin-right:3px}
+.trk .stp .nt{color:#6b6b76;font-size:12.5px;margin-top:2px;line-height:1.45}
+.trk .stp .st time,.trk .stp time{display:block;font-weight:500;color:#8b8b95;font-size:12px;margin-top:3px}
+.trk .stp .st b{font-weight:700}
+.trk .empty{color:#6b6b76;font-size:13px;padding:10px 0 6px;line-height:1.5}
+.trk .tchip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.2px;line-height:1.5;padding:2px 8px;border-radius:999px;background:#f4f4f5;color:#52525b;vertical-align:2px;margin-left:6px}
+.trk .tchip.ok{background:#ecfdf5;color:#15803d}
+.trk .tchip.bad{background:#fef2f2;color:#b91c1c}
 /* Detail modal: title/close stay visible while the body scrolls */
 .md.dmd{display:flex;flex-direction:column;padding:0;overflow:hidden}
 .dhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--cd);flex:none}
@@ -2767,29 +2793,69 @@ function trkTime(v){
  var s=String(v||"").trim();if(!s)return "";
  var m=s.match(/(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
  if(!m)return s;
- var out=(+m[3])+"/"+(+m[2])+"/"+m[1];
- if(m[4]!=null){var h=+m[4],ap=h>=12?"PM":"AM";out+=" · "+(h%12||12)+":"+(m[5]||"00")+" "+ap}
+ var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+ var out=MON[(+m[2])-1]+" "+(+m[3])+", "+m[1];
+ if(m[4]!=null){var h=+m[4],ap=h>=12?"PM":"AM";out+=" "+(h%12||12)+":"+(m[5]||"00")+" "+ap}
  return out;
 }
 function trkSteps(ev,status){
  var list=(ev||[]).filter(function(e){return e&&e.status}).map(function(e){return{status:String(e.status),at:String(e.at||""),note:String(e.note||"")}});
  if(!list.length)list=[{status:status||"Status unknown",at:"",note:""}];
  var times=list.map(function(e){return trkTs(e.at)}),any=times.some(function(x){return x>0});
- if(any)list=list.map(function(e,i){return{e:e,t:times[i]}}).sort(function(a,b){return b.t-a.t}).map(function(o){return o.e});
+ if(any)list=list.map(function(e,i){return{e:e,t:times[i]}}).sort(function(a,b){return a.t-b.t}).map(function(o){return o.e});
  return list;
+}
+var TRK_STEPS=["Accepted","Picked","In Transit","Ready for Delivery","Delivered"];
+var TRK_TRUCK='<svg width="54" height="28" viewBox="0 0 54 28" aria-hidden="true"><rect x="1.5" y="5" width="29" height="15" rx="2.5" fill="#fff" stroke="#dc2626" stroke-width="2"/><path d="M31 9.5h7.5l6.5 6.5v4h-14z" fill="#fff" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/><circle cx="10.5" cy="22" r="4" fill="#fff" stroke="#111827" stroke-width="2"/><circle cx="37" cy="22" r="4" fill="#fff" stroke="#111827" stroke-width="2"/><text x="4.5" y="15.5" font-size="6.2" font-weight="700" letter-spacing=".2" fill="#dc2626" font-family="Arial,Helvetica,sans-serif">courier</text></svg>';
+function trkStage(ns,status){
+ var f=function(s){
+  if(!s)return null;
+  if(/return|cancel/.test(s))return{i:0,bad:true};
+  if(/deliver/.test(s)&&!/(ready|out for|for delivery|progress|pending|approval|assign)/.test(s))return{i:4};
+  if(/(out for|ready for|for delivery|on the way|approval)/.test(s))return{i:3};
+  if(/(transit|dispatch|hub|sort|arriv|receive|received|way|central)/.test(s))return{i:2};
+  if(/(pickup request|pickup pending|requested)/.test(s))return{i:0};
+  if(/(pick|assign|rider|collect|agent)/.test(s))return{i:1};
+  return null;
+ };
+ return f(String(status||"").toLowerCase())||f(String(ns||"").toLowerCase())||{i:0};
+}
+function trkStageOf(ns,status,list){
+ var stg=trkStage(ns,status);
+ if(stg.bad){
+  var mx=0;(list||[]).forEach(function(e){var t=trkStage(e.status,"");if(!t.bad&&t.i>mx)mx=t.i});
+  stg={i:Math.max(mx,1),bad:true};
+ }
+ return stg;
+}
+function trkStepper(ns,status,list){
+ var stg=trkStageOf(ns,status,list),pos=Math.max(0,Math.min(4,stg.i)),pct=pos*25;
+ var tleft=Math.max(6,Math.min(94,pct));
+ var fill='<div class="pfill'+(stg.bad?' bad':(pos>=4?' ok':''))+'" style="width:'+pct+'%"></div>';
+ var truck='<div class="ptruck" style="left:'+tleft+'%">'+TRK_TRUCK+'</div>';
+ var lab=TRK_STEPS.map(function(l,k){
+  return '<span class="'+(k<=pos?'on':'')+(k===pos?' cur':'')+'">'+l+'</span>';
+ }).join("");
+ return '<div class="pstp'+(pos>=4?' ok':'')+(stg.bad?' bad':'')+'"><div class="ptrk"><div class="pbase"></div>'+fill+truck+'</div><div class="plab">'+lab+'</div></div>';
 }
 function trkOpen(x,st){
  var nm=CRLAB[x.cr.c]||x.cr.c||"Courier",code=x.cr.code||x.cr.id||x.cr.inv||x.ref||"";
  var ns=String(st.ns||x.cr.ns||"").toLowerCase();
- var cls=ns=="delivered"?"ok":(ns=="returned"||ns=="cancelled"||ns=="canceled")?"bad":"";
+ var raw=String(st.status||x.cr.st||"").trim();
+ var list=trkSteps(st.events,x.cr.st);
+ var seen=raw+(list.length?list[list.length-1].status:"");
+ var stg=trkStageOf(ns,seen,list);
+ var cls=stg.bad?"bad":(stg.i>=4?"ok":"");
+ var chip=raw?'<span class="tchip '+(stg.bad?'bad':(stg.i>=4?'ok':''))+'">'+esc(raw)+'</span>':'';
  var body=st.loading?'<div class="empty">Checking '+esc(nm)+'…</div>'
   :st.error?'<div class="empty">'+esc(st.error)+'</div>'
-  :trkSteps(st.events,x.cr.st).map(function(e,i){
-    return '<div class="stp'+(i===0?' on':'')+'"><div class="st"><span>'+esc(e.status)+'</span><time>'+esc(trkTime(e.at))+'</time></div>'+(e.note?'<div class="nt">'+esc(e.note)+'</div>':"")+'</div>';
+  :list.map(function(e){
+    return '<div class="stp"><span class="ck"></span><div class="st"><span class="dash">-</span>'+esc(e.status)+'</div>'+(e.note?'<div class="nt">'+esc(e.note)+'</div>':'')+'<time>'+esc(trkTime(e.at))+'</time></div>';
    }).join("");
- $("m").innerHTML='<div class="ov"><div class="md trk"><h3>Parcel history</h3><div class="sm">'+esc(nm)+(code?' · '+esc(code):'')+'</div>'+
+ $("m").innerHTML='<div class="ov"><div class="md trk"><h3>Parcel history'+chip+'</h3><div class="sm">'+esc(nm)+(code?' · '+esc(code):'')+'</div>'+
+  trkStepper(ns,seen,list)+
   '<div class="steps '+cls+'">'+body+'</div>'+
-  '<div class="r" style="margin-top:14px;display:flex;gap:8px">'+
+  '<div class="r" style="margin-top:12px;display:flex;gap:8px;flex:none">'+
    (st.loading?'':'<button class="g" data-a="crt" data-i="'+x.id+'" style="flex:1">Refresh</button>')+
    '<button data-a="no" style="flex:1">Close</button></div>'+
   '</div></div>';
