@@ -1005,6 +1005,10 @@ function fillFromProduct(t,force){
   var tCode=!!(fp.code&&dTail(fp.code,raw)),tBox=!!(fp.bcode&&dTail(fp.bcode,raw));
   if(tCode||tBox){byCode=tCode;byBox=tBox;part=true}
  }
+ var tail=[];
+ if(part){var PT=POS();if(PT)PT.db.p.forEach(function(x){if(dTail(x.code,raw)||dTail(x.bcode,raw))tail.push(x.name)})}
+ t.dataset.multi=tail.length>1?"1":"";
+ if(tail.length>1){msg(tail.length+" products match: "+tail.slice(0,3).join(", ")+". Type more digits.");return false}
  var pk=pkOf(fp),bc=byBox&&!byCode,amb=false;
  if((byCode||byBox)&&!force){
   var P=POS();
@@ -1034,6 +1038,7 @@ function fillFromProduct(t,force){
    renderItems();
   }
  }
+ if(part&&!force)amb=true;
  if(amb&&!force){
   apply();
   if(bcWait===t&&bcTimer)clearTimeout(bcTimer);
@@ -1672,7 +1677,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
     e.preventDefault();
     var ix=+t.dataset.i;
     var ok=fillFromProduct(t,true);
-    if(!ok&&t.value.trim())msg("No product found for “"+t.value.trim()+"”");
+    if(!ok&&t.value.trim()&&!t.dataset.multi)msg("No product found for “"+t.value.trim()+"”");
     setTimeout(function(){var q=$("items").querySelector('[data-f="q"][data-i="'+ix+'"]');if(q){q.focus();try{q.select()}catch(err){}}},0);
    }
   });
@@ -2084,7 +2089,7 @@ function dash(){
  var crCard='<div class="cd"><h3>Courier parcels</h3>'+(cn?Object.keys(cst).sort().map(function(k){var s=cst[k];return'<div class="crrow" data-a="cksel" data-i="'+k+'" style="cursor:pointer"><span class="nm"><i class="dt" style="background:'+(ccol[k]||"#64748b")+'"></i>'+esc(clab[k]||k)+'</span><span class="cn"><b>'+bn(s.a)+'</b> active · '+bn(s.d)+' delivered'+(s.r?' · '+bn(s.r)+' returned':'')+' · '+bn(s.t)+' total</span></div>'}).join(""):'<div class="sm">No courier parcels yet. Book one from the invoice.</div>')+'</div>';
  var dn=S.length?'conic-gradient(#d90429 0 '+pw+'%,#15803d '+pw+'% 100%)':'#e4e4e7';
  return'<div class="dh"><div><h2 class="ttl"><img src="'+LOGO+'" alt="">Welcome, Chocomore BD</h2><div class="sm">You have '+bn(ot)+' orders today · '+esc(usr?usr.email:"")+' · <a data-a="lo">Log out</a></div></div><div class="tt">'+pb.map(function(b){return'<button class="'+(per==b[0]?"on":"g")+'" data-a="r" data-i="'+b[0]+'">'+b[1]+'</button>'}).join("")+'</div></div>'+
- (low.length&&!hideAl?'<div class="alr"><span style="margin:0">⚠</span><div>Your product <b>'+esc(low[0].name)+'</b> is running low, already below '+f(low[0].stock+1)+' pcs'+(low.length>1?' (and '+bn(low.length-1)+' more)':'')+'. <a data-a="t" data-i="p">Add stock</a></div><span data-a="xa">✕</span></div>':'')+
+ (low.length&&!hideAl?'<div class="alr"><span style="margin:0">⚠</span><div>Your product <b>'+esc(low[0].name)+'</b> is running low, only '+stkTxt(low[0])+' left'+(low.length>1?' (and '+bn(low.length-1)+' more)':'')+'. <a data-a="t" data-i="p">Add stock</a></div><span data-a="xa">✕</span></div>':'')+
  tdy+'<div class="k4">'+kc("linear-gradient(135deg,#dc2626,#b91c1c)","🧾",st,"Total sales",bn(S.length)+" orders","ksales")+kc("linear-gradient(135deg,#10b981,#059669)","📈",np,"Net profit",st?"Margin "+bn(Math.round(np/st*100))+"%":"Margin 0%","kprofit")+kc("linear-gradient(135deg,#0f172a,#020617)","🛍️",pt,"Total purchase",bn(P.length)+" purchases","kpurchase")+kc("linear-gradient(135deg,#b91c1c,#7f1d1d)","💸",ex,"Total expenses",bn(E.length)+" entries","kexpense")+'</div>'+
  '<div class="k4">'+wc(sum(db.c,function(x){return x.due}),"Receivable from customers","💰","#ecfdf5","#10b981",1,"krecv")+wc(sum(db.s,function(x){return x.due}),"Payable to suppliers","🏦","#fef2f2","#dc2626",1,"kpay")+wc(sum(db.p,function(x){return x.cost*x.stock}),"Stock value (at cost)","📦","#ecfdf5","#10b981",1,"kstock")+wc(db.p.filter(function(x){return!isCmb(x)}).length,"Total products","🏷️","#f1f5f9","#0f172a",0,"kprod")+'</div>'+
  crCard+
@@ -2488,7 +2493,7 @@ function pform(p,code){
   return 1});
  var pin=$("f_ppb");
  if(pin){
-  var hid=function(id,h){var el=$(id);if(!el)return;var row=el.parentNode,lb=row.previousElementSibling;if(lb&&lb.tagName==="LABEL")lb.style.display=h?"none":"";row.style.display=h?"none":""};
+  var hid=function(id,h){var el=$(id);if(!el)return;var row=el.tagName==="SELECT"?el:el.parentNode,lb=row.previousElementSibling;if(lb&&lb.tagName==="LABEL")lb.style.display=h?"none":"";row.style.display=h?"none":""};
   var lastK=pk||0;
   var sync=function(){var k=Math.floor(n(pin.value)),on=k>1;if(on)lastK=k;hid("f_sbox",!on);hid("f_bp",!on);hid("f_bcode",!on);var sp=$("f_spc"),lb=sp&&sp.parentNode.previousElementSibling;if(lb)lb.textContent=on?"Stock — loose pieces":"Stock (pieces)";if(!on){var sb=$("f_sbox");if(sb&&sb.value!==""&&lastK){sp.value=Math.round((n(sb.value)*lastK+n(sp&&sp.value))*100)/100;sb.value=""}}};
   var split=function(){var k=Math.floor(n(pin.value));if(k<2)return;var sb=$("f_sbox"),sp=$("f_spc");if(!sb||sb.value!=="")return;var tot=n(sp&&sp.value);if(tot<=0)return;var b=Math.floor(tot/k);if(b>0){sb.value=b;sp.value=Math.round((tot-b*k)*100)/100}};
