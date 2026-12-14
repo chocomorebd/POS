@@ -2094,9 +2094,11 @@ function done(){
  cart=[];pdv="";cuv="";sv();render();if(confirm("Sale completed ✔ Total ৳"+f(t)+"\nCreate an invoice?"))inv(db.sa[0]);
 }
 
-var prodTab="p",lowOnly=0;
+var prodTab="p",lowOnly=0,inOnly=0;
 function lowCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)<=n(x.min)}).length}
 function plowLabel(){return "Low stock ("+lowCount()+")"}
+function inCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)>n(x.min)}).length}
+function inLabel(){return "In stock ("+inCount()+")"}
 function packOf(p){var v=n(p&&p.ppb);return v>1?Math.floor(v):0}
 function boxPrice(p){var k=packOf(p),b=n(p&&p.bp);if(!k)return n(p&&p.price);return b>0?b:n(p.price)*k}
 function stkTxt(p){var q=Math.max(0,n(p&&p.stock)),k=packOf(p);if(!k)return f(q)+" pcs";var b=Math.floor(q/k),r=Math.round((q-b*k)*100)/100;return f(b)+" box"+(r?" + "+f(r)+" pcs":" + 0 pcs")}
@@ -2191,18 +2193,23 @@ function cmbSave(id){
  sv();$("m").innerHTML="";render();
 }
 function prods(){
- var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?'<button class="'+(lowOnly?"on":"g")+'" data-a="plow" title="Show only products at or below their low-stock limit">'+plowLabel()+'</button>':'')+'</div>';
+ var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?'<button class="'+(inOnly?"on":"g")+'" data-a="pinst" title="Show only products that are in stock (above the low-stock limit)">'+inLabel()+'</button>':'')+(prodTab==="p"?'<button class="'+(lowOnly?"on":"g")+'" data-a="plow" title="Show only products at or below their low-stock limit">'+plowLabel()+'</button>':'')+'</div>';
  if(prodTab==="c")return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+cmbPage();
  return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+'<div class="r"><input id="pl" placeholder="Search name or barcode" autocomplete="off" value="'+esc(pq)+'"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl(pq)+'</div>'}
 function pl(q){
  q=q.toLowerCase();
- var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&inR("p",pDate(x))});
+ var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&(!inOnly||n(x.stock)>n(x.min))&&inR("p",pDate(x))});
  if(lowOnly)a=a.slice().sort(function(x,y){var d=(n(x.stock)-n(x.min))-(n(y.stock)-n(y.min));return d||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
- return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+' pcs)':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":"No products")+'</div>')+pgr("p",tot);
+ return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+' pcs)':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":inOnly?"No products in stock":"No products")+'</div>')+pgr("p",tot);
 }
-/* ---------------- CSV export / import ---------------- */
-function csvQ(v){
+function prodFilters(){
+ pq=($("pl")||{}).value||pq;
+ var l=$("plist");if(l)l.innerHTML=pl(pq);
+ var b=document.querySelector('[data-a="plow"]');if(b){b.className=lowOnly?"on":"g";b.textContent=plowLabel()}
+ var c=document.querySelector('[data-a="pinst"]');if(c){c.className=inOnly?"on":"g";c.textContent=inLabel()}
+}
+/* ---------------- CSV export / import ---------------- */function csvQ(v){
  v=String(v==null?"":v);
  return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
 }
@@ -3353,7 +3360,8 @@ document.addEventListener("click",function(e){
   else if(A=="crr")crRefreshAll();
   else if(A=="crs")crSetup();
   else if(A=="ptb"){prodTab=i;pg.p=1;render()}
-  else if(A=="plow"){lowOnly=lowOnly?0:1;pg.p=1;pq=($("pl")||{}).value||"";var _pq=pq;var _pl=$("plist");if(_pl)_pl.innerHTML=pl(_pq);var _pb=document.querySelector('[data-a="plow"]');if(_pb){_pb.className=lowOnly?"on":"g";_pb.textContent=plowLabel()}}
+  else if(A=="plow"){lowOnly=lowOnly?0:1;if(lowOnly)inOnly=0;pg.p=1;prodFilters()}
+else if(A=="pinst"){inOnly=inOnly?0:1;if(inOnly)lowOnly=0;pg.p=1;prodFilters()}
   else if(A=="ncb")cmbForm();
   else if(A=="ecb")cmbForm(fd(db.p,i));
   else if(A=="dcb"){var cb=fd(db.p,i);if(cb&&confirm("Delete the combo "+cb.name+"?\nProduct stock will not change.")){db.p=db.p.filter(function(x){return x.id!=i});sv();render()}}
