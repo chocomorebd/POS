@@ -2142,7 +2142,8 @@ function inCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)>n
 function inLabel(){return "In stock ("+inCount()+")"}
 function packOf(p){var v=n(p&&p.ppb);return v>1?Math.floor(v):0}
 function boxPrice(p){var k=packOf(p),b=n(p&&p.bp);if(!k)return n(p&&p.price);return b>0?b:n(p.price)*k}
-function stkTxt(p){var q=Math.max(0,n(p&&p.stock)),k=packOf(p);if(!k)return f(q)+" pcs";var b=Math.floor(q/k),r=Math.round((q-b*k)*100)/100;return f(b)+" box"+(r?" + "+f(r)+" pcs":" + 0 pcs")}
+function r3(x){return Math.round(n(x)*1000)/1000}
+function stkTxt(p){var q=Math.max(0,n(p&&p.stock)),k=packOf(p);if(p&&p.bulk)return bn(r3(q).toLocaleString("en-US",{maximumFractionDigits:3}))+" kg";if(!k)return f(q)+" pcs";var b=Math.floor(q/k),r=Math.round((q-b*k)*100)/100;return f(b)+" box"+(r?" + "+f(r)+" pcs":" + 0 pcs")}
 function lineMult(i){return i&&i.u==="box"?Math.max(1,n(i.ppb)||packOf(fd(db.p,i.id))||1):1}
 function lineQty(i){return n(i&&i.qty)*lineMult(i)}
 function isCmb(p){return!!(p&&p.cmb&&p.cmb.length)}
@@ -2233,16 +2234,28 @@ function cmbSave(id){
  else{rec.id=Date.now();db.p.unshift(rec)}
  sv();$("m").innerHTML="";render();
 }
+function rpkForm(){
+ var jars=db.p.filter(function(x){return x.src&&fd(db.p,x.src)});
+ if(!jars.length){alert("First add a bulk product, then a product of type Jar filled from bulk");return}
+ frm("Fill jars",[{k:"j",l:"Jar product",o:jars.map(function(x){return[x.id,x.name+" · "+n(x.g)+" g (bulk: "+stkTxt(fd(db.p,x.src))+")"]})},{k:"q",l:"Number of jars filled",t:"number"},{k:"w",l:"Wastage in grams (optional)",t:"number"}],function(o){
+  var j=fd(db.p,o.j),b=j&&fd(db.p,j.src),q=n(o.q),w=n(o.w);
+  if(!b||q<0||w<0||q!==Math.floor(q)||(!q&&!w)){alert("Enter a whole number of jars or the wastage");return}
+  var use=r3((n(j.g)*q+w)/1000);
+  if(use>r3(b.stock)){alert("Not enough bulk stock. Needed "+use+" kg, available "+r3(b.stock)+" kg");return}
+  b.stock=r3(n(b.stock)-use);j.stock=n(j.stock)+q;
+  if(n(b.cost))j.cost=Math.round((n(b.cost)*n(j.g)/1000+n(j.jc))*100)/100;
+  return 1});
+}
 function prods(){
  var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?'<button class="'+(inOnly?"on":"g")+'" data-a="pinst" title="Show only products that are in stock (above the low-stock limit)">'+inLabel()+'</button>':'')+(prodTab==="p"?'<button class="'+(lowOnly?"on":"g")+'" data-a="plow" title="Show only products at or below their low-stock limit">'+plowLabel()+'</button>':'')+'</div>';
  if(prodTab==="c")return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+cmbPage();
- return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+'<div class="r"><input id="pl" placeholder="Search name or barcode" autocomplete="off" value="'+esc(pq)+'"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl(pq)+'</div>'}
+ return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+'<div class="r"><input id="pl" placeholder="Search name or barcode" autocomplete="off" value="'+esc(pq)+'"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button><button class="g" data-a="rpk" style="flex:1">Fill jars</button></div>'+dfBar("p")+'<div id="plist">'+pl(pq)+'</div>'}
 function pl(q){
  q=q.toLowerCase();
  var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&(!inOnly||n(x.stock)>n(x.min))&&inR("p",pDate(x))});
  if(lowOnly)a=a.slice().sort(function(x,y){var d=(n(x.stock)-n(x.min))-(n(y.stock)-n(y.min));return d||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
- return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+'</div><div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+' pcs)':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":inOnly?"No products in stock":"No products")+'</div>')+pgr("p",tot);
+ return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+(pk?' <span class="crs">BOX</span>':'')+(x.bulk?' <span class="crs">BULK</span>':'')+(x.src?' <span class="crs">'+f(x.g)+' g</span>':'')+'</div><div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(x.bulk?'/kg':pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(x.bulk?'/kg':pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+(x.bulk?' kg)':' pcs)'):'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":inOnly?"No products in stock":"No products")+'</div>')+pgr("p",tot);
 }
 function prodFilters(){
  pq=($("pl")||{}).value||pq;
@@ -2463,11 +2476,14 @@ function dataHub(k){
 }
 function pform(p,code){
  var pk=p?packOf(p):0,st=n(p?p.stock:0),bx=pk&&st>0?Math.floor(st/pk):0,pc=pk?st-bx*pk:st;
- frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"ppb",l:"Pieces per box (chocolate/food only · 0 or blank = no box)",t:"number",v:p&&p.ppb?p.ppb:""},{k:"bp",l:"Box selling price (blank = piece price × pieces per box)",t:"number",v:p&&p.bp?p.bp:""},{k:"bcode",l:"Box barcode (optional · scanning it sells 1 box)",v:p?p.bcode:""},{k:"sbox",l:"Stock — boxes",t:"number",v:pk?bx:""},{k:"spc",l:"Stock — loose pieces",t:"number",v:pk?pc:st},{k:"min",l:"Low-stock limit (pieces)",t:"number",v:p?p.min:""}],function(o){
+ frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"type",l:"Product type",o:[["","Normal / box product"],["bulk","Bulk (stock in kg)"],["jar","Jar filled from bulk"]]},{k:"src",l:"Filled from which bulk product",o:[["","Choose"]].concat(db.p.filter(function(x){return x.bulk}).map(function(x){return[x.id,x.name]}))},{k:"g",l:"Grams per jar",t:"number",v:p&&p.g?p.g:""},{k:"jc",l:"Empty jar + label cost",t:"number",v:p&&p.jc?p.jc:""},{k:"cost",l:"Cost price (bulk: per kg)",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"ppb",l:"Pieces per box (chocolate/food only · 0 or blank = no box)",t:"number",v:p&&p.ppb?p.ppb:""},{k:"bp",l:"Box selling price (blank = piece price × pieces per box)",t:"number",v:p&&p.bp?p.bp:""},{k:"bcode",l:"Box barcode (optional · scanning it sells 1 box)",v:p?p.bcode:""},{k:"sbox",l:"Stock — boxes",t:"number",v:pk?bx:""},{k:"spc",l:"Stock — loose pieces",t:"number",v:pk?pc:st},{k:"min",l:"Low-stock limit (pieces)",t:"number",v:p?p.min:""}],function(o){
   if(!o.name.trim()){alert("Enter a name");return}
-  var k=Math.floor(n(o.ppb));if(k<2)k=0;
+  var k=Math.floor(n(o.ppb));if(k<2||o.type)k=0;
+  var sp=o.type==="jar"?fd(db.p,o.src):null;
+  if(o.type==="jar"&&(!sp||n(o.g)<=0)){alert("Choose the bulk product and enter grams per jar");return}
    var stk=k?Math.floor(n(o.sbox))*k+n(o.spc):n(o.spc);
-   var d={code:o.code.trim(),bcode:k?o.bcode.trim():"",name:o.name.trim(),cost:n(o.cost),price:n(o.price),ppb:k,bp:k?n(o.bp):0,stock:stk,min:n(o.min)};
+   var d={code:o.code.trim(),bcode:k?o.bcode.trim():"",name:o.name.trim(),cost:n(o.cost),price:n(o.price),ppb:k,bp:k?n(o.bp):0,stock:stk,min:n(o.min),bulk:o.type==="bulk"?1:0,src:sp?sp.id:0,g:sp?n(o.g):0,jc:sp?n(o.jc):0};
+   if(sp&&n(sp.cost))d.cost=Math.round((n(sp.cost)*d.g/1000+d.jc)*100)/100;
   if(p){var q=fd(db.p,p.id)||p;for(var j in d)q[j]=d[j]}else{d.id=Date.now();db.p.unshift(d)}
   return 1});
  var pin=$("f_ppb");
@@ -2477,6 +2493,12 @@ function pform(p,code){
   var sync=function(){var k=Math.floor(n(pin.value)),on=k>1;if(on)lastK=k;hid("f_sbox",!on);hid("f_bp",!on);hid("f_bcode",!on);var sp=$("f_spc"),lb=sp&&sp.parentNode.previousElementSibling;if(lb)lb.textContent=on?"Stock — loose pieces":"Stock (pieces)";if(!on){var sb=$("f_sbox");if(sb&&sb.value!==""&&lastK){sp.value=Math.round((n(sb.value)*lastK+n(sp&&sp.value))*100)/100;sb.value=""}}};
   var split=function(){var k=Math.floor(n(pin.value));if(k<2)return;var sb=$("f_sbox"),sp=$("f_spc");if(!sb||sb.value!=="")return;var tot=n(sp&&sp.value);if(tot<=0)return;var b=Math.floor(tot/k);if(b>0){sb.value=b;sp.value=Math.round((tot-b*k)*100)/100}};
   pin.addEventListener("input",function(){sync();split()});sync();
+  var ty=$("f_type");
+  ty.value=p&&p.bulk?"bulk":p&&p.src?"jar":"";if(p&&p.src)$("f_src").value=p.src;
+  var tsync=function(){var t=ty.value;hid("f_src",t!=="jar");hid("f_g",t!=="jar");hid("f_jc",t!=="jar");hid("f_ppb",!!t);if(t){pin.value="";sync()}var el=$("f_spc"),lb=el&&el.parentNode.previousElementSibling;if(lb&&t)lb.textContent=t==="bulk"?"Stock (kg)":"Stock (filled jars)";var m=$("f_min"),ml=m&&m.parentNode.previousElementSibling;if(ml)ml.textContent=t==="bulk"?"Low-stock limit (kg)":"Low-stock limit (pieces)"};
+  ty.addEventListener("change",function(){tsync();if(!ty.value)sync()});tsync();
+  var bt=$("f_ppb").parentNode.previousElementSibling;bt.insertAdjacentHTML("beforebegin",'<h4 id="boxttl" style="margin:12px 0 4px">Box</h4>');
+  var bsh=function(){$("boxttl").style.display=ty.value?"none":""};ty.addEventListener("change",bsh);bsh();
  }
 }
 
@@ -3353,6 +3375,7 @@ document.addEventListener("click",function(e){
  else if(A=="scf")scan(function(c){$("f_code").value=c});
  else if(A=="sx")stop();
  else if(A=="lbl")lblDlg();else if(A=="lb1")lblDlg(i);else if(A=="lba")lblAdd(i);else if(A=="lbd")lblDel(i);else if(A=="lbu"){var ls=LB_SEL[+i],lp=ls&&fd(db.p,ls.id);if(ls&&lp){if(ls.u==="box")ls.u="pc";else{if(!lp.bcode){alert("This product has no box barcode. Edit the product and fill in Box barcode first.");return}ls.u="box"}var lk=packOf(lp);ls.q=ls.u==="box"&&lk?Math.max(1,Math.floor(n(lp.stock)/lk)):Math.max(1,Math.round(n(lp.stock))||1);lblRows()}}else if(A=="lbs")lblStock();else if(A=="lbp")lblPrint();else if(A=="ap")pform();
+ else if(A=="rpk")rpkForm();
  else if(A=="ep")pform(fd(db.p,i));
  else if(A=="dp"){var used=db.p.filter(function(x){return isCmb(x)&&(x.cmb||[]).some(function(c){return c.id==i})});if(confirm("Delete this product?"+(used.length?"\nIt is used in combo: "+used.map(function(x){return x.name}).join(", ")+". Those combos will show out of stock.":""))){db.p=db.p.filter(function(x){return x.id!=i});sv();render()}}
  else if(A=="inv")inv(fd(db.sa,i));
