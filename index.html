@@ -1934,14 +1934,14 @@ function render(){
 }
 
 
-var PS=25,pg={p:1,u:1,e:1,s:1},dfl={p:["",""],u:["",""],e:["",""],s:["",""]};
+var PS=40,pq="",pg={p:1,u:1,e:1,s:1},dfl={p:["",""],u:["",""],e:["",""],s:["",""]};
 function inR(k,d){var r=dfl[k];d=String(d||"").slice(0,10);if(r[0]&&(!d||d<r[0]))return false;if(r[1]&&(!d||d>r[1]))return false;return true}
 function dfBar(k){return'<div class="fb"><div><label>From date</label><input type="date" id="df_'+k+'0" value="'+dfl[k][0]+'"></div><div><label>To date</label><input type="date" id="df_'+k+'1" value="'+dfl[k][1]+'"></div><button class="g" data-a="dfc" data-i="'+k+'">Clear</button></div>'}
 function pgSlice(k,a){var pages=Math.max(1,Math.ceil(a.length/PS));if(pg[k]>pages)pg[k]=pages;if(pg[k]<1)pg[k]=1;return a.slice((pg[k]-1)*PS,pg[k]*PS)}
 function pgr(k,tot){if(tot<=PS)return'';var pages=Math.ceil(tot/PS);return'<div class="pgr"><button class="g" data-a="pgn" data-i="'+k+':'+(pg[k]-1)+'"'+(pg[k]<=1?' disabled':'')+'>‹ Prev</button><span class="sm"><b>Page '+pg[k]+' / '+pages+'</b><br>'+tot+' records · '+PS+' per page</span><button class="g" data-a="pgn" data-i="'+k+':'+(pg[k]+1)+'"'+(pg[k]>=pages?' disabled':'')+'>Next ›</button></div>'}
 function pDate(x){var t=+x.id;if(!(t>1e12))return"";var d=new Date(t);return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
 function rl(k){var e;
- if(k=="p"){e=$("plist");if(e)e.innerHTML=pl(($("pl")||{}).value||"")}
+ if(k=="p"){e=$("plist");if(e)e.innerHTML=pl(pq)}
  else if(k=="u"){e=$("pulist");if(e)e.innerHTML=puList()}
  else if(k=="e"){e=$("exlist");if(e)e.innerHTML=exList()}
  else if(k=="s"){e=$("slist");if(e)e.innerHTML=saList(sq)}
@@ -2114,32 +2114,64 @@ function cmbPage(){
  (a.length?a.map(function(x){
   var av=cmbAvail(x),cs=cmbCost(x),comp=(x.cmb||[]).map(function(c){var p=fd(db.p,c.id);return esc(p?p.name:"(deleted product)")+' x'+f(c.q)}).join(", ");
   return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.name)+'</div><div class="sm">'+esc(comp)+'</div><div class="sm">'+bn(cmbPieces(x))+' pcs in one combo'+(x.code?' · '+esc(x.code):'')+'</div></span><span style="text-align:right"><b>৳'+f(x.price)+'</b><div class="sm">cost ৳'+f(cs)+'</div><div class="sm'+(av>0?"":" lw")+'">'+(av>0?'can sell '+bn(av):'out of stock')+'</div></span></div><div style="margin-top:6px"><a data-a="ecb" data-i="'+x.id+'">Edit</a><a class="x" data-a="dcb" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No combos yet</div>')}
+var cpQ="",cpPg=1,cpRow=null;
 function cmbAddRow(id,q){
  var box=$("cfrow");if(!box)return;
- var opts=db.p.filter(function(p){return!isCmb(p)}).map(function(p){return'<option value="'+p.id+'"'+(p.id==id?" selected":"")+'>'+esc(p.name)+'</option>'}).join("");
+ var p=id?fd(db.p,id):null;
  var d=document.createElement("div");d.className="cfr";d.style.cssText="display:flex;gap:6px;align-items:center;margin-bottom:6px";
- d.innerHTML='<select class="cfs" style="flex:1;min-width:0">'+opts+'</select><input class="cfq" type="number" min="1" inputmode="numeric" style="width:66px" value="'+esc(q==null?1:q)+'" aria-label="Quantity"><button type="button" class="g" data-a="cfd" style="width:38px;padding:8px 0">✕</button>';
+ d.dataset.pid=p?p.id:"";
+ d.innerHTML='<button type="button" class="g cfs" data-a="cfp" style="flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(p?esc(p.name):"Choose product…")+'</button>'+
+  '<input class="cfq" type="number" min="1" inputmode="numeric" style="width:64px" value="'+esc(q==null?1:q)+'" aria-label="Quantity">'+
+  '<button type="button" class="g" data-a="cfd" style="width:40px;padding:8px 0">✕</button>';
  box.appendChild(d);cmbSum();
 }
 function cmbSum(){
- var t=0,pcs=0,av=null;
+ var t=0,pcs=0,av=null,cn=0;
  document.querySelectorAll("#cfrow .cfr").forEach(function(r){
-  var id=+r.querySelector(".cfs").value,q=n(r.querySelector(".cfq").value),p=fd(db.p,id);
-  pcs+=q;if(p){t+=n(p.cost)*q;var a=Math.floor(n(p.stock)/Math.max(1,q));av=av===null?a:Math.min(av,a)}
+  var id=+r.dataset.pid,q=n(r.querySelector(".cfq").value),p=fd(db.p,id);
+  if(!p)return;
+  cn++;pcs+=q;t+=n(p.cost)*q;
+  var a=Math.floor(n(p.stock)/Math.max(1,q));av=av===null?a:Math.min(av,a);
  });
- var e=$("cfsum");if(e)e.textContent=pcs+" pcs · cost ৳"+f(t);
- var i=$("cfinfo");if(i)i.textContent=av===null?"":"With current stock you can make about "+Math.max(0,av)+" combo"+(av===1?"":"s");
+ var e=$("cfsum");if(e)e.textContent=cn+" product(s) · "+pcs+" pcs · cost ৳"+f(t);
+ var i=$("cfinfo");if(i)i.textContent=av===null?"Choose the products inside this combo":"With current stock you can make about "+Math.max(0,av)+" combo"+(av==1?"":"s");
+}
+function cmbPick(row){
+ cpQ="";cpPg=1;cpRow=row||null;
+ var old=$("cppick");if(old)old.remove();
+ var d=document.createElement("div");d.id="cppick";d.className="ov";d.style.zIndex="72";
+ d.innerHTML='<div class="md" style="max-width:560px;display:flex;flex-direction:column;max-height:88vh;overflow:hidden"><h3>Choose product</h3>'+
+  '<input id="cpq" placeholder="Search name or barcode" autocomplete="off">'+
+  '<div class="sm" id="cpinfo" style="margin:8px 0"></div>'+
+  '<div id="cplist" style="flex:1;min-height:0;overflow:auto"></div>'+
+  '<div class="r" id="cppgr" style="margin-top:8px"></div>'+
+  '<div style="display:flex;gap:8px;margin-top:10px"><button class="g" data-a="cpclose" style="flex:1">Close</button></div></div>';
+ document.body.appendChild(d);
+ cpFill();
+ setTimeout(function(){try{$("cpq").focus()}catch(e){}},60);
+}
+function cpFill(){
+ var box=$("cplist");if(!box)return;
+ var q=cpQ.toLowerCase();
+ var list=db.p.filter(function(p){return!isCmb(p)&&(!q||String(p.name).toLowerCase().indexOf(q)>-1||String(p.code||"").toLowerCase().indexOf(q)>-1)});
+ var pages=Math.max(1,Math.ceil(list.length/40));if(cpPg>pages)cpPg=pages;
+ var a=list.slice((cpPg-1)*40,cpPg*40);
+ box.innerHTML=a.length?a.map(function(p){
+  return'<div class="cd it" data-a="cpp" data-i="'+p.id+'" style="cursor:pointer;margin-bottom:6px"><span><div class="bd">'+esc(p.name)+'</div><div class="sm">৳'+f(p.price)+' · stock '+f(p.stock)+(p.code?' · '+esc(p.code):'')+'</div></span><span class="sm">Pick</span></div>';
+ }).join(""):'<div class="em">No match</div>';
+ var inf=$("cpinfo");if(inf)inf.textContent=bn(list.length)+" product(s)"+(list.length>40?" · page "+cpPg+" / "+pages:"");
+ var g=$("cppgr");if(g)g.innerHTML=list.length>40?'<button class="g" data-a="cppg" data-i="-1"'+(cpPg<=1?' disabled':'')+'>‹ Prev</button><button class="g" data-a="cppg" data-i="1"'+(cpPg>=pages?' disabled':'')+'>Next ›</button>':'';
 }
 function cmbForm(p){
  if(!db.p.filter(function(x){return!isCmb(x)}).length){alert("Add normal products first, then build a combo from them.");return}
  var comp=(p&&p.cmb&&p.cmb.length?p.cmb.filter(function(c){return fd(db.p,c.id)}):[]).map(function(c){return{id:c.id,q:c.q}});
- if(!comp.length)comp=[{id:db.p.filter(function(x){return!isCmb(x)})[0].id,q:1}];
+ if(!comp.length)comp=[{id:null,q:1}];
  $("m").innerHTML='<div class="ov"><div class="md" style="max-width:560px"><h3>'+(p?"Edit combo":"New combo")+'</h3>'+
  '<label>Combo name</label><input id="cfn" placeholder="e.g. 26 pcs Chocolate Combo" value="'+esc(p?p.name:"")+'">'+
  '<label>Barcode (optional)</label><input id="cfc" value="'+esc(p&&p.code?p.code:"")+'">'+
  '<label>Selling price (৳)</label><input id="cfp" type="number" inputmode="decimal" value="'+esc(p?p.price:"")+'">'+
  '<label>Products inside this combo</label><div id="cfrow"></div>'+
- '<button class="g" data-a="cfa" style="width:100%;margin:6px 0">+ Add product</button>'+
+ '<button class="g" data-a="cfa" style="width:100%;margin:6px 0">＋ Add product</button>'+
  '<div class="sm" id="cfsum" style="margin:4px 0"></div><div class="sm" id="cfinfo"></div>'+
  '<div class="r" style="margin-top:12px"><button data-a="cfs" data-i="'+(p?p.id:"")+'" style="flex:1">Save combo</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  comp.forEach(function(c){cmbAddRow(c.id,c.q)});
@@ -2148,19 +2180,20 @@ function cmbForm(p){
 function cmbSave(id){
  var nm=$("cfn").value.trim(),code=$("cfc").value.trim(),price=n($("cfp").value);
  if(!nm){alert("Enter the combo name");return}
- var comp=[];document.querySelectorAll("#cfrow .cfr").forEach(function(r){var pid=+r.querySelector(".cfs").value,q=n(r.querySelector(".cfq").value);if(pid&&q>0)comp.push({id:pid,q:q})});
+ var comp=[];
+ document.querySelectorAll("#cfrow .cfr").forEach(function(r){var pid=+r.dataset.pid,q=n(r.querySelector(".cfq").value);if(pid&&q>0)comp.push({id:pid,q:q})});
  if(!comp.length){alert("Add at least one product inside the combo");return}
  if(price<=0&&!confirm("Selling price is 0. Save anyway?"))return;
  var rec={code:code,name:nm,price:price,stock:0,min:0,isCmb:1,cmb:comp,cost:0};
  comp.forEach(function(c){var p=fd(db.p,c.id);if(p)rec.cost+=n(p.cost)*n(c.q)});
- if(id){var q=fd(db.p,id);if(q){for(var k in rec)q[k]=rec[k]}}
+ if(id){var q2=fd(db.p,id);if(q2){for(var k in rec)q2[k]=rec[k]}}
  else{rec.id=Date.now();db.p.unshift(rec)}
  sv();$("m").innerHTML="";render();
 }
 function prods(){
  var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?'<button class="'+(lowOnly?"on":"g")+'" data-a="plow" title="Show only products at or below their low-stock limit">'+plowLabel()+'</button>':'')+'</div>';
  if(prodTab==="c")return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+cmbPage();
- return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+'<div class="r"><input id="pl" placeholder="Search" autocomplete="off"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl("")+'</div>'}
+ return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+'<div class="r"><input id="pl" placeholder="Search name or barcode" autocomplete="off" value="'+esc(pq)+'"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl(pq)+'</div>'}
 function pl(q){
  q=q.toLowerCase();
  var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&inR("p",pDate(x))});
@@ -2304,6 +2337,69 @@ function impProducts(file){
  fr.onerror=function(){alert("Could not read that file.")};
  fr.readAsText(file);
 }
+function rcEvents(rows){
+ var ev=[];
+ (rows||[]).forEach(function(l){
+  var m=/^Product updated: ([\s\S]+) \(stock (-?[\d.]+)→(-?[\d.]+)\)$/.exec(String((l&&l.a)||""));
+  if(m&&l.t)ev.push({t:+l.t,n:m[1],o:+m[2],x:+m[3]});
+ });
+ return ev;
+}
+function rcPlan(ev){
+ if(!ev||!ev.length)return null;
+ var b={};
+ ev.forEach(function(e){var k=Math.floor(e.t/60000);(b[k]=b[k]||[]).push(e)});
+ var cands=[];
+ Object.keys(b).forEach(function(k){
+  var arr=b[k];
+  if(arr.length<10)return;
+  var c={},top=null,tc=0;
+  arr.forEach(function(e){c[e.x]=(c[e.x]||0)+1});
+  Object.keys(c).forEach(function(v){if(c[v]>tc){tc=c[v];top=+v}});
+  if(tc/arr.length<0.8)return;
+  cands.push({k:+k,val:top,cnt:tc});
+ });
+ if(!cands.length)return null;
+ cands.sort(function(a,z){return a.k-z.k});
+ var pick=cands[0],t0=pick.k*60000;
+ var win=ev.filter(function(e){return e.t>=t0-60000&&e.t<=t0+300000});
+ var by={};
+ win.forEach(function(e){if(!by[e.n]||e.t<by[e.n].t)by[e.n]=e});
+ var plan=[],skip=0;
+ Object.keys(by).forEach(function(k){
+  var e=by[k],p=db.p.filter(function(x){return String(x.name)===k})[0];
+  if(!p)return;
+  if(n(p.stock)!==e.x){skip++;return}
+  if(e.o===e.x)return;
+  plan.push({p:p,o:e.o});
+ });
+ return {plan:plan,skip:skip,t0:t0,count:pick.cnt,seen:Object.keys(by).length};
+}
+function stockRestore(){
+ if(!FS||!usr){alert("Log in first, then try again.");return}
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:560px"><h3>↩ Restore stock</h3>'+
+  '<div class="sm" id="rcstat">Reading your activity log…</div>'+
+  '<div style="display:flex;gap:8px;margin-top:14px"><button class="g" data-a="no" style="flex:1">Close</button></div></div></div>';
+ FS.collection("logs").orderBy("t","desc").limit(6000).get().then(function(sn){
+  var rows=[];sn.forEach(function(d){rows.push(d.data())});
+  var r=rcPlan(rcEvents(rows)),st=$("rcstat");
+  if(!st)return;
+  if(!r){st.innerHTML='No import-sized stock change was found in the activity log, so there is nothing to restore.';return}
+  window.__rcPlan=r.plan;
+  if(!r.plan.length){st.innerHTML='Nothing to restore — your stock already differs from that import.';return}
+  var when=new Date(r.t0).toLocaleString("en-GB",{hour12:true});
+  st.innerHTML='Found an import on <b>'+esc(when)+'</b> that changed <b>'+r.seen+'</b> products.'+
+   '<div style="margin-top:10px;font-weight:700">'+r.plan.length+' product(s) will get their old stock back</div>'+
+   (r.skip?'<div class="sm" style="margin-top:6px">'+r.skip+' skipped — stock changed again after the import (sold or edited).</div>':'')+
+   '<div class="sm" style="margin-top:10px">'+r.plan.slice(0,8).map(function(x){return esc(x.p.name)+' → '+f(x.o)}).join('<br>')+(r.plan.length>8?'<br>…':'')+'</div>'+
+   '<div class="sm" style="margin-top:10px">Products that were brand new in that import have no older value — set their stock by hand.</div>';
+  var bd=document.createElement("button");
+  bd.setAttribute("data-a","rcgo");
+  bd.style.cssText="width:100%;margin-top:12px";
+  bd.textContent="Restore "+r.plan.length+" product(s)";
+  st.parentNode.insertBefore(bd,st.parentNode.querySelector("div[style*='flex']"));
+ }).catch(function(e){var st=$("rcstat");if(st)st.textContent="Could not read the log: "+e.message});
+}
 function dataHub(k){
  var L={p:"Products",u:"Purchases",e:"Expenses",h:"Parties",s:"Sales"};
  var imp=k=="p";
@@ -2312,6 +2408,7 @@ function dataHub(k){
   '<div style="display:flex;flex-direction:column;gap:8px">'+
    '<button data-a="csvex" data-i="'+k+'">⬇ Download '+L[k].toLowerCase()+' CSV</button>'+
    (imp?'<button class="g" data-a="csvin">⬆ Import products from CSV…</button><input id="csvfile" type="file" accept=".csv,text/csv" hidden>':'')+
+   (imp?'<button class="g" data-a="rcstock">↩ Restore stock from activity log</button>':'')+
   '</div>'+
   (imp?'<div class="sm" style="margin-top:10px;line-height:1.5">Columns: <b>Name, Barcode, Stock, Cost, Price</b> (Min optional). Extra columns are ignored. Same barcode or name = update that product; otherwise a new product is added.</div>':'')+
   '<div style="display:flex;gap:8px;margin-top:14px"><button class="g" data-a="no" style="flex:1">Close</button></div></div></div>';
@@ -3058,7 +3155,7 @@ function frm(title,fl,cb){
   return'<label>'+x.l+'</label>'+(x.o?'<select id="f_'+x.k+'">'+x.o.map(function(o){return'<option value="'+o[0]+'">'+esc(o[1])+'</option>'}).join("")+'</select>':
   '<div class="r"><input id="f_'+x.k+'" type="'+(x.t||"text")+'"'+(x.t=="number"?' inputmode="decimal"':"")+' value="'+esc(x.v==null?"":x.v)+'">'+(x.sc?'<button class="g" data-a="scf">'+IC.cam+'</button>':"")+'</div>')}).join("")+
   '<div class="r" style="margin-top:8px"><button data-a="ok" style="flex:1">Save</button><button class="g" data-a="no">Cancel</button></div></div></div>';
- cbk=function(){var o={};fl.forEach(function(x){o[x.k]=$("f_"+x.k).value});if(cb(o)){sv();$("m").innerHTML="";render()}};
+ cbk=function(){var o={};fl.forEach(function(x){o[x.k]=$("f_"+x.k).value});if(cb(o)){var sy=window.scrollY;sv();$("m").innerHTML="";render();window.scrollTo(0,sy)}};
 }
 
 function stop(){
@@ -3198,7 +3295,7 @@ document.addEventListener("click",function(e){
  else if(A=="cm"){cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);rc()}
  else if(A=="done")done();
  else if(A=="scp")scan(function(c){var h=scanHit(c);if(h)addC(h.p.id,h.u);else{$("ps").value=c;showRes();alert("No product has this barcode")}});
- else if(A=="scs")scan(function(c){pg.p=1;$("pl").value=c;$("plist").innerHTML=pl(c);if(!byCode(c)&&confirm("No product has this barcode. Add a new one?"))pform(null,c)});
+ else if(A=="scs")scan(function(c){pq=c;pg.p=1;$("pl").value=c;$("plist").innerHTML=pl(c);if(!byCode(c)&&confirm("No product has this barcode. Add a new one?"))pform(null,c)});
  else if(A=="scf")scan(function(c){$("f_code").value=c});
  else if(A=="sx")stop();
  else if(A=="lbl")lblDlg();else if(A=="lb1")lblDlg(i);else if(A=="lba")lblAdd(i);else if(A=="lbd")lblDel(i);else if(A=="lbu"){var ls=LB_SEL[+i],lp=ls&&fd(db.p,ls.id);if(ls&&lp){if(ls.u==="box")ls.u="pc";else{if(!lp.bcode){alert("This product has no box barcode. Edit the product and fill in Box barcode first.");return}ls.u="box"}var lk=packOf(lp);ls.q=ls.u==="box"&&lk?Math.max(1,Math.floor(n(lp.stock)/lk)):Math.max(1,Math.round(n(lp.stock))||1);lblRows()}}else if(A=="lbs")lblStock();else if(A=="lbp")lblPrint();else if(A=="ap")pform();
@@ -3256,11 +3353,15 @@ document.addEventListener("click",function(e){
   else if(A=="crr")crRefreshAll();
   else if(A=="crs")crSetup();
   else if(A=="ptb"){prodTab=i;pg.p=1;render()}
-  else if(A=="plow"){lowOnly=lowOnly?0:1;pg.p=1;var _pq=($("pl")||{}).value||"";var _pl=$("plist");if(_pl)_pl.innerHTML=pl(_pq);var _pb=document.querySelector('[data-a="plow"]');if(_pb){_pb.className=lowOnly?"on":"g";_pb.textContent=plowLabel()}}
+  else if(A=="plow"){lowOnly=lowOnly?0:1;pg.p=1;pq=($("pl")||{}).value||"";var _pq=pq;var _pl=$("plist");if(_pl)_pl.innerHTML=pl(_pq);var _pb=document.querySelector('[data-a="plow"]');if(_pb){_pb.className=lowOnly?"on":"g";_pb.textContent=plowLabel()}}
   else if(A=="ncb")cmbForm();
   else if(A=="ecb")cmbForm(fd(db.p,i));
   else if(A=="dcb"){var cb=fd(db.p,i);if(cb&&confirm("Delete the combo "+cb.name+"?\nProduct stock will not change.")){db.p=db.p.filter(function(x){return x.id!=i});sv();render()}}
   else if(A=="cfa")cmbAddRow();
+else if(A=="cfp"){var rr=a.closest(".cfr");if(rr)cmbPick(rr)}
+else if(A=="cpp"){var pid=+i,pp2=fd(db.p,pid);if(cpRow&&pp2){var dupR=[].slice.call(document.querySelectorAll("#cfrow .cfr")).filter(function(r){return r!==cpRow&&+r.dataset.pid===pid})[0];if(dupR){alert("That product is already in the combo.");return}cpRow.dataset.pid=pid;var bt=cpRow.querySelector(".cfs");if(bt)bt.textContent=pp2.name}else if(pp2){cmbAddRow(pid,1)}var pk2=$("cppick");if(pk2)pk2.remove();cmbSum()}
+else if(A=="cppg"){cpPg+=(+i);cpFill()}
+else if(A=="cpclose"){var pc2=$("cppick");if(pc2)pc2.remove()}
   else if(A=="cfd"){var rr=a.closest(".cfr");if(rr)rr.remove();cmbSum()}
   else if(A=="cfs")cmbSave(i?+i:null);
   else if(A=="cksel"){tab="k";courSel=i;courF="all";courQ="";render();window.scrollTo(0,0)}
@@ -3275,14 +3376,23 @@ document.addEventListener("click",function(e){
   else if(A=="csv")dataHub(i||tab);
   else if(A=="csvex")expCsv(i);
   else if(A=="csvin"){var cf=$("csvfile");if(cf)cf.click()}
+  else if(A=="rcstock")stockRestore();
+  else if(A=="rcgo"){
+   var pl=window.__rcPlan||[];
+   if(!pl.length)return;
+   if(!confirm("Put the old stock back for "+pl.length+" product(s)?"))return;
+   pl.forEach(function(x){x.p.stock=x.o});
+   window.__rcPlan=[];sv();$("m").innerHTML="";render();say("Stock restored for "+pl.length+" product(s)");
+  }
  else if(A=="no")$("m").innerHTML="";
 });
 document.addEventListener("input",function(e){
  var t=e.target.id;
+ if(t=="cpq"){cpQ=e.target.value;cpPg=1;cpFill();return}
  if(e.target.classList&&(e.target.classList.contains("cfs")||e.target.classList.contains("cfq"))){cmbSum();return}
  if(t=="ps")showRes();
  else if(t=="pp")pdv=e.target.value;
- else if(t=="pl"){pg.p=1;$("plist").innerHTML=pl(e.target.value)}
+ else if(t=="pl"){pq=e.target.value;pg.p=1;$("plist").innerHTML=pl(pq)}
   else if(t=="sq"){sq=e.target.value;pg.s=1;$("slist").innerHTML=saList(sq)}
   else if(t=="ckq"){courQ=e.target.value;var _l=$("cklist");if(_l)_l.innerHTML=courRows()}
   else if(t=="pbc")puRes(e.target.value);
