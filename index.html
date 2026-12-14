@@ -1121,7 +1121,7 @@ function finalizeSale(){
  var L=items.filter(function(i){return i.n&&(+i.q)>0});
  if(!L.length){msg("Add at least one product before saving.");return false}
  var miss=[],low=[],nc=[];
- var it=L.map(function(i){var x=findP(i.n),cb=x&&p.isCmb?p.isCmb(x):false,pk=x?pkOf(x):0,ub=pk&&i.u==="box",m=ub?pk:1;if(!x)miss.push(i.n);else if(cb?(p.cmbAvail(x)<(+i.q)):((+x.stock)<(+i.q)*m))low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);var o={id:x?x.id:0,name:x?(ub&&x.bname?x.bname:x.name):i.n,qty:+i.q,price:+i.p||0,cost:x?(cb?p.cmbCost(x):(ub?(+x.cost)*pk:(+x.cost))):(+i.c||0)};if(cb)o.cmb=x.cmb;if(ub){o.u="box";o.ppb=pk}return o});
+ var it=L.map(function(i){var x=findP(i.n),cb=x&&p.isCmb?p.isCmb(x):false,pk=x?pkOf(x):0,ub=pk&&i.u==="box",m=ub?pk:1;if(!x)miss.push(i.n);else if(cb?(p.cmbAvail(x)<(+i.q)):((+x.stock)<(+i.q)*m))low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);var o={id:x?x.id:0,name:x?(ub&&x.bname?x.bname:x.name):i.n,qty:+i.q,price:+i.p||0,cost:x?(cb?p.cmbCost(x):(ub?(+x.bco>0?+x.bco:(+x.cost)*pk):(+x.cost))):(+i.c||0)};if(cb)o.cmb=x.cmb;if(ub){o.u="box";o.ppb=pk}return o});
  var chg=false;
   items.forEach(function(i){if(!i.n)return;var xx=findP(i.n);if(xx){var wn=(i.u==="box"&&pkOf(xx)>1)?boxName(xx):xx.name;if(i.n!==wn){i.n=wn;chg=true}}});
   if(chg){renderItems();render()}
@@ -1698,7 +1698,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
    var ui=+t.dataset.i,uit=items[ui],ux=findP(uit.n);if(!ux)return;
    var upk=pkOf(ux);
    if(uit.u==="box"){uit.u="";uit.ppb=0;uit.p=+ux.price||0;uit.c=+ux.cost||0;uit.n=ux.name}
-   else{uit.u="box";uit.ppb=upk;uit.p=boxPriceOf(ux);uit.c=(+ux.cost||0)*upk;uit.n=boxName(ux)}
+   else{uit.u="box";uit.ppb=upk;uit.p=boxPriceOf(ux);uit.c=+ux.bco>0?+ux.bco:(+ux.cost||0)*upk;uit.n=boxName(ux)}
    renderItems();render();return;
   }
   if(t.dataset&&t.dataset.del!==undefined){
@@ -2116,7 +2116,7 @@ function addC(id,u){
  var p=fd(db.p,id);if(!p)return;
  var cb=isCmb(p),unit=(u==="box"&&!cb&&packOf(p))?"box":"pc";
  var c=cart.filter(function(x){return x.id==id&&(x.u==="box"?"box":"pc")===unit})[0];
- if(c)c.qty++;else cart.push({id:p.id,name:p.name,qty:1,price:unit==="box"?boxPrice(p):p.price,cost:unit==="box"?n(p.cost)*packOf(p):(cb?cmbCost(p):p.cost),cmb:cb?p.cmb:null,u:unit,ppb:packOf(p)});
+ if(c)c.qty++;else cart.push({id:p.id,name:p.name,qty:1,price:unit==="box"?boxPrice(p):p.price,cost:unit==="box"?boxCost(p):(cb?cmbCost(p):p.cost),cmb:cb?p.cmb:null,u:unit,ppb:packOf(p)});
  $("ps").value="";$("pr").innerHTML="";rc();
 }
 function rc(){
@@ -2149,6 +2149,7 @@ function plowLabel(){return "Low stock ("+lowCount()+")"}
 function inCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)>n(x.min)}).length}
 function inLabel(){return "In stock ("+inCount()+")"}
 function packOf(p){var v=n(p&&p.ppb);return v>1?Math.floor(v):0}
+function boxCost(p){var k=packOf(p),b=n(p&&p.bco);return k&&b>0?b:n(p&&p.cost)*(k||1)}
 function boxPrice(p){var k=packOf(p),b=n(p&&p.bp);if(!k)return n(p&&p.price);return b>0?b:n(p.price)*k}
 function stkTxt(p){var q=Math.max(0,n(p&&p.stock)),k=packOf(p);if(!k)return f(q)+" pcs";var b=Math.floor(q/k),r=Math.round((q-b*k)*100)/100;return f(b)+" box"+(r?" + "+f(r)+" pcs":" + 0 pcs")}
 function lineMult(i){return i&&i.u==="box"?Math.max(1,n(i.ppb)||packOf(fd(db.p,i.id))||1):1}
@@ -2250,7 +2251,7 @@ function pl(q){
  var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.bname||"").toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&(!inOnly||n(x.stock)>n(x.min))&&inR("p",pDate(x))});
  if(lowOnly)a=a.slice().sort(function(x,y){var d=(n(x.stock)-n(x.min))-(n(y.stock)-n(y.min));return d||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
- return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+(pk?' <span class="crs">BOX</span>':'')+'</div>'+(pk&&x.bname?'<div class="pk">Box name: '+esc(x.bname)+'</div>':'')+'<div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+' pcs)':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":inOnly?"No products in stock":"No products")+'</div>')+pgr("p",tot);
+ return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+(pk?' <span class="crs">BOX</span>':'')+'</div>'+(pk&&x.bname?'<div class="pk">Box name: '+esc(x.bname)+'</div>':'')+'<div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+' · Cost ৳'+f(boxCost(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+' pcs)':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":inOnly?"No products in stock":"No products")+'</div>')+pgr("p",tot);
 }
 function prodFilters(){
  pq=($("pl")||{}).value||pq;
@@ -2471,20 +2472,20 @@ function dataHub(k){
 }
 function pform(p,code){
  var pk=p?packOf(p):0,st=n(p?p.stock:0),bx=pk&&st>0?Math.floor(st/pk):0,pc=pk?st-bx*pk:st;
- frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"ppb",l:"Pieces per box (chocolate/food only · 0 or blank = no box)",t:"number",v:p&&p.ppb?p.ppb:""},{k:"bname",l:"Box name (shown on the invoice)",v:p&&p.bname?p.bname:""},{k:"bp",l:"Box selling price (blank = piece price × pieces per box)",t:"number",v:p&&p.bp?p.bp:""},{k:"bcode",l:"Box barcode (optional · scanning it sells 1 box)",v:p?p.bcode:""},{k:"sbox",l:"Stock — boxes",t:"number",v:pk?bx:""},{k:"spc",l:"Stock — loose pieces",t:"number",v:pk?pc:st},{k:"min",l:"Low-stock limit (pieces)",t:"number",v:p?p.min:""}],function(o){
+ frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"ppb",l:"Pieces per box (chocolate/food only · 0 or blank = no box)",t:"number",v:p&&p.ppb?p.ppb:""},{k:"bname",l:"Box name (shown on the invoice)",v:p&&p.bname?p.bname:""},{k:"bp",l:"Box selling price (blank = piece price × pieces per box)",t:"number",v:p&&p.bp?p.bp:""},{k:"bco",l:"Box cost price (blank = piece cost × pieces per box)",t:"number",v:p&&p.bco?p.bco:""},{k:"bcode",l:"Box barcode (optional · scanning it sells 1 box)",v:p?p.bcode:""},{k:"sbox",l:"Stock — boxes",t:"number",v:pk?bx:""},{k:"spc",l:"Stock — loose pieces",t:"number",v:pk?pc:st},{k:"min",l:"Low-stock limit (pieces)",t:"number",v:p?p.min:""}],function(o){
   if(!o.name.trim()){alert("Enter a name");return}
   var k=Math.floor(n(o.ppb));if(k<2)k=0;
   var bx2=k?o.bname.trim():"",low=bx2.toLowerCase();
   if(low&&db.p.some(function(y){return(!p||y.id!=p.id)&&(String(y.name).toLowerCase()===low||String(y.bname||"").toLowerCase()===low)})){alert("This box name is already used by another product");return}
    var stk=k?Math.floor(n(o.sbox))*k+n(o.spc):n(o.spc);
-   var d={code:o.code.trim(),bcode:k?o.bcode.trim():"",name:o.name.trim(),cost:n(o.cost),price:n(o.price),ppb:k,bname:bx2,bp:k?n(o.bp):0,stock:stk,min:n(o.min)};
+   var d={code:o.code.trim(),bcode:k?o.bcode.trim():"",name:o.name.trim(),cost:n(o.cost),price:n(o.price),ppb:k,bname:bx2,bp:k?n(o.bp):0,bco:k?n(o.bco):0,stock:stk,min:n(o.min)};
   if(p){var q=fd(db.p,p.id)||p;for(var j in d)q[j]=d[j]}else{d.id=Date.now();db.p.unshift(d)}
   return 1});
  var pin=$("f_ppb");
  if(pin){
   var hid=function(id,h){var el=$(id);if(!el)return;var row=el.parentNode,lb=row.previousElementSibling;if(lb&&lb.tagName==="LABEL")lb.style.display=h?"none":"";row.style.display=h?"none":""};
   var lastK=pk||0;
-  var sync=function(){var k=Math.floor(n(pin.value)),on=k>1;if(on)lastK=k;hid("f_sbox",!on);hid("f_bp",!on);hid("f_bname",!on);hid("f_bcode",!on);var sp=$("f_spc"),lb=sp&&sp.parentNode.previousElementSibling;if(lb)lb.textContent=on?"Stock — loose pieces":"Stock (pieces)";if(!on){var sb=$("f_sbox");if(sb&&sb.value!==""&&lastK){sp.value=Math.round((n(sb.value)*lastK+n(sp&&sp.value))*100)/100;sb.value=""}}};
+  var sync=function(){var k=Math.floor(n(pin.value)),on=k>1;if(on)lastK=k;hid("f_sbox",!on);hid("f_bp",!on);hid("f_bname",!on);hid("f_bco",!on);hid("f_bcode",!on);var sp=$("f_spc"),lb=sp&&sp.parentNode.previousElementSibling;if(lb)lb.textContent=on?"Stock — loose pieces":"Stock (pieces)";if(!on){var sb=$("f_sbox");if(sb&&sb.value!==""&&lastK){sp.value=Math.round((n(sb.value)*lastK+n(sp&&sp.value))*100)/100;sb.value=""}}};
   var split=function(){var k=Math.floor(n(pin.value));if(k<2)return;var sb=$("f_sbox"),sp=$("f_spc");if(!sb||sb.value!=="")return;var tot=n(sp&&sp.value);if(tot<=0)return;var b=Math.floor(tot/k);if(b>0){sb.value=b;sp.value=Math.round((tot-b*k)*100)/100}};
   pin.addEventListener("input",function(){sync();split()});sync();
   pin.parentNode.previousElementSibling.insertAdjacentHTML("beforebegin",'<h4 style="margin:12px 0 4px">Box</h4>');
@@ -2526,7 +2527,7 @@ function addScanRow(p,ub){
   return rp&&rp.id==p.id&&rb===ub;
  })[0];
  if(ex){var q=ex.querySelector(".pq");q.value=n(q.value)+1;calcPu()}
- else addRow(p.id,1,ub?n(p.cost)*pk:null,ub?"box":"");
+ else addRow(p.id,1,ub?boxCost(p):null,ub?"box":"");
 }
 function addByCode(c){
  c=String(c||"").trim();if(!c)return;
@@ -2647,7 +2648,7 @@ function puSave(id){
  if(!it.length){alert("Add at least one product with a quantity");return}
  var pd=$("pup").value===""?t:Math.min(n($("pup").value),t);
  if(x)puRevert(x);
- it.forEach(function(i){var p=fd(db.p,i.id);if(!p)return;var m=i.u==="box"?Math.max(1,n(i.ppb)||packOf(p)):1;p.stock=n(p.stock)+n(i.q)*m;if(i.c)p.cost=i.u==="box"?n(i.c)/m:n(i.c)});
+ it.forEach(function(i){var p=fd(db.p,i.id);if(!p)return;var m=i.u==="box"?Math.max(1,n(i.ppb)||packOf(p)):1;p.stock=n(p.stock)+n(i.q)*m;if(i.c){p.cost=i.u==="box"?n(i.c)/m:n(i.c);if(i.u==="box"&&n(p.bco)>0)p.bco=n(i.c)}});
  s.due=n(s.due)+(t-pd);
  var nmx=it[0].name+(it.length>1?" +"+(it.length-1)+" more":"");
  var pdate=($("pudate")&&$("pudate").value)||nowS().slice(0,10),ptime=(x&&String(x.d||"").slice(11))||nowS().slice(11);
@@ -2772,7 +2773,7 @@ function itemCurCost(i){
  if(!p&&i&&i.name){var nm=String(i.name).trim().toLowerCase();p=db.p.filter(function(x){return String(x.name).trim().toLowerCase()===nm})[0]||null}
  if(p)c=isCmb(p)?cmbCost(p):n(p.cost);
  else if(i&&i.cmb&&i.cmb.length){c=0;i.cmb.forEach(function(cc){var x=fd(db.p,cc.id);if(x)c+=n(x.cost)*n(cc.q)})}
- if(c!=null&&i&&i.u==="box")c=c*Math.max(1,n(i.ppb)||packOf(p));
+ if(c!=null&&i&&i.u==="box")c=p&&n(p.bco)>0?n(p.bco):c*Math.max(1,n(i.ppb)||packOf(p));
  return c;
 }
 function itemCost(i){
@@ -2901,7 +2902,7 @@ function saAddCode(c){
  var h=scanHit(c);if(!h){alert("No product has this barcode");return}
  var p=h.p,pk=packOf(p),ub=!!(h.u==="box"&&pk);
  var ex=[].filter.call(document.querySelectorAll(".sa-row"),function(r){return r.querySelector(".sn").value.trim().toLowerCase()===String(ub&&p.bname?p.bname:p.name).toLowerCase()&&(r.getAttribute("data-u")==="box")===ub})[0];
- if(ex){var q=ex.querySelector(".sq");q.value=n(q.value)+1;calcSa()}else saRow({id:p.id,name:ub&&p.bname?p.bname:p.name,qty:1,price:ub?boxPrice(p):p.price,cost:ub?n(p.cost)*pk:p.cost,u:ub?"box":"",ppb:ub?pk:0});
+ if(ex){var q=ex.querySelector(".sq");q.value=n(q.value)+1;calcSa()}else saRow({id:p.id,name:ub&&p.bname?p.bname:p.name,qty:1,price:ub?boxPrice(p):p.price,cost:ub?boxCost(p):p.cost,u:ub?"box":"",ppb:ub?pk:0});
 }
 var DCM=["","Delivery charge kept by shop","Delivery charge refunded to customer","Return delivery charged to customer","Return delivery paid by shop"];
 function saRtHtml(x){
@@ -3356,7 +3357,7 @@ document.addEventListener("click",function(e){
  else if(A=="kdet")dashDetail(i)
  else if(A=="add")addC(i,a.getAttribute("data-u")||"pc");
  else if(A=="cp"){cart[i].qty++;rc()}
- else if(A=="cu"){var cc=cart[i],pp=fd(db.p,cc.id);if(pp){if(cc.u==="box"){cc.u="pc";cc.price=n(pp.price);cc.cost=n(pp.cost)}else{cc.u="box";cc.ppb=packOf(pp);cc.price=boxPrice(pp);cc.cost=n(pp.cost)*packOf(pp)}rc()}}
+ else if(A=="cu"){var cc=cart[i],pp=fd(db.p,cc.id);if(pp){if(cc.u==="box"){cc.u="pc";cc.price=n(pp.price);cc.cost=n(pp.cost)}else{cc.u="box";cc.ppb=packOf(pp);cc.price=boxPrice(pp);cc.cost=boxCost(pp)}rc()}}
  else if(A=="cm"){cart[i].qty--;if(cart[i].qty<=0)cart.splice(i,1);rc()}
  else if(A=="done")done();
  else if(A=="scp")scan(function(c){var h=scanHit(c);if(h)addC(h.p.id,h.u);else{$("ps").value=c;showRes();alert("No product has this barcode")}});
@@ -3387,7 +3388,7 @@ document.addEventListener("click",function(e){
   else if(A=="ssv")saSave(i);
  else if(A=="pad")addRow();
  else if(A=="pdl"){a.closest(".pur-row").remove();calcPu()}
- else if(A=="puu"){var pr=a.closest(".pur-row"),pp=fd(db.p,pr.querySelector(".pp").value),pk=packOf(pp);if(pp&&pk){var toBox=a.textContent!=="BOX";a.textContent=toBox?"BOX":"PCS";pr.querySelector(".pq").placeholder=toBox?"Boxes":"Qty";var pcst=pr.querySelector(".pc");if(pcst)pcst.value=toBox?(n(pp.cost)*pk):(pp.cost||"");calcPu()}}
+ else if(A=="puu"){var pr=a.closest(".pur-row"),pp=fd(db.p,pr.querySelector(".pp").value),pk=packOf(pp);if(pp&&pk){var toBox=a.textContent!=="BOX";a.textContent=toBox?"BOX":"PCS";pr.querySelector(".pq").placeholder=toBox?"Boxes":"Qty";var pcst=pr.querySelector(".pc");if(pcst)pcst.value=toBox?boxCost(pp):(pp.cost||"");calcPu()}}
  else if(A=="psc")scan(addByCode);
  else if(A=="pap"){addProd(i);var pb=$("pbc");if(pb){pb.value="";pb.focus()}puRes("")}
  else if(A=="psp"){var rid=puSave(i);if(rid)printPurchaseInvoice(rid)}
