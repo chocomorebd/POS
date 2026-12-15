@@ -501,28 +501,28 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 .paper.a4 table{min-width:0}
 .paper.a4 .logo{max-height:52px}
 .paper.t58 .ship{margin-top:8px;padding:6px 0 0;background:none;border-top:1px dashed #888;border-radius:0}
-.paper.t58{width:2in;height:3in;max-width:none;padding:1.8mm 2mm;font-size:11px;line-height:1.2;overflow:hidden;box-sizing:border-box}
+.paper.t58{width:48mm;height:3in;max-width:none;padding:1.5mm 5mm 1.5mm 1.2mm;font-size:13px;line-height:1.22;overflow:hidden;box-sizing:border-box}
 .paper.t58,.paper.t58 *{color:#000!important;background:#fff!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important}
 .paper.t58{font-weight:700}
 .paper.t58 .slip{width:100%;min-height:100%;display:flex;flex-direction:column}
 .paper.t58 .tshop{font-size:1.45em;font-weight:900;line-height:1.05;text-align:center;text-transform:uppercase;letter-spacing:.01em;word-break:break-word}
-.paper.t58 .thead{display:flex;align-items:center;justify-content:space-between;gap:2mm;margin:0 0 1mm}
+.paper.t58 .thead{display:flex;align-items:center;justify-content:space-between;gap:1mm;margin:0 0 1mm}
 .paper.t58 .tlogo{flex:0 0 auto;line-height:0;margin:0 0 0 auto;text-align:right}
 .paper.t58 .tlogo .logo{display:block;height:13mm;max-height:none;width:auto;max-width:24mm;margin:0 0 0 auto;object-fit:contain}
-.paper.t58 .tbrand{flex:1 1 auto;min-width:0;margin-left:0;text-align:left;line-height:1}
-.paper.t58 .tbrand .tbn{display:block;font-size:1.55em;font-weight:900;letter-spacing:0;white-space:nowrap}
-.paper.t58 .tbrand .tbb{display:block;font-size:1.1em;font-weight:900;letter-spacing:.06em;margin-top:.4mm}
+.paper.t58 .tbrand{flex:1 1 auto;min-width:0;margin-left:0;text-align:left;line-height:1.1;white-space:nowrap}
+.paper.t58 .tbrand .tbn{display:inline;font-size:1.26em;font-weight:900;letter-spacing:0;white-space:nowrap}
+.paper.t58 .tbrand .tbb{display:inline;font-size:1em;font-weight:900;letter-spacing:.06em;margin-left:.15em;white-space:nowrap}
 .paper.t58 .tphone{font-size:1em;font-weight:700;text-align:center;margin-top:1px;word-break:break-all}
 .paper.t58 .tsep{border-top:1.5px solid #000;margin:3px 0}
-.paper.t58 .tname{font-size:1.12em;font-weight:900;line-height:1.15;word-break:break-word}
-.paper.t58 .tph{font-size:.95em;font-weight:700;word-break:break-all}
+.paper.t58 .tcust{border:1.3px solid #000!important;border-radius:2.2mm;padding:1.1mm 1.8mm 1.3mm;margin:0;line-height:1.24}
+.paper.t58 .tcname{font-size:1.2em;font-weight:900;line-height:1.2;word-break:break-word}
+.paper.t58 .tcph{font-size:1em;font-weight:800;margin-top:.3mm;word-break:break-all}
+.paper.t58 .tcaddr{font-size:.92em;font-weight:700;margin-top:.5mm;word-break:break-word;line-height:1.25}
 .paper.t58 .tsum div{display:flex;justify-content:space-between;gap:8px;padding:1px 0;font-size:.95em;font-weight:700}
 .paper.t58 .tsum .ttot{border-top:1.5px solid #000;margin-top:2px;padding-top:3px;font-size:1.18em;font-weight:900}
 .paper.t58 .tcour{font-size:.88em;font-weight:800;margin-top:3px;text-align:center;text-transform:uppercase;word-break:break-word}
 .paper.t58 .tnote{font-size:.82em;font-weight:600;margin-top:3px;text-align:center;line-height:1.25;word-break:break-word}
-.paper.t58 .tbc{margin-top:auto;padding-top:4px;text-align:center}
-.paper.t58 .bcimg{display:block;width:100%;height:13mm;margin:0}
-.paper.t58 .bct{font-size:.8em;letter-spacing:.08em;font-weight:700;text-align:center;margin-top:1px;font-variant-numeric:tabular-nums}
+.paper.t58 .tcode{font-size:.92em;font-weight:800;text-align:center;margin-top:4px;letter-spacing:.04em;word-break:break-all;line-height:1.25}
 
 .copylabel:empty{display:none}
 #sheet{display:none;flex-direction:column;width:194mm;height:281mm;position:relative}
@@ -543,7 +543,7 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
  #paper.a4{display:none!important}
  #sheet{display:flex!important}
  #sheet:empty{display:none!important}
- .paper.t58{width:2in;height:3in;max-width:none;margin:0;padding:2mm;border:0}
+ .paper.t58{width:48mm;height:3in;max-width:none;margin:0;padding:1.5mm 5mm 1.5mm 1.2mm;border:0;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
 }
 
 /* ---- premium blue / white / green ---- */
@@ -728,7 +728,7 @@ button.main:hover{filter:brightness(1.08)}
   <legend>Print &amp; Save</legend>
   <label for="paperSize">Paper size</label>
   <select id="paperSize"><option value="a4">A4 - 2 copies on one sheet (Office + Customer), text turned sideways</option><option value="t58">Thermal slip 2 x 3 inch</option></select>
-  <p class="hint" id="thermalHint" hidden>Thermal printing: pick your thermal printer, set Margins = None, Scale = 100%, and untick "Headers and footers".</p>
+  <p class="hint" id="thermalHint" hidden>Thermal slip: on this PC just press <b>Print</b> — the slip goes straight to PT-230 over Bluetooth (Chrome/Edge; pick the COM3 / SPP slave port once when asked). A4 invoice uses Chrome's normal print dialog as before (Margins = None, Scale = 100%).</p>
 
   <div class="actions" style="margin-top:12px">
    <button type="button" class="main" id="save">Save invoice</button>
@@ -827,20 +827,30 @@ var DEFLOGO="__CMB_LOGO__";
  function fitSlip(){
   var pe=$("paper"),sl=pe.querySelector(".slip");if(!sl)return;
   pe.style.zoom="1";
+  // min-height:100% makes the slip box exactly as tall as the paper even when the
+  // content is short, so measure the live content height instead of the stretched box.
+  sl.style.minHeight="0";
   var cs=getComputedStyle(pe),av=pe.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  var over=function(){
+   if(sl.getBoundingClientRect().height>av-1)return true;
+   var els=sl.querySelectorAll(".thead,.tsum div,.tcust,.tcname,.tcph,.tcaddr,.tcour,.tnote,.tcode");
+   for(var i=0;i<els.length;i++){if(els[i].scrollWidth>els[i].clientWidth+1)return true}
+   return false;
+  };
   var lg=sl.querySelector(".logo");if(lg)lg.style.display="";
   sl.classList.remove("tight");
   [".em1",".ad1",".foot"].forEach(function(s){var e=sl.querySelector(s);if(e)e.style.display=""});
-  var fs=12;sl.style.fontSize=fs+"px";
-  while(sl.offsetHeight>av&&fs>6){fs-=0.5;sl.style.fontSize=fs+"px"}
-  var hide=function(sel){var e=sl.querySelector(sel);if(!e||e.style.display==="none")return false;e.style.display="none";return sl.offsetHeight>av};
-  if(sl.offsetHeight>av)hide(".em1");
-  if(sl.offsetHeight>av)hide(".ad1");
-  if(sl.offsetHeight>av)hide(".foot");
-  if(sl.offsetHeight>av)hide(".logo");
-  while(sl.offsetHeight>av&&fs>5){fs-=0.5;sl.style.fontSize=fs+"px"}
-  if(sl.offsetHeight>av)sl.classList.add("tight");
+  var fs=13;sl.style.fontSize=fs+"px";
+  while(over()&&fs>6){fs-=0.5;sl.style.fontSize=fs+"px"}
+  var hide=function(sel){var e=sl.querySelector(sel);if(!e||e.style.display==="none")return false;e.style.display="none";return over()};
+  if(over())hide(".em1");
+  if(over())hide(".ad1");
+  if(over())hide(".foot");
+  if(over())hide(".logo");
+  while(over()&&fs>5){fs-=0.5;sl.style.fontSize=fs+"px"}
+  if(over())sl.classList.add("tight");
   var e1=sl.querySelector(".em1");if(e1&&e1.style.display!=="none"){e1.style.fontSize="";var ef=parseFloat(getComputedStyle(e1).fontSize);while(e1.scrollWidth>e1.clientWidth+1&&ef>4){ef-=0.25;e1.style.fontSize=ef+"px"}}
+  sl.style.minHeight="";
   pe.style.zoom="";
  }
  function render(){
@@ -868,20 +878,23 @@ var DEFLOGO="__CMB_LOGO__";
     (c.disc?'<div><span>Discount</span><span>- ৳ '+bn(c.disc)+'</span></div>':"")+
     (c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance</span><span>- ৳ '+bn(c.adv)+'</span></div>':"")+
     '<div class="ttot"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div></div>';
+   // Thermal slip: text-only header (no logo / barcode) for the cleanest, sharpest 48mm print.
    html='<div class="slip">'+
     '<div class="thead">'+
-     '<div class="tbrand"><span class="tbn">ChocoMore</span><span class="tbb">BD</span></div>'+
-     (lg?'<div class="tlogo"><img class="logo" alt="Logo" src="'+lg+'"></div>':"")+
+     '<div class="tbrand"><span class="tbn">ChocoMore</span> <span class="tbb">BD</span></div>'+
     '</div>'+
     (sp?'<div class="tphone">'+esc(sp)+'</div>':"")+
     '<div class="tsep"></div>'+
-    '<div class="tname">'+esc(cn||"—")+'</div>'+
-    (cp?'<div class="tph">'+esc(cp)+'</div>':"")+
+    '<div class="tcust">'+
+     '<div class="tcname">'+esc(cn||"—")+'</div>'+
+     (cp?'<div class="tcph">'+esc(cp)+'</div>':"")+
+     (ca?'<div class="tcaddr">'+esc(ca).replace(/\n/g,"<br>")+'</div>':"")+
+    '</div>'+
     '<div class="tsep"></div>'+
     tsum+
     (invnote?'<div class="tnote"><b>Note:</b> '+esc(invnote).replace(/\n/g,"<br>")+'</div>':"")+
     (cour?'<div class="tcour">'+esc(cour)+'</div>':"")+
-    (trk?'<div class="tbc"><img class="bcimg" alt="" src="'+bcSrc(trk)+'"><div class="bct">'+esc(trk)+'</div></div>':"")+
+    (trk?'<div class="tcode">TRK: '+esc(trk)+'</div>':"")+
     '</div>';
   }else{
    var rows="";
@@ -1146,7 +1159,10 @@ function finalizeSale(){
   if(chg){renderItems();render()}
   var sub=0;it.forEach(function(i){sub+=i.qty*i.price});
  var dcv=num("dc");
- var t=Math.max(0,sub+dcv-num("disc")),pd=$("cour").value==="cash"?t:Math.min(num("adv"),t);
+ var discv=num("disc");
+ var t=Math.max(0,sub+dcv-discv);
+ discv=sub+dcv-t; // discount actually applied (never more than the bill)
+ var pd=$("cour").value==="cash"?t:Math.min(num("adv"),t);
  var nm=$("cname").value.trim(),ph=$("cphone").value.trim();
  var inote=($("invnote")&&$("invnote").value.trim())||"";
  var c=p.db.c.filter(function(x){return(nm&&x.name&&x.name.toLowerCase()===nm.toLowerCase())||(ph&&x.ph&&x.ph===ph)})[0];
@@ -1158,9 +1174,9 @@ function finalizeSale(){
  stk(it,-1);
  if(c&&pd<t)c.due=(+c.due||0)+(t-pd);
  if(old){
-  old.cn=nm||"Walk-in customer";old.cp=ph;old.it=it;old.t=t;old.pd=pd;old.dc=dcv;old.ref=inv;old.note=inote;
+  old.cn=nm||"Walk-in customer";old.cp=ph;old.it=it;old.t=t;old.pd=pd;old.dc=dcv;old.sub=sub;old.disc=discv;old.ref=inv;old.note=inote;
  }else{
-  p.db.sa.unshift({id:Date.now(),d:p.nowS(),cn:nm||"Walk-in customer",cp:ph,it:it,t:t,pd:pd,dc:dcv,ref:inv,note:inote});
+  p.db.sa.unshift({id:Date.now(),d:p.nowS(),cn:nm||"Walk-in customer",cp:ph,it:it,t:t,pd:pd,dc:dcv,sub:sub,disc:discv,ref:inv,note:inote});
  }
  p.sv();
  var w=(old?"Sale updated, stock adjusted ✔":"Sale saved, stock updated ✔");
@@ -1654,6 +1670,7 @@ crSync();phDots();
 try{var ho=load("pos-handoff");if(ho){var H=JSON.parse(ho);linked=H.sid||0;try{localStorage.removeItem("pos-handoff")}catch(e){}
  if(H.it&&H.it.length)items=H.it;
  $("cname").value=H.n||"";$("cphone").value=H.ph||"";$("caddr").value=H.ad||"";
+ $("disc").value=H.disc||"";
  if(H.adv)$("adv").value=H.adv;
  if($("invnote"))$("invnote").value=H.note||"";
  if(H.ref)$("inv").value=H.ref;
@@ -1765,7 +1782,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  $("items").addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.f==="n")fillFromProduct(t,true)});
  function prepPrint(){
   var st=$("pageStyle"),sh=$("sheet");
-  if(isT()){fitSlip();st.textContent="@page{size:2in 3in;margin:0}";return}
+  if(isT()){fitSlip();st.textContent="@page{size:48mm 76.2mm;margin:0}";return}
   st.textContent="@page{size:A4 portrait;margin:8mm}";
   sh.classList.add("measure");
   [].forEach.call(sh.querySelectorAll(".rot"),function(r){var hf=r.querySelector(".half");hf.style.zoom="";var need=hf.scrollHeight,av=r.clientHeight;if(need>av+1)hf.style.zoom=(av/need).toFixed(3)});
@@ -1778,7 +1795,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   window.html2canvas($("paper"),{scale:2,backgroundColor:"#ffffff",onclone:function(d){
    var p=d.getElementById("paper");p.style.zoom="1";p.style.position="static";p.style.left="auto";p.style.top="auto";p.style.pointerEvents="auto";p.style.margin="0";p.style.border="0";p.style.overflow="hidden";
   }}).then(function(cv){
-   var W=406,H=Math.max(1,Math.round(cv.height*W/cv.width)),o=document.createElement("canvas");o.width=W;o.height=H;
+   var W=384,H=Math.max(1,Math.round(cv.height*W/cv.width)),o=document.createElement("canvas");o.width=W;o.height=H;
    var g=o.getContext("2d");g.fillStyle="#ffffff";g.fillRect(0,0,W,H);g.drawImage(cv,0,0,W,H);
    cb(o.toDataURL("image/png"));
   }).catch(function(){cb(null)});
@@ -1808,19 +1825,15 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  }
  function isMobile(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")}
  function doPrint(){
+  // A4 invoice: Chrome's normal print dialog, exactly as before.
   if(!isT()){prepPrint();nativePrint();return}
-  // PC: print the live 2 x 3 inch slip directly from this page (crisp vector text,
-  // exact @page size). The old image-in-hidden-iframe path fails on many PCs.
-  if(!isMobile()){
-   prepPrint();
-   setTimeout(function(){prepPrint();nativePrint()},80);
-   return;
-  }
+  // Thermal slip on PC: send the ESC/POS raster straight to PT-230 over Bluetooth.
+  if(!isMobile()){doDirectPrint();return}
   // Phones: print a clean 2 x 3 inch image (also used by RawBT), so the POS
   // page padding / browser print layout can never shift or cut the slip.
   slipPng(function(u){
    if(!u){prepPrint();nativePrint();return}
-   var doc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc($("inv").value||"Invoice")+'</title><style>@page{size:2in 3in;margin:0}html,body{margin:0;padding:0;background:#fff;width:2in;height:3in;overflow:hidden}img{display:block;width:2in;height:3in;object-fit:contain}</style></head><body><img src="'+u+'" alt=""></body></html>';
+   var doc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc($("inv").value||"Invoice")+'</title><style>@page{size:48mm 76.2mm;margin:0}html,body{margin:0;padding:0;background:#fff;width:48mm;height:76.2mm;overflow:hidden}img{display:block;width:48mm;height:76.2mm;object-fit:contain}</style></head><body><img src="'+u+'" alt=""></body></html>';
    printDoc(doc);
   });
  }
@@ -1840,6 +1853,95 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
    }catch(e){alert("Could not open RawBT. Use Print here instead.")}
   });
  });
+ /* ---------- direct ESC/POS printing over Bluetooth serial (PC, Chrome/Edge Web Serial) ---------- */
+ var DP_BAUD=9600,dpBusy=false;
+ function serialApi(){
+  try{
+   if(navigator.serial)return navigator.serial;
+   if(window.parent&&window.parent!==window&&window.parent.navigator&&window.parent.navigator.serial)return window.parent.navigator.serial;
+  }catch(e){}
+  return null;
+ }
+ function rasterizeSlip(u,cb){
+  var im=new Image();
+  im.onload=function(){
+   // Print the complete 384 x 608 (48 x 76.2 mm) slip, exactly the same image and
+   // physical size that RawBT receives on the phone — do not crop its height.
+   var W=384,H=Math.max(1,Math.round(im.height*W/im.width));
+   var cv=document.createElement("canvas");cv.width=W;cv.height=H;
+   var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.drawImage(im,0,0,W,H);
+   var d=g.getImageData(0,0,W,H).data,rows=[];
+   for(var y=0;y<H;y++){
+    var rb=new Uint8Array(48);
+    for(var x=0;x<W;x++){
+     var i=(y*W+x)*4,lum=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
+     if(lum<170){rb[x>>3]|=(0x80>>(x&7))}
+    }
+    rows.push(rb);
+   }
+   cb(rows,H);
+  };
+  im.onerror=function(){cb(null)};
+  im.src=u;
+ }
+ function escposRaster(rows,H){
+  // ESC @ (init) + GS v 0 m=0 xL=48 xH=0 yL yH + 48 bytes per dot row + feed 3 lines
+  var head=[0x1B,0x40,0x1D,0x76,0x30,0x00,0x30,0x00,H&255,(H>>8)&255];
+  var out=new Uint8Array(head.length+H*48+4);
+  out.set(head,0);
+  var o=head.length;
+  for(var y=0;y<H;y++){out.set(rows[y],o);o+=48}
+  out[o++]=0x1B;out[o++]=0x64;out[o++]=0x03;out[o++]=0x0A;
+  return out.slice(0,o);
+ }
+ function doDirectPrint(){
+  if(dpBusy)return;
+  if(!isT()){msg("Choose Thermal slip 2 x 3 inch first.");return}
+  var ser=serialApi();
+  if(!ser){
+   msg("Direct print needs Chrome/Edge — opening the normal print dialog…");
+   prepPrint();
+   setTimeout(function(){prepPrint();nativePrint()},80);
+   return;
+  }
+  if(!window.html2canvas){msg("Slip renderer did not load. Check internet and reload the page.");return}
+  dpBusy=true;msg("Preparing slip…");
+  slipPng(function(u){
+   if(!u){dpBusy=false;msg("Could not prepare the slip image.");return}
+   rasterizeSlip(u,function(rows,H){
+    if(!rows){dpBusy=false;msg("Could not convert the slip.");return}
+    var data=escposRaster(rows,H);
+    (async function(){
+     var port=null,writer=null;
+     try{
+      var ports=await ser.getPorts();
+      if(ports&&ports.length){port=ports[ports.length-1]}
+      else{port=await ser.requestPort()}
+      var opened=false,lastErr=null;
+      for(var attempt=0;attempt<3&&!opened;attempt++){
+       try{await port.open({baudRate:DP_BAUD,dataBits:8,stopBits:1,parity:"none",flowControl:"none",bufferSize:4096});opened=true}
+       catch(e){lastErr=e;if(attempt<2)await new Promise(function(r){setTimeout(r,700)})}
+      }
+      if(!opened)throw new Error("Could not open the printer port ("+(lastErr&&lastErr.message?lastErr.message:lastErr)+"). Turn PT-230 ON, disconnect it from any phone, and make sure Windows Bluetooth shows PT-230_3894 connected.")
+      writer=port.writable.getWriter();
+      for(var i=0;i<data.length;i+=1024){await writer.write(data.subarray(i,Math.min(data.length,i+1024)))}
+      try{await writer.close()}catch(e){}
+      try{writer.releaseLock()}catch(e){}
+      writer=null;
+      try{await port.close()}catch(e){}
+      msg("Sent to printer ✔");
+     }catch(err){
+      try{if(writer){try{writer.releaseLock()}catch(e){}}}catch(e){}
+      try{if(port&&(port.readable||port.writable)){await port.close()}}catch(e){}
+      msg("");
+      var m=(err&&err.message)?err.message:String(err);
+      if(err&&err.name==="NotFoundError"){msg("Direct print cancelled.")}
+      else{alert("Direct print failed: "+m+"\n\n• Check PT-230 is ON and phone Bluetooth is off.\n• In the port list choose COM3 / SPP slave (PT-230_3894).\n• Then press Print again.")}
+     }finally{dpBusy=false}
+    })();
+   });
+  });
+ }
  function saveFile(name,blob){
   var p;try{p=(window.claude&&window.claude.use)?window.claude.use("downloads"):Promise.resolve(null)}catch(e){p=Promise.resolve(null)}
   return p.then(function(d){
@@ -1926,7 +2028,9 @@ function invSrc(){return $("isrc").textContent.replace(/<\\\/script/g,"</script"
 function inv(x){
  if(!x)return;
  var cad="";try{var cr=db.c.filter(function(y){return(x.cp&&y.ph==x.cp)||(y.name&&x.cn&&y.name.toLowerCase()==String(x.cn).toLowerCase())})[0];cad=(cr&&cr.ad)||""}catch(e){}
- try{localStorage.setItem("pos-handoff",JSON.stringify({n:(x.cn=="ওয়াক-ইন কাস্টমার"||x.cn=="Walk-in customer")?"":x.cn,ph:x.cp||"",ad:cad,it:x.it.map(function(i){return{n:i.name,q:i.qty,p:i.price,c:i.cost,u:i.u||"",ppb:i.u==="box"?(i.ppb||0):0}}),adv:x.pd,sid:x.id,ref:x.ref||"",dc:x.dc||0,cr:x.cr||null,note:x.note||""}))}catch(e){}
+ var xsub=0;(x.it||[]).forEach(function(i){xsub+=n(i.price)*n(i.qty)});
+ var xdisc=x.disc!=null?n(x.disc):Math.max(0,xsub+n(x.dc||0)-n(x.t));
+ try{localStorage.setItem("pos-handoff",JSON.stringify({n:(x.cn=="ওয়াক-ইন কাস্টমার"||x.cn=="Walk-in customer")?"":x.cn,ph:x.cp||"",ad:cad,it:x.it.map(function(i){return{n:i.name,q:i.qty,p:i.price,c:i.cost,u:i.u||"",ppb:i.u==="box"?(i.ppb||0):0}}),disc:xdisc,adv:x.pd,sid:x.id,ref:x.ref||"",dc:x.dc||0,cr:x.cr||null,note:x.note||""}))}catch(e){}
  ifl=1;$("ifr").srcdoc=invSrc();tab="i";render();
 }
 var fb=window.firebase,usr=null,FS=null,AU=null,logs=[],unsub=[],last={},rd={},mig=0;
@@ -2041,6 +2145,7 @@ function render(){
  if(!uiOk){uiOk=1;uiRestore()}
  if(typeof CRN!="undefined")CRN.carrybee="Carrybee";
  try{if(db&&db.p&&db.p.sort)db.p.sort(cmpN)}catch(e){}
+ try{repairLegacyDiscounts()}catch(e){}
  var keep=lastTab,dir=0;
  if(keep&&keep!=tab){
   var ia=-1,ib=-1;
@@ -2864,6 +2969,26 @@ var sq="";
 function custOf(nm,ph){nm=String(nm||"").toLowerCase();return db.c.filter(function(x){return(nm&&x.name&&x.name.toLowerCase()===nm)||(ph&&x.ph&&x.ph===ph)})[0]}
 function saDue(x){return Math.max(0,n(x.t)-n(x.pd))}
 function saGoods(x){return Math.max(0,n(x.t)-n(x.dc))}
+function saSub(x){return sum(x.it||[],function(i){return n(i.price)*n(i.qty)})}
+function saDisc(x){if(x.disc!=null)return n(x.disc);return Math.max(0,saSub(x)+n(x.dc)-n(x.t))}
+/* Old sales were saved without their discount. If the unpaid amount is exactly that
+   discount, it was never a real due — the discount had been counted as due. Repair it. */
+function repairLegacyDiscounts(){
+ if(!db||!db.sa)return;
+ var chg=false;
+ db.sa.forEach(function(x){
+  if(x.manual||x.disc!=null)return;
+  var sub=saSub(x),d=Math.max(0,sub+n(x.dc)-n(x.t));
+  if(d<=0)return;
+  x.sub=sub;x.disc=d;chg=true;
+  var due=saDue(x);
+  if(due>0&&Math.abs(due-d)<0.01){
+   x.pd=n(x.t);
+   var c=custOf(x.cn,x.cp);if(c&&n(c.due)>0)c.due=Math.max(0,n(c.due)-due);
+  }
+ });
+ if(chg&&usr)try{sv()}catch(e){}
+}
 function itemCurCost(i){
  var p=null,c=null;
  if(i&&i.id)p=fd(db.p,i.id);
@@ -2895,7 +3020,7 @@ function saList(q){
  var T=sum(a,saGoods),D=sum(a,saDue),COD=sum(a,function(x){return n(x.t)}),all=a;a=pgSlice("s",a);
  return'<div class="g2c" style="margin:10px 0"><div class="wc"><div><b>'+bn(all.length)+'</b><span>Sales</span></div></div><div class="wc"><div><b>৳'+f(T)+'</b><span>Product value'+(D?' · Due ৳'+f(D):'')+(COD>T?' · COD ৳'+f(COD):'')+'</span></div></div></div>'+
  (a.length?a.map(function(x){var L=(x.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ");
-  return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'</div><div class="sm">'+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div>'+crChip(x)+(x.rt&&x.rt.length?'<div class="sm lw">↩ '+((x.it||[]).length?'Returned ৳'+f(sum(x.rt,function(r){return n(r.amt)})):'Fully returned')+'</div>':'')+'</span><span style="text-align:right"><b>৳'+f(saGoods(x))+'</b><div class="sm">Product value</div>'+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':'')+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'</span></div><div style="margin-top:6px"><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sed" data-i="'+x.id+'">Edit</a><a data-a="sin" data-i="'+x.id+'">Invoice</a><a data-a="scr" data-i="'+x.id+'">Courier</a>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<a data-a="crt" data-i="'+x.id+'">Track</a>':'')+'<a data-a="srt" data-i="'+x.id+'">Return</a><a class="x" data-a="sdl" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No sales found</div>')+pgr("s",all.length);
+  return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'</div><div class="sm">'+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div>'+crChip(x)+(x.rt&&x.rt.length?'<div class="sm lw">↩ '+((x.it||[]).length?'Returned ৳'+f(sum(x.rt,function(r){return n(r.amt)})):'Fully returned')+'</div>':'')+'</span><span style="text-align:right"><b>৳'+f(saSub(x))+'</b><div class="sm">Product value</div>'+(saDisc(x)>0?'<div class="sm">Discount −৳'+f(saDisc(x))+'</div>':'')+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':(saDisc(x)>0?'<div class="sm">Total ৳'+f(x.t)+'</div>':''))+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'</span></div><div style="margin-top:6px"><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sed" data-i="'+x.id+'">Edit</a><a data-a="sin" data-i="'+x.id+'">Invoice</a><a data-a="scr" data-i="'+x.id+'">Courier</a>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<a data-a="crt" data-i="'+x.id+'">Track</a>':'')+'<a data-a="srt" data-i="'+x.id+'">Return</a><a class="x" data-a="sdl" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No sales found</div>')+pgr("s",all.length);
 }
 function salesPg(){return'<h2>Sales</h2><div class="crbar"><button class="g" data-a="csv" data-i="s" style="font-size:12px">▤ CSV</button><button class="g" data-a="crr">↻ Refresh courier status</button><button class="g" data-a="crs">⚙ Courier setup</button></div><input id="sq" placeholder="Search customer, phone, invoice no. or product" autocomplete="off" value="'+esc(sq)+'">'+dfBar("s")+'<div id="slist">'+saList(sq)+'</div>'}
 /* ===== courier parcels / vendor views ===== */
@@ -2995,9 +3120,9 @@ function parcelsPage(){
  (v.length?v.map(function(x){return'<div class="cd it" data-a="vsel" data-i="'+x.k+'" style="cursor:pointer"><span><div class="bd">'+esc(x.nm)+'</div><div class="sm">'+esc(x.ph||"")+'</div><div class="sm">'+pc(x.t,"parcel")+' · '+bn(x.a)+' active'+(x.due?' · due ৳'+f(x.due):'')+'</div></span><span style="text-align:right"><b>৳'+f(x.amt)+'</b><div class="sm">value</div><div class="sm" style="margin-top:4px">View →</div></span></div>'}).join(""):'<div class="em">No suppliers added yet</div>')}
 function saDetail(id){
  var x=fd(db.sa,id);if(!x)return;
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:560px"><h3>Sale details'+(x.manual?' <span class="crs">MANUAL</span>':'')+'</h3><div class="sm">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'<br>'+bn(x.d.slice(0,16))+(x.ref?' · Invoice '+esc(x.ref):'')+'</div><div style="margin:12px 0">'+(x.it||[]).map(function(i){return'<div class="it" style="margin-bottom:6px"><span><div class="bd">'+esc(i.name)+'</div><div class="sm">৳'+f(i.price)+' × '+f(i.qty)+(i.u==="box"?' box':'')+'</div></span><b>৳'+f(n(i.price)*n(i.qty))+'</b></div>'}).join("")+'</div><hr style="border:0;border-top:1px solid var(--bd)"><div class="it"><span>Product value</span><b>৳'+f(saGoods(x))+'</b></div>'+(n(x.dc)?'<div class="it"><span>Delivery charge</span><b>৳'+f(x.dc)+'</b></div>':'')+'<div class="it"><span>Total (COD)</span><b>৳'+f(x.t)+'</b></div><div class="it"><span>Paid</span><b>৳'+f(x.pd)+'</b></div>'+(saDue(x)?'<div class="it"><span>Due</span><b class="lw">৳'+f(saDue(x))+'</b></div>':'')+(x.manual?'':'<div class="it"><span>Profit</span><b>৳'+f(saProfit(x))+'</b></div>')+(x.cr?'<div style="margin:8px 0">'+crChip(x)+(x.ad?'<div class="sm">📍 '+esc(x.ad)+'</div>':'')+'</div>':'')+saRtHtml(x)+(x.note?'<div class="sm" style="margin:8px 0"><b>Note:</b> '+esc(x.note).replace(/\n/g,"<br>")+'</div>':'')+'<div class="r" style="margin-top:12px"><button data-a="scr" data-i="'+x.id+'">Courier</button>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<button class="g" data-a="crt" data-i="'+x.id+'">Track</button>':'')+'<button data-a="sed" data-i="'+x.id+'">Edit</button><button class="g" data-a="srt" data-i="'+x.id+'">Return</button><button class="g" data-a="sin" data-i="'+x.id+'">Invoice</button>'+(x.manual?'<button class="g" data-a="sdl" data-i="'+x.id+'">Delete</button>':'')+'<button class="g" data-a="no">Close</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:560px"><h3>Sale details'+(x.manual?' <span class="crs">MANUAL</span>':'')+'</h3><div class="sm">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'<br>'+bn(x.d.slice(0,16))+(x.ref?' · Invoice '+esc(x.ref):'')+'</div><div style="margin:12px 0">'+(x.it||[]).map(function(i){return'<div class="it" style="margin-bottom:6px"><span><div class="bd">'+esc(i.name)+'</div><div class="sm">৳'+f(i.price)+' × '+f(i.qty)+(i.u==="box"?' box':'')+'</div></span><b>৳'+f(n(i.price)*n(i.qty))+'</b></div>'}).join("")+'</div><hr style="border:0;border-top:1px solid var(--bd)"><div class="it"><span>Product value</span><b>৳'+f(saSub(x))+'</b></div>'+(saDisc(x)>0?'<div class="it"><span>Discount</span><b>−৳'+f(saDisc(x))+'</b></div>':'')+(n(x.dc)?'<div class="it"><span>Delivery charge</span><b>৳'+f(x.dc)+'</b></div>':'')+'<div class="it"><span>Total (COD)</span><b>৳'+f(x.t)+'</b></div><div class="it"><span>Paid</span><b>৳'+f(x.pd)+'</b></div>'+(saDue(x)?'<div class="it"><span>Due</span><b class="lw">৳'+f(saDue(x))+'</b></div>':'')+(x.manual?'':'<div class="it"><span>Profit</span><b>৳'+f(saProfit(x))+'</b></div>')+(x.cr?'<div style="margin:8px 0">'+crChip(x)+(x.ad?'<div class="sm">📍 '+esc(x.ad)+'</div>':'')+'</div>':'')+saRtHtml(x)+(x.note?'<div class="sm" style="margin:8px 0"><b>Note:</b> '+esc(x.note).replace(/\n/g,"<br>")+'</div>':'')+'<div class="r" style="margin-top:12px"><button data-a="scr" data-i="'+x.id+'">Courier</button>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<button class="g" data-a="crt" data-i="'+x.id+'">Track</button>':'')+'<button data-a="sed" data-i="'+x.id+'">Edit</button><button class="g" data-a="srt" data-i="'+x.id+'">Return</button><button class="g" data-a="sin" data-i="'+x.id+'">Invoice</button>'+(x.manual?'<button class="g" data-a="sdl" data-i="'+x.id+'">Delete</button>':'')+'<button class="g" data-a="no">Close</button></div></div></div>';
 }
-function calcSa(){var t=0;document.querySelectorAll(".sa-row").forEach(function(r){var l=n(r.querySelector(".sq").value)*n(r.querySelector(".sp").value);r.querySelector(".sl").textContent="৳"+f(l);t+=l});var e=$("stot");if(e)e.textContent="৳"+f(t)}
+function calcSa(){var t=0;document.querySelectorAll(".sa-row").forEach(function(r){var l=n(r.querySelector(".sq").value)*n(r.querySelector(".sp").value);r.querySelector(".sl").textContent="৳"+f(l);t+=l});var d=$("sedisc")?n($("sedisc").value):0,dc=$("srow")?n($("srow").getAttribute("data-dc")):0;var e=$("stot");if(e)e.textContent="৳"+f(Math.max(0,t+dc-d))}
 function saRow(i){
  var p=i&&i.id?fd(db.p,i.id):(i?byName(db.p,i.name):null),pk=p?packOf(p):0,ub=!!(pk&&i&&i.u==="box");
  var d=document.createElement("div");d.className="sa-row";d.setAttribute("data-u",ub?"box":"pc");d.setAttribute("data-ppb",ub?(n(i.ppb)||pk):pk);
@@ -3012,7 +3137,7 @@ function saAddCode(c){
  var ex=[].filter.call(document.querySelectorAll(".sa-row"),function(r){return r.querySelector(".sn").value.trim().toLowerCase()===String(ub&&p.bname?p.bname:p.name).toLowerCase()&&(r.getAttribute("data-u")==="box")===ub})[0];
  if(ex){var q=ex.querySelector(".sq");q.value=n(q.value)+1;calcSa()}else saRow({id:p.id,name:ub&&p.bname?p.bname:p.name,qty:1,price:ub?boxPrice(p):p.price,cost:ub?boxCost(p):p.cost,u:ub?"box":"",ppb:ub?pk:0});
 }
-var DCM=["","Delivery charge kept by shop","Delivery charge refunded to customer","Return delivery charged to customer","Return delivery paid by shop"];
+var DCM=["","ডেলিভারি চার্জ দোকানই রাখবে","ডেলিভারি চার্জ কাস্টমারকে ফেরত দেওয়া হয়েছে","রিটার্ন ডেলিভারি চার্জ কাস্টমারের বাকিতে যোগ হয়েছে","রিটার্ন ডেলিভারি খরচ দোকান বহন করেছে (খরচে যোগ হয়েছে)"];
 function saRtHtml(x){
  if(!x.rt||!x.rt.length)return'';
  return'<hr style="border:0;border-top:1px solid var(--bd)"><div style="margin:8px 0 4px"><b>Returns</b></div>'+x.rt.map(function(r){var cash=r.cash==null?r.rf:r.cash;return'<div class="cd" style="padding:10px;margin:0 0 6px"><div class="it"><span><div class="sm">'+bn(String(r.d||"").slice(0,16))+(r.note?' · '+esc(r.note):'')+'</div><div class="bd" style="font-size:13px">'+(r.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ")+'</div>'+(r.dm?'<div class="sm">'+DCM[r.dm]+' · ৳'+f(r.dc)+(n(r.short)>0?' · ৳'+f(r.short)+' added to customer due':'')+'</div>':'')+'</span><span style="text-align:right"><b class="lw">−৳'+f(r.amt)+'</b><div class="sm">Cash back ৳'+f(cash)+(n(r.cr)>0?' · Credit ৳'+f(r.cr):'')+'</div></span></div></div>'}).join("");
@@ -3026,7 +3151,7 @@ function saRet(id){
  +'<div class="it" style="margin:10px 0 6px"><label style="margin:0">Quantity the customer is returning</label><a data-a="rall" data-i="'+x.id+'" style="margin:0">Return all items</a></div>'
  +its.map(function(i,k){return'<div class="ret-row" data-k="'+k+'"><span><div class="bd">'+esc(i.name)+'</div><div class="sm">Sold '+f(i.qty)+(i.u==="box"?' box':'')+' × ৳'+f(i.price)+'</div></span><input class="rq" type="number" min="0" max="'+n(i.qty)+'" inputmode="decimal" placeholder="0"></div>'}).join("")
  +'<div class="it" style="margin:8px 0"><b>Return value</b><b id="rtot">৳0</b></div>'
- +'<label>Delivery charge</label><select id="rdm"><option value="0">No delivery charge involved</option><option value="1">Customer paid it · shop keeps it</option><option value="2">Customer paid it · refund it too</option><option value="3">Customer did not pay · charge return delivery to customer</option><option value="4">Shop bears the delivery cost (adds to Expenses)</option></select>'
+ +'<label>ডেলিভারি চার্জ</label><select id="rdm"><option value="0">ডেলিভারি চার্জের কোনো হিসাব নেই</option><option value="1">কাস্টমার দিয়েছে · দোকানই রাখবে</option><option value="2">কাস্টমার দিয়েছে · সেটাও ফেরত দেওয়া হবে</option><option value="3">কাস্টমার দেয়নি · রিটার্ন ডেলিভারি চার্জ কাস্টমারের বাকিতে যোগ হবে</option><option value="4">দোকান ডেলিভারি খরচ বহন করবে (খরচে যোগ হবে)</option></select>'
  +'<div id="rdw" style="display:none"><label>Delivery charge amount (৳)</label><input id="rdc" type="number" min="0" inputmode="decimal"></div>'
  +'<div class="sm" id="rhint" style="margin:8px 0"></div>'
  +'<label>Cash paid back to customer (৳)</label><input id="rfd" type="number" min="0" inputmode="decimal"'+(c?'':' readonly')+'>'
@@ -3092,8 +3217,10 @@ function saRetSave(id){
 }
 function saForm(id){
  var x=fd(db.sa,id);if(!x)return;
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>Edit sale</h3><label>Customer name</label><input id="sec" placeholder="Walk-in customer" value="'+esc(isW(x)?"":x.cn)+'"><label>Phone</label><input id="sep" type="tel" value="'+esc(x.cp||"")+'"><label>Products (name, qty, price, cost)</label><div class="r"><input id="sbc" placeholder="Scan or type a barcode, then press Enter" autocomplete="off"><button class="g" data-a="ssc">'+IC.cam+'</button></div><div id="srow"></div><datalist id="sdl">'+db.p.map(function(p){return'<option value="'+esc(p.name)+'">'}).join("")+'</datalist><div class="r"><button class="g" data-a="sad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="stot">৳0</b></div><label>Amount paid (blank = full)</label><input id="sepd" type="number" inputmode="decimal" value="'+esc(n(x.pd)>=n(x.t)?"":x.pd)+'"><div class="r" style="margin-top:6px"><button data-a="ssv" data-i="'+x.id+'" style="flex:1">Save changes</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ var xd=saDisc(x),xdc=n(x.dc);
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>Edit sale</h3><label>Customer name</label><input id="sec" placeholder="Walk-in customer" value="'+esc(isW(x)?"":x.cn)+'"><label>Phone</label><input id="sep" type="tel" value="'+esc(x.cp||"")+'"><label>Products (name, qty, price, cost)</label><div class="r"><input id="sbc" placeholder="Scan or type a barcode, then press Enter" autocomplete="off"><button class="g" data-a="ssc">'+IC.cam+'</button></div><div id="srow" data-dc="'+xdc+'"></div><datalist id="sdl">'+db.p.map(function(p){return'<option value="'+esc(p.name)+'">'}).join("")+'</datalist><div class="r"><button class="g" data-a="sad">＋ Add product</button></div>'+(xdc?'<div class="sm" style="margin:6px 0">Delivery charge ৳'+f(xdc)+'</div>':'')+'<label>Discount</label><input id="sedisc" type="number" min="0" inputmode="decimal" placeholder="0" value="'+esc(xd||"")+'"><div class="it" style="margin:6px 0"><b>Total'+(xdc?' (with delivery)':'')+'</b><b id="stot">৳0</b></div><label>Amount paid (blank = full)</label><input id="sepd" type="number" inputmode="decimal" value="'+esc(n(x.pd)>=n(x.t)?"":x.pd)+'"><div class="r" style="margin-top:6px"><button data-a="ssv" data-i="'+x.id+'" style="flex:1">Save changes</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  (x.it||[]).forEach(function(i){saRow(i)});
+ calcSa();
  $("m").oninput=calcSa;
  $("m").onchange=function(e){if(e.target.className=="sn"){var p=byName(db.p,e.target.value.trim()),pr=e.target.parentNode.querySelector(".sp"),co=e.target.parentNode.querySelector(".sc");if(p&&pr&&!n(pr.value))pr.value=p.price;if(p&&co&&!n(co.value))co.value=p.cost}calcSa()};
 }
@@ -3106,14 +3233,15 @@ function saSave(id){
    var cv=r.querySelector(".sc").value;var rec={id:o?o.id:(p?p.id:0),name:o?o.name:(p?p.name:nm),qty:q,price:pr,cost:cv!==""?n(cv):(o?o.cost:(p?p.cost:0)),u:ub?"box":"",ppb:ub?(+r.getAttribute("data-ppb")||(o&&o.ppb)||packOf(p)||0):0};if(p&&isCmb(p)){var cc2=cmbCost(p);if(cc2>0)rec.cost=cc2;rec.cmb=p.cmb}it.push(rec);t+=q*pr}
  });
  if(!it.length){alert("Add at least one product with a quantity");return}
- t+=n(x.dc);
+ var subt=t,disc=Math.max(0,n($("sedisc")?$("sedisc").value:0));
+ t=Math.max(0,subt+n(x.dc)-disc);
  var cn=$("sec").value.trim()||"Walk-in customer",cp=$("sep").value.trim();
  var pd=$("sepd").value===""?t:Math.min(n($("sepd").value),t);
  (x.it||[]).forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),1);else if(p)p.stock=n(p.stock)+lineQty(i)});
  var oc=custOf(x.cn,x.cp);if(oc)oc.due=n(oc.due)-saDue(x);
  it.forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),-1);else if(p)p.stock=n(p.stock)-n(i.qty)*lineMult(i)});
  var nc=custOf(cn,cp);if(nc)nc.due=n(nc.due)+(t-pd);
- x.cn=cn;x.cp=cp;x.it=it;x.t=t;x.pd=pd;
+ x.cn=cn;x.cp=cp;x.it=it;x.t=t;x.pd=pd;x.sub=subt;x.disc=disc;
  sv();$("m").innerHTML="";render();
 }
 function saDel(id){
