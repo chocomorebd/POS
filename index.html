@@ -501,7 +501,7 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 .paper.a4 table{min-width:0}
 .paper.a4 .logo{max-height:52px}
 .paper.t58 .ship{margin-top:8px;padding:6px 0 0;background:none;border-top:1px dashed #888;border-radius:0}
-.paper.t58{width:48mm;height:3in;max-width:none;padding:1.5mm 5mm 1.5mm 1.2mm;font-size:13px;line-height:1.22;overflow:hidden;box-sizing:border-box}
+.paper.t58{width:48mm;height:3in;max-width:none;padding:1.5mm 2mm 1.5mm 6mm;font-size:13px;line-height:1.22;overflow:hidden;box-sizing:border-box}
 .paper.t58,.paper.t58 *{color:#000!important;background:#fff!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important}
 .paper.t58{font-weight:700}
 .paper.t58 .slip{width:100%;min-height:100%;display:flex;flex-direction:column}
@@ -543,7 +543,7 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
  #paper.a4{display:none!important}
  #sheet{display:flex!important}
  #sheet:empty{display:none!important}
- .paper.t58{width:48mm;height:3in;max-width:none;margin:0;padding:1.5mm 5mm 1.5mm 1.2mm;border:0;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+ .paper.t58{width:48mm;height:3in;max-width:none;margin:0;padding:1.5mm 2mm 1.5mm 6mm;border:0;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
 }
 
 /* ---- premium blue / white / green ---- */
@@ -1855,6 +1855,14 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  });
  /* ---------- direct ESC/POS printing over Bluetooth serial (PC, Chrome/Edge Web Serial) ---------- */
  var DP_BAUD=9600,dpBusy=false;
+ // Print quality: slower head + more heat/rest = darker, cleaner thermal slip.
+ // ESC 7 n1 n2 n3 -> n1=max heat dots (8*(n1+1)), n2=heat time (10us), n3=heat interval (10us)
+ var DP_HEAT_DOTS=7,DP_HEAT_TIME=210,DP_HEAT_INTERVAL=30;
+ // DC2 # n -> lower 5 bits = density (50% + 5%*n), upper 3 bits = extra break time. 0x14 = 150%.
+ var DP_DENSITY=0x14;
+ // Keep 0: slip is centered by equal left/right CSS padding. If this printer still cuts
+ // one side, use a small shift in dots (1 dot = 1/8 mm); increase for left cut, decrease for right cut.
+ var DP_SHIFT_DOTS=0;
  function serialApi(){
   try{
    if(navigator.serial)return navigator.serial;
@@ -1869,13 +1877,13 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
    // physical size that RawBT receives on the phone — do not crop its height.
    var W=384,H=Math.max(1,Math.round(im.height*W/im.width));
    var cv=document.createElement("canvas");cv.width=W;cv.height=H;
-   var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.drawImage(im,0,0,W,H);
+   var g=cv.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,H);g.imageSmoothingEnabled=true;g.drawImage(im,DP_SHIFT_DOTS,0,W,H);
    var d=g.getImageData(0,0,W,H).data,rows=[];
    for(var y=0;y<H;y++){
     var rb=new Uint8Array(48);
     for(var x=0;x<W;x++){
      var i=(y*W+x)*4,lum=d[i]*0.299+d[i+1]*0.587+d[i+2]*0.114;
-     if(lum<170){rb[x>>3]|=(0x80>>(x&7))}
+     if(lum<205){rb[x>>3]|=(0x80>>(x&7))}
     }
     rows.push(rb);
    }
@@ -1885,8 +1893,8 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   im.src=u;
  }
  function escposRaster(rows,H){
-  // ESC @ (init) + GS v 0 m=0 xL=48 xH=0 yL yH + 48 bytes per dot row + feed 3 lines
-  var head=[0x1B,0x40,0x1D,0x76,0x30,0x00,0x30,0x00,H&255,(H>>8)&255];
+  // ESC @ (init) + ESC 7 (slower heating for cleaner print) + DC2 # (density) + GS v 0 m=0 xL=48 xH=0 yL yH + 48 bytes per dot row + feed 3 lines
+  var head=[0x1B,0x40,0x1B,0x37,DP_HEAT_DOTS,DP_HEAT_TIME,DP_HEAT_INTERVAL,0x12,0x23,DP_DENSITY,0x1D,0x76,0x30,0x00,0x30,0x00,H&255,(H>>8)&255];
   var out=new Uint8Array(head.length+H*48+4);
   out.set(head,0);
   var o=head.length;
