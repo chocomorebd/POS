@@ -513,6 +513,14 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 .paper.t58 .tbrand .tbn{display:inline;font-size:1.26em;font-weight:900;letter-spacing:0;white-space:nowrap}
 .paper.t58 .tbrand .tbb{display:inline;font-size:1em;font-weight:900;letter-spacing:.06em;margin-left:.15em;white-space:nowrap}
 .paper.t58 .tphone{font-size:1em;font-weight:700;text-align:center;margin-top:1px;word-break:break-all}
+.paper.t58 .thead{justify-content:center}
+.paper.t58 .tbrand{flex:0 0 auto;font-size:1.05em;font-weight:900}
+.paper.t58 .tphone{font-size:.85em}
+.paper.t58 .titem{font-size:.9em;margin-bottom:2px;word-break:break-word}
+.paper.t58 .tline{display:flex;justify-content:space-between;gap:6px}
+.paper.t58 .slip.compact .titem{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin:0}
+.paper.t58 .slip.compact .tline{flex:none}
+.paper.t58 .slip.compact .tsep{margin:1px 0}
 .paper.t58 .tsep{border-top:1.5px solid #000;margin:3px 0}
 .paper.t58 .tcust{border:1.3px solid #000!important;border-radius:2.2mm;padding:1.1mm 1.8mm 1.3mm;margin:0;line-height:1.24}
 .paper.t58 .tcname{font-size:1.2em;font-weight:900;line-height:1.2;word-break:break-word}
@@ -521,6 +529,9 @@ button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--
 .paper.t58 .tsum div{display:flex;justify-content:space-between;gap:8px;padding:1px 0;font-size:.95em;font-weight:700}
 .paper.t58 .tsum .ttot{border-top:1.5px solid #000;margin-top:2px;padding-top:3px;font-size:1.18em;font-weight:900}
 .paper.t58 .tcour{font-size:.88em;font-weight:800;margin-top:3px;text-align:center;text-transform:uppercase;word-break:break-word}
+.paper.t58 .thead{justify-content:center}
+.paper.t58 .slip .tbrand{flex:0 0 auto;font-size:1.05em;text-align:center}
+.paper.t58 .slip .tphone{font-size:.85em}
 .paper.t58 .tnote{font-size:.82em;font-weight:600;margin-top:3px;text-align:center;line-height:1.25;word-break:break-word}
 .paper.t58 .tcode{font-size:.92em;font-weight:800;text-align:center;margin-top:4px;letter-spacing:.04em;word-break:break-all;line-height:1.25}
 
@@ -833,34 +844,18 @@ var DEFLOGO="__CMB_LOGO__";
  function dcZone(v){v=+v||0;return v===70?"ISD":v===100?"SSD":v===130?"OSD":""}
 
  function fitSlip(){
-  var pe=$("paper"),sl=pe.querySelector(".slip");if(!sl)return;
-  pe.style.zoom="1";
-  // min-height:100% makes the slip box exactly as tall as the paper even when the
-  // content is short, so measure the live content height instead of the stretched box.
-  sl.style.minHeight="0";
-  var cs=getComputedStyle(pe),av=pe.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  var over=function(){
-   if(sl.getBoundingClientRect().height>av-1)return true;
-   var els=sl.querySelectorAll(".thead,.tsum div,.tcust,.tcname,.tcph,.tcaddr,.tcour,.tnote,.tcode");
-   for(var i=0;i<els.length;i++){if(els[i].scrollWidth>els[i].clientWidth+1)return true}
-   return false;
-  };
-  var lg=sl.querySelector(".logo");if(lg)lg.style.display="";
-  sl.classList.remove("tight");
-  [".em1",".ad1",".foot"].forEach(function(s){var e=sl.querySelector(s);if(e)e.style.display=""});
-  var fs=13;sl.style.fontSize=fs+"px";
-  while(over()&&fs>6){fs-=0.5;sl.style.fontSize=fs+"px"}
-  var hide=function(sel){var e=sl.querySelector(sel);if(!e||e.style.display==="none")return false;e.style.display="none";return over()};
-  if(over())hide(".em1");
-  if(over())hide(".ad1");
-  if(over())hide(".foot");
-  if(over())hide(".logo");
-  while(over()&&fs>5){fs-=0.5;sl.style.fontSize=fs+"px"}
-  if(over())sl.classList.add("tight");
-  var e1=sl.querySelector(".em1");if(e1&&e1.style.display!=="none"){e1.style.fontSize="";var ef=parseFloat(getComputedStyle(e1).fontSize);while(e1.scrollWidth>e1.clientWidth+1&&ef>4){ef-=0.25;e1.style.fontSize=ef+"px"}}
-  sl.style.minHeight="";
+  var pe=$("paper"),sl=pe.querySelector(".slip");pe.style.height="";if(!sl||!pe.clientHeight)return;
+  pe.style.zoom="1";sl.style.minHeight="0";sl.style.transform="";sl.style.width="";sl.classList.remove("compact");
+  var cs=getComputedStyle(pe),av=pe.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-3;
+  var h=function(){return sl.offsetHeight},fs=13;sl.style.fontSize=fs+"px";
+  while(h()>av&&fs>9){fs-=0.5;sl.style.fontSize=fs+"px"}
+  if(h()>av)sl.classList.add("compact");
+  while(h()>av&&fs>7){fs-=0.5;sl.style.fontSize=fs+"px"}
+  if(h()>av){var k=av/h();for(var i=0;i<3;i++){sl.style.width=(100/k)+"%";k=Math.min(k,av/h())}sl.style.width=(100/k)+"%";sl.style.transformOrigin="top left";sl.style.transform="scale("+k+")"}
+  else sl.style.minHeight="";
   pe.style.zoom="";
  }
+ function slipMm(){return 76.2}
  function render(){
   syncDcPick();
   var c=calc(),T=isT(),zone=dcZone(c.dc);
@@ -887,22 +882,17 @@ var DEFLOGO="__CMB_LOGO__";
     (c.adv?'<div><span>Total</span><span>৳ '+bn(c.total)+'</span></div><div><span>Advance</span><span>- ৳ '+bn(c.adv)+'</span></div>':"")+
     '<div class="ttot"><span>'+(c.adv?'Due':'Total')+'</span><span>৳ '+bn(c.adv?c.due:c.total)+'</span></div></div>';
    // Thermal slip: text-only header (no logo / barcode) for the cleanest, sharpest 48mm print.
+   var titems=items.filter(function(i){return i.n}).map(function(i){return '<div class="titem"><div>'+esc(i.n)+'</div><div class="tline"><span>'+bn(i.q)+(i.u==="box"?' box':'')+' × '+bn(i.p)+'</span><span>৳ '+bn((+i.q||0)*(+i.p||0))+'</span></div></div>'}).join("");
    html='<div class="slip">'+
-    '<div class="thead">'+
-     '<div class="tbrand"><span class="tbn">ChocoMore</span> <span class="tbb">BD</span></div>'+
-    '</div>'+
+    '<div class="thead"><div class="tbrand">ChocomoreBd</div></div>'+
     (sp?'<div class="tphone">'+esc(sp)+'</div>':"")+
     '<div class="tsep"></div>'+
-    '<div class="tcust">'+
-     '<div class="tcname">'+esc(cn||"—")+'</div>'+
-     (cp?'<div class="tcph">'+esc(cp)+'</div>':"")+
-     (ca?'<div class="tcaddr">'+esc(ca).replace(/\n/g,"<br>")+'</div>':"")+
-    '</div>'+
+    '<div class="tcust"><div class="tcname">'+esc(cn||"—")+'</div>'+(cp?'<div class="tcph">'+esc(cp)+'</div>':"")+'</div>'+
     '<div class="tsep"></div>'+
+    (titems?titems+'<div class="tsep"></div>':"")+
     tsum+
     (invnote?'<div class="tnote"><b>Note:</b> '+esc(invnote).replace(/\n/g,"<br>")+'</div>':"")+
     (cour?'<div class="tcour">'+esc(cour)+'</div>':"")+
-    (trk?'<div class="tcode">TRK: '+esc(trk)+'</div>':"")+
     '</div>';
   }else{
    var rows="";
@@ -1429,6 +1419,7 @@ function crBook(){
  if(!CRK[k])return;
  var trk=$("trk").value.trim();
  if(trk&&!confirm("Tracking already filled ("+trk+").\nBook another parcel for this invoice?"))return;
+ if(!items.some(function(i){return i.n&&(+i.q)>0})){msg("Add a product first.");return}
  var c=calc(),name=$("cname").value.trim(),ph=$("cphone").value.trim(),adr=$("caddr").value.trim();
  if(!name){msg("Enter the customer name first.");$("cname").focus();return}
  if(!/^01\d{9}$/.test(ph.replace(/\D/g,""))){msg("Enter a valid 11 digit phone number.");$("cphone").focus();return}
@@ -1847,7 +1838,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  $("items").addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.f==="n")fillFromProduct(t,true)});
  function prepPrint(){
   var st=$("pageStyle"),sh=$("sheet");
-  if(isT()){fitSlip();st.textContent="@page{size:48mm 76.2mm;margin:0}";return}
+  if(isT()){fitSlip();st.textContent="@page{size:48mm "+slipMm()+"mm;margin:0}";return}
   st.textContent="@page{size:A4 portrait;margin:8mm}";
   sh.classList.add("measure");
   [].forEach.call(sh.querySelectorAll(".rot"),function(r){var hf=r.querySelector(".half");hf.style.zoom="";var need=hf.scrollHeight,av=r.clientHeight;if(need>av+1)hf.style.zoom=(av/need).toFixed(3)});
@@ -1901,7 +1892,8 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   // page padding / browser print layout can never shift or cut the slip.
   slipPng(function(u){
    if(!u){a4();return}
-   var doc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc($("inv").value||"Invoice")+'</title><style>@page{size:48mm 76.2mm;margin:0}html,body{margin:0;padding:0;background:#fff;width:48mm;height:76.2mm;overflow:hidden}img{display:block;width:48mm;height:76.2mm;object-fit:contain}</style></head><body><img src="'+u+'" alt=""></body></html>';
+   var mm=slipMm();
+   var doc='<!doctype html><html><head><meta charset="utf-8"><title>'+esc($("inv").value||"Invoice")+'</title><style>@page{size:48mm '+mm+'mm;margin:0}html,body{margin:0;padding:0;background:#fff;width:48mm;height:'+mm+'mm;overflow:hidden}img{display:block;width:48mm;height:'+mm+'mm;object-fit:contain}</style></head><body><img src="'+u+'" alt=""></body></html>';
    printDoc(doc);
    done();
   });
@@ -2913,7 +2905,8 @@ function puform(x){
 }
 function puRevert(x){
  (x.it||[{id:0,name:x.name,q:x.q}]).forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p){var m=i.u==="box"?Math.max(1,n(i.ppb)||packOf(p)):1;p.stock=n(p.stock)-n(i.q)*m}});
- var o=byName(db.s,x.sn);if(o)o.due=n(o.due)-(n(x.t)-n(x.pd));
+ (x.it||[]).slice().reverse().forEach(function(i){var p=i.id&&fd(db.p,i.id);if(!p||i.oc==null)return;if(Math.abs(n(p.cost)-n(i.nc))<0.0001){p.cost=i.oc;if(i.obco!=null)p.bco=i.obco}});
+ var o=(x.sid&&fd(db.s,x.sid))||byName(db.s,x.sn);if(o)o.due=n(o.due)-(n(x.t)-n(x.pd));
 }
 function puSave(id){
  var s=fd(db.s,$("pus").value),it=[],t=0,x=id?fd(db.pu,id):null;
@@ -2926,13 +2919,13 @@ function puSave(id){
  if(!it.length){alert("Add at least one product with a quantity");return}
  var pd=$("pup").value===""?t:Math.min(n($("pup").value),t);
  if(x)puRevert(x);
- it.forEach(function(i){var p=fd(db.p,i.id);if(!p)return;var m=i.u==="box"?Math.max(1,n(i.ppb)||packOf(p)):1;p.stock=n(p.stock)+n(i.q)*m;if(i.c){p.cost=i.u==="box"?n(i.c)/m:n(i.c);if(i.u==="box"&&n(p.bco)>0)p.bco=n(i.c)}});
+ it.forEach(function(i){var p=fd(db.p,i.id);if(!p)return;var m=i.u==="box"?Math.max(1,n(i.ppb)||packOf(p)):1;p.stock=n(p.stock)+n(i.q)*m;if(i.c){i.oc=n(p.cost);if(p.bco!=null)i.obco=p.bco;i.nc=i.u==="box"?n(i.c)/m:n(i.c);p.cost=i.u==="box"?n(i.c)/m:n(i.c);if(i.u==="box"&&n(p.bco)>0)p.bco=n(i.c)}});
  s.due=n(s.due)+(t-pd);
  var nmx=it[0].name+(it.length>1?" +"+(it.length-1)+" more":"");
  var pdate=($("pudate")&&$("pudate").value)||nowS().slice(0,10),ptime=(x&&String(x.d||"").slice(11))||nowS().slice(11);
  var pnote=($("puno")&&$("puno").value.trim())||"";
- if(x){x.sn=s.name;x.name=nmx;x.it=it;x.t=t;x.pd=pd;x.date=pdate;x.d=pdate+" "+ptime;x.note=pnote}
- else db.pu.unshift({id:Date.now(),d:pdate+" "+ptime,date:pdate,sn:s.name,name:nmx,it:it,t:t,pd:pd,note:pnote});
+ if(x){x.sid=s.id;x.sn=s.name;x.name=nmx;x.it=it;x.t=t;x.pd=pd;x.date=pdate;x.d=pdate+" "+ptime;x.note=pnote}
+ else db.pu.unshift({id:Date.now(),d:pdate+" "+ptime,date:pdate,sid:s.id,sn:s.name,name:nmx,it:it,t:t,pd:pd,note:pnote});
  var rid=x?x.id:db.pu[0].id;
  sv();$("m").innerHTML="";render();return rid;
 }
@@ -3023,6 +3016,7 @@ function peForm(k,id){
  var x=fd(db[k],id);if(!x)return;
  frm(k=="c"?"Edit customer":"Edit supplier",[{k:"name",l:"Name",v:x.name},{k:"ph",l:"Phone",t:"tel",v:x.ph||""}].concat(k=="c"?[{k:"ad",l:"Address (for courier)",v:x.ad||""}]:[]),function(o){
   if(!o.name.trim()){alert("Enter a name");return}
+  if(k=="s")db.pu.forEach(function(u){if(u.sid==x.id||String(u.sn).toLowerCase()===String(x.name).toLowerCase()){u.sid=x.id;u.sn=o.name.trim()}});
   x.name=o.name.trim();x.ph=o.ph.trim();if(k=="c")x.ad=(o.ad||"").trim();return 1});
 }
 function pdDo(k,id){
@@ -3101,7 +3095,10 @@ function saList(q){
  (a.length?a.map(function(x){var L=(x.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ");
   return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'</div><div class="sm">'+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div>'+crChip(x)+(x.rt&&x.rt.length?'<div class="sm lw">↩ '+((x.it||[]).length?'Returned ৳'+f(sum(x.rt,function(r){return n(r.amt)})):'Fully returned')+'</div>':'')+'</span><span style="text-align:right"><b>৳'+f(saSub(x))+'</b><div class="sm">Product value</div>'+(saDisc(x)>0?'<div class="sm">Discount −৳'+f(saDisc(x))+'</div>':'')+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':(saDisc(x)>0?'<div class="sm">Total ৳'+f(x.t)+'</div>':''))+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'</span></div><div style="margin-top:6px"><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sed" data-i="'+x.id+'">Edit</a><a data-a="sin" data-i="'+x.id+'">Invoice</a><a data-a="scr" data-i="'+x.id+'">Courier</a>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<a data-a="crt" data-i="'+x.id+'">Track</a>':'')+'<a data-a="srt" data-i="'+x.id+'">Return</a><a class="x" data-a="sdl" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No sales found</div>')+pgr("s",all.length);
 }
-function salesPg(){return'<h2>Sales</h2><div class="crbar"><button class="g" data-a="csv" data-i="s" style="font-size:12px">▤ CSV</button><button class="g" data-a="crr">↻ Refresh courier status</button><button class="g" data-a="crs">⚙ Courier setup</button></div><input id="sq" placeholder="Search customer, phone, invoice no. or product" autocomplete="off" value="'+esc(sq)+'">'+dfBar("s")+'<div id="slist">'+saList(sq)+'</div>'}
+function retPending(){return db.sa.filter(function(x){return!x.manual&&x.cr&&["returned","cancelled","canceled"].indexOf(crNs(x))>-1&&(x.it||[]).length&&!(x.rt&&x.rt.length)})}
+function retWarn(){var a=retPending();if(!a.length)return'';
+ return'<div class="cd" style="border:2px solid #c1121f"><h3>⚠ ফেরত এন্ট্রি বাকি ('+a.length+')</h3><div class="sm">মাল হাতে পাওয়ার পর Return চাপুন</div>'+a.map(function(x){return'<div class="it" style="margin-top:8px"><span><div class="bd">'+esc(x.cn)+'</div><div class="sm">'+esc(x.ref||String(x.d||"").slice(0,10))+' · ৳'+f(x.t)+'</div></span><a data-a="srt" data-i="'+x.id+'">Return</a></div>'}).join("")+'</div>'}
+function salesPg(){return'<h2>Sales</h2><div class="crbar"><button class="g" data-a="csv" data-i="s" style="font-size:12px">▤ CSV</button><button class="g" data-a="crr">↻ Refresh courier status</button><button class="g" data-a="crs">⚙ Courier setup</button></div>'+retWarn()+'<input id="sq" placeholder="Search customer, phone, invoice no. or product" autocomplete="off" value="'+esc(sq)+'">'+dfBar("s")+'<div id="slist">'+saList(sq)+'</div>'}
 /* ===== courier parcels / vendor views ===== */
 var CRLAB={carrybee:"Carrybee",steadfast:"Steadfast",pathao:"Pathao",redx:"RedX",paperfly:"Paperfly",courierfast:"Courier Fast"};
 var CRCOL={pathao:"#dc2626",steadfast:"#15803d",carrybee:"#eab308",redx:"#800000",courierfast:"#2563eb",paperfly:"#001f5b"};
@@ -3410,6 +3407,8 @@ function crTrack1(x){
   if(d&&Array.isArray(d.events)&&d.events.length)trkEv[x.id]=d.events.slice(0,25);
   if(d.ns=="delivered"&&!x.dlv){var due=Math.max(0,n(x.t)-n(x.pd));x.dlv={at:nowS(),amt:due};x.pd=n(x.t);
    var c=custOf(x.cn,x.cp);if(c&&due)c.due=Math.max(0,n(c.due)-due)}
+  else if((d.ns=="returned"||d.ns=="cancelled"||d.ns=="canceled")&&x.dlv&&!x.dlv.paid){var back=n(x.dlv.amt);x.pd=Math.max(0,n(x.pd)-back);x.dlv=null;
+   var c2=custOf(x.cn,x.cp);if(c2&&back)c2.due=n(c2.due)+back}
   sv();
   return d;
  });
@@ -3804,6 +3803,7 @@ db={p:[],c:[],s:[],sa:[],pu:[],e:[]};render();initFb();
 .bal .r{margin:4px 0!important}
 .bal details{margin:2px 0!important}
 html body #v .cd.bal button.brow{display:flex;justify-content:space-between;width:100%;background:none!important;border:0!important;border-top:1px solid #e4e4e7!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:7px 2px!important;font-size:13px!important;background-image:none!important;color:#18181b!important;min-height:0!important}
+html body #v .cd.bal button.brow.btog{background:#bae6fd!important;border:1px solid #7dd3fc!important;border-radius:10px!important;color:#0c4a6e!important;font-weight:700;padding:9px 12px!important;margin:4px 0!important}
 .balmd{max-height:85vh;overflow:auto}
 .balfm{border:1px solid #e4e4e7;border-radius:10px;padding:8px;margin:8px 0}
 .balfm input{width:100%;margin-top:6px}
@@ -3833,6 +3833,7 @@ function diff(){
    seen[x.id]=1;
    var o=last[c][x.id]?JSON.parse(last[c][x.id]):null;
    if(o&&c=="sa"&&o.disc==null&&x.disc!=null)return; /* old discount repair, not money */
+   if(o&&c=="sa"&&(o.pm||"bKash")!==(x.pm||"bKash")&&paid(o)){add(-paid(o),o.pm,"Account changed "+(x.ref||x.cn||""));add(paid(x),x.pm,"Sale "+(x.ref||x.cn||""));return}
    add(sg*(paid(x)-paid(o)),c=="sa"?x.pm:null,(c=="sa"?"Sale "+(x.ref||x.cn||""):c=="pu"?"Purchase "+(x.sn||""):"Expense "+(x.n||"")));
   });
   Object.keys(last[c]).forEach(function(id){if(!seen[id]){var o=JSON.parse(last[c][id]);add(-sg*paid(o),o.pm,"Deleted "+LB[c]+" "+nm(o))}});
@@ -3854,11 +3855,13 @@ function card(){
  var by={},tot=0;L.forEach(function(e){by[e.acc]=(by[e.acc]||0)+n(e.a);tot+=n(e.a)});
  var P=pending();
  function row(v,label,val){return'<button type="button" class="brow" data-cm="view" data-v="'+v+'"><span>'+label+'</span><b>'+val+' ›</b></button>'}
- return h+'<h2>'+amtTxt(tot,k)+'</h2>'+ACC.map(function(a){return row(a,a,amtTxt(by[a]||0,k))}).join("")+
+ h+='<h2>'+amtTxt(tot,k)+'</h2><button type="button" class="brow btog" data-cm="tog" aria-expanded="'+bopen+'"><span>Details</span><b>'+(bopen?"▲":"▼")+'</b></button>';
+ if(!bopen)return h+'</div>';
+ return h+ACC.map(function(a){return row(a,a,amtTxt(by[a]||0,k))}).join("")+
  row("all","All history",L.length)+row("due","Due from couriers ("+P.length+")",amtTxt(sum(P,function(x){return x.dlv.amt}),k))+row("set","Courier Fast setting",esc(CFG.acc||"Bank"))+(function(){var c=L.filter(function(e){return e.k=="cour"})[0];return c?'<div class="sm">Last Courier Fast payment: <b>'+amtTxt(c.a,k)+'</b> · '+esc(String(c.at).slice(0,10))+'</div>':""})()+'</div>';
 }
 /* tap a row: history, money in / out, add and edit */
-var view="",form=null,shown=50;
+var view="",form=null,shown=50,bopen=false;
 function draw(){
  if(!view)return;
  var k="cash",old=document.querySelector(".balmd"),y=old?old.scrollTop:0,h="",title=view;
@@ -3886,6 +3889,7 @@ function draw(){
 /* keep what is being typed when the window redraws */
 function keep(){if(form&&$("bamt")){form.a=$("bamt").value;form.note=$("bnote").value}}
 function act(a,b){
+ if(a=="tog"){bopen=!bopen;render();return}
  var v=b.getAttribute("data-v");keep();
  if(a=="view"){view=v;form=null;shown=50}
  else if(a=="close"){view="";form=null;$("m").innerHTML="";render();return}
@@ -3940,5 +3944,47 @@ document.addEventListener("change",function(e){var g=e.target.getAttribute&&e.ta
 })();
 </script>
 
+<script>
+/* ===== বাংলা / English (display only; data is never changed) ===== */
+(function(){
+var P="Dashboard|ড্যাশবোর্ড;Products|প্রোডাক্ট;Product|প্রোডাক্ট;Purchases|ক্রয়;Purchase|ক্রয়;Sales|বিক্রি;Sale|বিক্রি;Sales (POS)|বিক্রি (POS);Expenses|খরচ;Expense|খরচ;Parties|পার্টি;Invoice|ইনভয়েস;Courier|কুরিয়ার;Combo|কম্বো;Balance|ব্যালেন্স;Details|বিস্তারিত;Save|সেভ করুন;Cancel|বাতিল;Delete|মুছুন;Edit|এডিট;View|দেখুন;Print|প্রিন্ট;Close|বন্ধ;Add|যোগ করুন;Return|ফেরত;Returns|ফেরত;Return all items|সব পণ্য ফেরত;Save return|ফেরত সেভ করুন;Search|খুঁজুন;Name|নাম;Phone|ফোন;Address|ঠিকানা;Email|ইমেইল;Password|পাসওয়ার্ড;Login|লগইন;Sign in|লগইন;Log out|লগ আউট;Note|নোট;Note (optional)|নোট (ঐচ্ছিক);Date|তারিখ;Time|সময়;From date|শুরুর তারিখ;To date|শেষ তারিখ;Amount|টাকার পরিমাণ;Total|মোট;Subtotal|সাবটোটাল;Discount|ছাড়;Due|বাকি;Paid|পরিশোধ;Advance|অগ্রিম;Price|দাম;Cost|কেনা দাম;Qty|পরিমাণ;Stock|স্টক;Barcode|বারকোড;Cart|কার্ট;Customer|কাস্টমার;Customers|কাস্টমার;Supplier|সাপ্লায়ার;Suppliers|সাপ্লায়ার;Customer name|কাস্টমারের নাম;Delivery address|ডেলিভারি ঠিকানা;Delivery charge|ডেলিভারি চার্জ;Delivery|ডেলিভারি;District|জেলা;Thana|থানা;Area|এলাকা;Weight|ওজন;Tracking|ট্র্যাকিং;Auto fill|অটো ফিল;New sale|নতুন বিক্রি;New purchase|নতুন ক্রয়;Edit purchase|ক্রয় এডিট;Edit sale|বিক্রি এডিট;New expense|নতুন খরচ;New product|নতুন প্রোডাক্ট;Add product|প্রোডাক্ট যোগ করুন;New customer|নতুন কাস্টমার;New supplier|নতুন সাপ্লায়ার;New combo|নতুন কম্বো;Edit combo|কম্বো এডিট;Choose product|প্রোডাক্ট বাছুন;Receive payment|টাকা গ্রহণ;Complete sale|বিক্রি সম্পন্ন;Walk-in customer|ওয়াক-ইন কাস্টমার;Walk-in|ওয়াক-ইন;Registered|রেজিস্টার্ড;Name or barcode|নাম বা বারকোড;No products found|কোনো প্রোডাক্ট পাওয়া যায়নি;Cart is empty. Scan or search for a product.|কার্ট খালি। প্রোডাক্ট স্ক্যান করুন বা খুঁজুন।;Amount paid (leave blank for full amount)|কত টাকা দিল (পুরো হলে খালি রাখুন);Today's sales|আজকের বিক্রি;Collected today|আজ আদায়;Today's profit|আজকের লাভ;before expenses|খরচ বাদ দেওয়ার আগে;Total sales|মোট বিক্রি;Net profit|নিট লাভ;Total purchase|মোট ক্রয়;Total expenses|মোট খরচ;Receivable from customers|কাস্টমারের কাছে পাওনা;Payable to suppliers|সাপ্লায়ারের দেনা;Stock value (at cost)|স্টকের মূল্য (কেনা দামে);Total products|মোট প্রোডাক্ট;Courier parcels|কুরিয়ার পার্সেল;Sales & Purchase|বিক্রি ও ক্রয়;Overall information|সার্বিক তথ্য;Orders|অর্ডার;orders|অর্ডার;Top selling|বেশি বিক্রি;Low stock|কম স্টক;Low stock (#)|কম স্টক (#);In stock (#)|স্টকে আছে (#);All stocked|সব স্টকে আছে;Recent sales|সাম্প্রতিক বিক্রি;Activity log|কার্যক্রম;No sales yet|এখনো বিক্রি নেই;No activity yet|এখনো কিছু নেই;No expenses yet|এখনো খরচ নেই;No sales in this period|এই সময়ে বিক্রি নেই;All time|সব সময়;Today|আজ;7 days|৭ দিন;This month|এই মাস;This year|এই বছর;All|সব;Active|চলমান;Delivered|ডেলিভারি হয়েছে;Returned|ফেরত এসেছে;Pending|অপেক্ষমাণ;Product value|পণ্যের দাম;Refresh courier status|কুরিয়ার স্ট্যাটাস রিফ্রেশ;Courier setup|কুরিয়ার সেটিং;Search customer, phone, invoice no. or product|কাস্টমার, ফোন, ইনভয়েস বা প্রোডাক্ট খুঁজুন;Set opening balance|শুরুর ব্যালেন্স দিন;All history|সব হিসাব;Reason (optional)|কারণ (ঐচ্ছিক);Return value|ফেরতের মূল্য;Cash paid back to customer (৳)|কাস্টমারকে ফেরত দেওয়া টাকা (৳);Quantity the customer is returning|কাস্টমার কতটি ফেরত দিচ্ছে;ফেরত এন্ট্রি বাকি (#)|ফেরত এন্ট্রি বাকি (#);Show shop info|দোকানের তথ্য দেখুন;Hide shop info|দোকানের তথ্য লুকান";
+var EN={},BN={},lang="en";
+try{lang=localStorage.getItem("cmb-lang")||"en"}catch(e){}
+P.split(";").forEach(function(p){var a=p.split("|");BN[a[0]]=a[1];EN[a[1]]=a[0]});
+EN["ফেরত এন্ট্রি বাকি (#)"]="Returns to enter (#)";
+EN["মাল হাতে পাওয়ার পর Return চাপুন"]="Press Return after you receive the goods";
+EN["ডেলিভারি চার্জের কোনো হিসাব নেই"]="No delivery charge entry";
+function tr(s){
+ var m=s.match(/^([^A-Za-z\u0980-\u09E5]*)([\s\S]*?)(\s*[›▲▼:*]*\s*)$/);if(!m||!m[2])return s;
+ var nums=[],k=m[2].replace(/\d+/g,function(d){nums.push(d);return"#"});
+ var D=lang=="bn"?BN:EN,v=D[m[2]]||D[k];if(!v)return s;
+ var i=0;return m[1]+v.replace(/#/g,function(){return nums[i++]})+m[3];
+}
+var SKIP="script,style,textarea,#paper,#sheet,#toast,.pu,option:not([value]),#cmbLang";
+function one(n){
+ var p=n.parentElement;if(!p||p.closest(SKIP))return;
+ if(n._s!==n.data)n._o=n.data;
+ var v=tr(n._o);n._s=v;if(n.data!==v)n.data=v;
+}
+function attrs(e){["placeholder","title"].forEach(function(a){var c=e.getAttribute(a);if(c==null)return;var o=e["_o"+a];if(e["_s"+a]!==c)o=e["_o"+a]=c;var v=tr(o);e["_s"+a]=v;if(c!==v)e.setAttribute(a,v)})}
+function walk(r){
+ if(!r)return;if(r.nodeType==3){one(r);return}if(r.nodeType!=1)return;
+ var w=r.ownerDocument.createTreeWalker(r,4),n;while(n=w.nextNode())one(n);
+ if(r.matches("[placeholder],[title]"))attrs(r);
+ r.querySelectorAll("[placeholder],[title]").forEach(attrs);
+}
+var docs=[];
+function watch(d){
+ if(!d||!d.body)return;walk(d.body);if(d._cmbw)return;d._cmbw=1;docs.push(d);
+ new d.defaultView.MutationObserver(function(L){L.forEach(function(m){if(m.type=="characterData")one(m.target);else [].forEach.call(m.addedNodes,walk)})}).observe(d.body,{childList:true,subtree:true,characterData:true});
+}
+var b=document.createElement("button");b.id="cmbLang";b.type="button";
+b.style.cssText="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9999;width:auto;margin:0;padding:8px 14px;border-radius:999px";
+function label(){b.textContent=lang=="bn"?"English":"বাংলা"}
+b.onclick=function(){lang=lang=="bn"?"en":"bn";try{localStorage.setItem("cmb-lang",lang)}catch(e){}label();docs.forEach(function(d){walk(d.body)})};
+label();document.body.appendChild(b);watch(document);
+document.addEventListener("load",function(e){if(e.target.tagName=="IFRAME")try{watch(e.target.contentDocument)}catch(x){}},true);
+})();
+</script>
 </body>
 </html>
