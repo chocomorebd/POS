@@ -2894,7 +2894,7 @@ function printPurchaseInvoice(id){
 function puform(x){
  if(!db.p.length||!db.s.length){alert("Add at least one product and one supplier first (in the Products and Parties tabs)");return}
  var sup=x?byName(db.s,x.sn):null;
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Note (optional)</label><textarea id="puno" rows="2" placeholder="e.g. supplier memo, transport or condition">'+esc(x&&x.note?x.note:"")+'</textarea><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Type product name or barcode (Enter to add)" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="pres"></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="psp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Note (optional)</label><textarea id="puno" rows="2" placeholder="e.g. supplier memo, transport or condition">'+esc(x&&x.note?x.note:"")+'</textarea><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Type product name or barcode (Enter to add)" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="pres"></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><label>Paid from account</label><select id="pupm">'+payOpts(x&&x.pm)+'</select><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="psp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  if(x){
   var L=x.it||[{id:0,name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}];
   L.forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)addRow(p.id,i.q,i.c,i.u)});
@@ -2927,6 +2927,7 @@ function puSave(id){
  if(x){x.sid=s.id;x.sn=s.name;x.name=nmx;x.it=it;x.t=t;x.pd=pd;x.date=pdate;x.d=pdate+" "+ptime;x.note=pnote}
  else db.pu.unshift({id:Date.now(),d:pdate+" "+ptime,date:pdate,sid:s.id,sn:s.name,name:nmx,it:it,t:t,pd:pd,note:pnote});
  var rid=x?x.id:db.pu[0].id;
+ (x||db.pu[0]).pm=$("pupm").value;
  sv();$("m").innerHTML="";render();return rid;
 }
 function dpuDo(id){
@@ -2955,6 +2956,7 @@ function exView(id){
  +'<div class="it" style="margin:12px 0 0 auto;max-width:260px"><b>Total</b><b style="font-size:18px">৳'+f(x.a)+'</b></div>'
  +'<div class="r" style="margin-top:12px"><button data-a="eii" data-i="'+x.id+'" style="flex:1">Print A4 invoice</button><button class="g" data-a="epe" data-i="'+x.id+'">Edit</button><button class="g" data-a="no">Close</button></div></div></div>';
 }
+function payOpts(sel){return["bKash","Nagad","Rocket","Bank","Cash"].map(function(a){return'<option value="'+a+'"'+(a==(sel||"bKash")?" selected":"")+'>'+a+'</option>'}).join("")}
 function calcEx(){var t=0;document.querySelectorAll(".ex-row").forEach(function(r){t+=n(r.querySelector(".ea").value)});var e=$("extot");if(e)e.textContent="৳"+f(t)}
 function exRow(i){
  var d=document.createElement("div");d.className="ex-row";
@@ -2965,7 +2967,7 @@ function expenseForm(id){
  var x=id?fd(db.e,id):null,d=x?(x.date||x.d.slice(0,10)):nowS().slice(0,10),seen={},names=[];
  db.e.forEach(function(y){exItems(y).forEach(function(i){var k=String(i.n||"").trim();if(k&&!seen[k.toLowerCase()]){seen[k.toLowerCase()]=1;names.push(k)}})});
  names.sort(function(p,q){return p.localeCompare(q,undefined,{sensitivity:"base"})});
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px"><div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD</div><h3 style="margin:4px 0">'+(x?"Edit expense":"Expense invoice")+'</h3><div class="sm">Add one or more expenses under a single dated invoice</div></div><label>Expense date</label><input id="exdate" type="date" value="'+esc(d)+'"><label>Note (optional)</label><textarea id="exnote" rows="2" placeholder="e.g. paid by cash, receipt no.">'+esc(x&&x.note?x.note:"")+'</textarea><label>Expenses (add as many as you need)</label><datalist id="exdl">'+names.map(function(k){return'<option value="'+esc(k)+'">'}).join("")+'</datalist><div id="exrow"></div><div class="r"><button class="g" data-a="exad">＋ Add expense</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="extot">৳0</b></div><div class="r" style="margin-top:12px"><button data-a="esv" data-i="'+(x?x.id:"")+'" style="flex:1">Save expense</button><button class="g" data-a="esp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px"><div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD</div><h3 style="margin:4px 0">'+(x?"Edit expense":"Expense invoice")+'</h3><div class="sm">Add one or more expenses under a single dated invoice</div></div><label>Expense date</label><input id="exdate" type="date" value="'+esc(d)+'"><label>Paid from account</label><select id="expm">'+payOpts(x&&x.pm)+'</select><label>Note (optional)</label><textarea id="exnote" rows="2" placeholder="e.g. paid by cash, receipt no.">'+esc(x&&x.note?x.note:"")+'</textarea><label>Expenses (add as many as you need)</label><datalist id="exdl">'+names.map(function(k){return'<option value="'+esc(k)+'">'}).join("")+'</datalist><div id="exrow"></div><div class="r"><button class="g" data-a="exad">＋ Add expense</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="extot">৳0</b></div><div class="r" style="margin-top:12px"><button data-a="esv" data-i="'+(x?x.id:"")+'" style="flex:1">Save expense</button><button class="g" data-a="esp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  (x?exItems(x):[{}]).forEach(exRow);
  $("m").oninput=calcEx;$("m").onchange=null;
 }
@@ -2976,7 +2978,8 @@ function expenseSave(id){
  if(!it.length){alert("Add at least one expense with a description and amount");return}
  var nm=it[0].n+(it.length>1?" +"+(it.length-1)+" more":"");
  var ent=($("exnote")&&$("exnote").value.trim())||"";
- if(x){x.n=nm;x.a=t;x.it=it;x.date=date;x.note=ent}else db.e.unshift({id:Date.now(),d:nowS(),date:date,n:nm,a:t,it:it,note:ent});
+ var pm=$("expm").value;
+ if(x){x.n=nm;x.a=t;x.it=it;x.date=date;x.note=ent;x.pm=pm}else db.e.unshift({id:Date.now(),d:nowS(),date:date,n:nm,a:t,it:it,note:ent,pm:pm});
  var rid=x?x.id:db.e[0].id;
  sv();$("m").innerHTML="";render();return rid;
 }
@@ -3833,8 +3836,8 @@ function diff(){
    seen[x.id]=1;
    var o=last[c][x.id]?JSON.parse(last[c][x.id]):null;
    if(o&&c=="sa"&&o.disc==null&&x.disc!=null)return; /* old discount repair, not money */
-   if(o&&c=="sa"&&(o.pm||"bKash")!==(x.pm||"bKash")&&paid(o)){add(-paid(o),o.pm,"Account changed "+(x.ref||x.cn||""));add(paid(x),x.pm,"Sale "+(x.ref||x.cn||""));return}
-   add(sg*(paid(x)-paid(o)),c=="sa"?x.pm:null,(c=="sa"?"Sale "+(x.ref||x.cn||""):c=="pu"?"Purchase "+(x.sn||""):"Expense "+(x.n||"")));
+   if(o&&(o.pm||"bKash")!==(x.pm||"bKash")&&paid(o)){add(-sg*paid(o),o.pm,"Account changed "+(x.ref||x.cn||x.sn||x.n||""));add(sg*paid(x),x.pm,(c=="sa"?"Sale "+(x.ref||x.cn||""):c=="pu"?"Purchase "+(x.sn||""):"Expense "+(x.n||"")));return}
+   add(sg*(paid(x)-paid(o)),x.pm,(c=="sa"?"Sale "+(x.ref||x.cn||""):c=="pu"?"Purchase "+(x.sn||""):"Expense "+(x.n||"")));
   });
   Object.keys(last[c]).forEach(function(id){if(!seen[id]){var o=JSON.parse(last[c][id]);add(-sg*paid(o),o.pm,"Deleted "+LB[c]+" "+nm(o))}});
  });
@@ -3847,6 +3850,21 @@ var pf0=window.payForm; window.payForm=function(k,id){
 };
 function pending(){var s=start();var done={};L.forEach(function(e){(e.pids||[]).forEach(function(p){done[p]=1})});
  return db.sa.filter(function(x){return !(x.cr&&(done[x.cr.id]||done[x.cr.code]))&&s&&x.dlv&&!x.dlv.paid&&n(x.dlv.amt)>0&&x.dlv.at>=s})}
+function accBal(a){return Math.round(sum(L.filter(function(e){return e.acc==a}),function(e){return n(e.a)})*100)/100}
+function accOpts(){return ACC.map(function(a){return[a,a+" (৳"+f(accBal(a))+")"]})}
+function moveMoney(t){
+ var F=[{k:"a",l:"Amount",t:"number"},{k:"from",l:t?"From account":"Account",o:accOpts()}];
+ if(t)F.push({k:"to",l:"To account",o:accOpts()});
+ F.push({k:"note",l:"Note"});
+ frm(t?"Transfer":"Withdraw",F,function(o){
+  var a=Math.round(n(o.a)*100)/100,note=String(o.note||"").trim(),tail=note?" · "+note:"";
+  if(a<=0){alert("Enter an amount");return}
+  if(t&&o.from==o.to){alert("Choose two different accounts");return}
+  if(a>accBal(o.from)&&!confirm(o.from+" has only ৳"+f(accBal(o.from))+". Continue anyway?"))return;
+  if(t){add(-a,o.from,"Transfer to "+o.to+tail);add(a,o.to,"Transfer from "+o.from+tail)}
+  else add(-a,o.from,"Withdraw"+tail);
+  return 1});
+}
 function opts(sel){return ACC.map(function(a){return'<option'+(a==sel?" selected":"")+'>'+a+'</option>'}).join("")}
 function card(){
  var k="cash",h='<div class="cd bal"><div class="ch"><h3>Balance'+eyeBtn(k,"lite")+'</h3></div>';
@@ -3857,6 +3875,7 @@ function card(){
  function row(v,label,val){return'<button type="button" class="brow" data-cm="view" data-v="'+v+'"><span>'+label+'</span><b>'+val+' ›</b></button>'}
  h+='<h2>'+amtTxt(tot,k)+'</h2><button type="button" class="brow btog" data-cm="tog" aria-expanded="'+bopen+'"><span>Details</span><b>'+(bopen?"▲":"▼")+'</b></button>';
  if(!bopen)return h+'</div>';
+ h+='<div class="r" style="margin:6px 0"><button type="button" data-cm="trf" style="flex:1">Transfer</button><button type="button" data-cm="wd" style="flex:1">Withdraw</button></div>';
  return h+ACC.map(function(a){return row(a,a,amtTxt(by[a]||0,k))}).join("")+
  row("all","All history",L.length)+row("due","Due from couriers ("+P.length+")",amtTxt(sum(P,function(x){return x.dlv.amt}),k))+row("set","Courier Fast setting",esc(CFG.acc||"Bank"))+(function(){var c=L.filter(function(e){return e.k=="cour"})[0];return c?'<div class="sm">Last Courier Fast payment: <b>'+amtTxt(c.a,k)+'</b> · '+esc(String(c.at).slice(0,10))+'</div>':""})()+'</div>';
 }
@@ -3866,7 +3885,8 @@ function draw(){
  if(!view)return;
  var k="cash",old=document.querySelector(".balmd"),y=old?old.scrollTop:0,h="",title=view;
  if(view=="due"){title="Due from couriers";var P=pending();
-  h=P.length?P.map(function(x){return'<div class="it"><span class="sm">'+esc(x.ref||x.cn||"")+'<br>'+esc(String(x.dlv.at||"").slice(0,10))+'</span><b>'+amtTxt(x.dlv.amt,k)+'</b></div>'}).join(""):'<div class="sm">কোনো due নেই</div>';
+  h=P.length?'<div class="sm">'+P.length+' parcels · ৳'+f(sum(P,function(x){return x.dlv.amt}))+'</div>'+P.map(function(x,i){var c=x.cr||{};
+   return'<div class="it" style="margin-top:8px;padding-bottom:6px;border-bottom:1px solid #e4e4e7;align-items:flex-start"><span class="sm"><b>'+(i+1)+'. '+esc(x.cn||"—")+'</b><br>Phone: '+esc(x.cp||"—")+'<br>Invoice: '+esc(x.ref||c.inv||"—")+'<br>ID: '+esc(c.code||c.id||"—")+'<br>'+esc(CRLAB[c.c]||"Courier")+' · Delivered '+esc(String(x.dlv.at||"").slice(0,10))+'</span><b>'+amtTxt(x.dlv.amt,k)+'</b></div>'}).join(""):'<div class="sm">কোনো due নেই</div>';
  }else if(view=="set"){title="Courier Fast setting";
   h='<div class="sm">Webhook-এর টাকা কোন account-এ যাবে:</div><div class="r">'+ACC.map(function(a){return'<button type="button" class="'+(a==(CFG.acc||"Bank")?"":"g")+'" data-cm="cfg" data-v="'+a+'">'+a+'</button>'}).join("")+'</div><div class="sm">Webhook: delivery + invoice paid auto update hoy</div>';
  }else{
@@ -3934,7 +3954,8 @@ function save(){
 }
 document.addEventListener("click",function(e){
  var b=e.target.closest&&e.target.closest("[data-cm]");if(!b)return;var a=b.getAttribute("data-cm");
- if(a=="recv")recv(); else if(a=="save")save();
+ if(a=="trf")moveMoney(1); else if(a=="wd")moveMoney(0);
+ else if(a=="recv")recv(); else if(a=="save")save();
  else if(a=="open"||a=="adj")frm(a=="open"?"Opening balance":"Add / correct",[{k:"a",l:a=="open"?"Amount you have now":"Amount (use - to subtract, e.g. -500)",t:"number"},{k:"acc",l:"Account",o:ACC.map(function(x){return[x,x]})}].concat(a=="open"?[]:[{k:"note",l:"Note"}]),
   function(o){if(o.a===""){alert("Enter an amount");return}add(o.a,o.acc,a=="open"?"Opening balance":(o.note||"Correction"),a=="open"?"open":"");return 1});
   else act(a,b);
@@ -3947,7 +3968,7 @@ document.addEventListener("change",function(e){var g=e.target.getAttribute&&e.ta
 <script>
 /* ===== বাংলা / English (display only; data is never changed) ===== */
 (function(){
-var P="Dashboard|ড্যাশবোর্ড;Products|প্রোডাক্ট;Product|প্রোডাক্ট;Purchases|ক্রয়;Purchase|ক্রয়;Sales|বিক্রি;Sale|বিক্রি;Sales (POS)|বিক্রি (POS);Expenses|খরচ;Expense|খরচ;Parties|পার্টি;Invoice|ইনভয়েস;Courier|কুরিয়ার;Combo|কম্বো;Balance|ব্যালেন্স;Details|বিস্তারিত;Save|সেভ করুন;Cancel|বাতিল;Delete|মুছুন;Edit|এডিট;View|দেখুন;Print|প্রিন্ট;Close|বন্ধ;Add|যোগ করুন;Return|ফেরত;Returns|ফেরত;Return all items|সব পণ্য ফেরত;Save return|ফেরত সেভ করুন;Search|খুঁজুন;Name|নাম;Phone|ফোন;Address|ঠিকানা;Email|ইমেইল;Password|পাসওয়ার্ড;Login|লগইন;Sign in|লগইন;Log out|লগ আউট;Note|নোট;Note (optional)|নোট (ঐচ্ছিক);Date|তারিখ;Time|সময়;From date|শুরুর তারিখ;To date|শেষ তারিখ;Amount|টাকার পরিমাণ;Total|মোট;Subtotal|সাবটোটাল;Discount|ছাড়;Due|বাকি;Paid|পরিশোধ;Advance|অগ্রিম;Price|দাম;Cost|কেনা দাম;Qty|পরিমাণ;Stock|স্টক;Barcode|বারকোড;Cart|কার্ট;Customer|কাস্টমার;Customers|কাস্টমার;Supplier|সাপ্লায়ার;Suppliers|সাপ্লায়ার;Customer name|কাস্টমারের নাম;Delivery address|ডেলিভারি ঠিকানা;Delivery charge|ডেলিভারি চার্জ;Delivery|ডেলিভারি;District|জেলা;Thana|থানা;Area|এলাকা;Weight|ওজন;Tracking|ট্র্যাকিং;Auto fill|অটো ফিল;New sale|নতুন বিক্রি;New purchase|নতুন ক্রয়;Edit purchase|ক্রয় এডিট;Edit sale|বিক্রি এডিট;New expense|নতুন খরচ;New product|নতুন প্রোডাক্ট;Add product|প্রোডাক্ট যোগ করুন;New customer|নতুন কাস্টমার;New supplier|নতুন সাপ্লায়ার;New combo|নতুন কম্বো;Edit combo|কম্বো এডিট;Choose product|প্রোডাক্ট বাছুন;Receive payment|টাকা গ্রহণ;Complete sale|বিক্রি সম্পন্ন;Walk-in customer|ওয়াক-ইন কাস্টমার;Walk-in|ওয়াক-ইন;Registered|রেজিস্টার্ড;Name or barcode|নাম বা বারকোড;No products found|কোনো প্রোডাক্ট পাওয়া যায়নি;Cart is empty. Scan or search for a product.|কার্ট খালি। প্রোডাক্ট স্ক্যান করুন বা খুঁজুন।;Amount paid (leave blank for full amount)|কত টাকা দিল (পুরো হলে খালি রাখুন);Today's sales|আজকের বিক্রি;Collected today|আজ আদায়;Today's profit|আজকের লাভ;before expenses|খরচ বাদ দেওয়ার আগে;Total sales|মোট বিক্রি;Net profit|নিট লাভ;Total purchase|মোট ক্রয়;Total expenses|মোট খরচ;Receivable from customers|কাস্টমারের কাছে পাওনা;Payable to suppliers|সাপ্লায়ারের দেনা;Stock value (at cost)|স্টকের মূল্য (কেনা দামে);Total products|মোট প্রোডাক্ট;Courier parcels|কুরিয়ার পার্সেল;Sales & Purchase|বিক্রি ও ক্রয়;Overall information|সার্বিক তথ্য;Orders|অর্ডার;orders|অর্ডার;Top selling|বেশি বিক্রি;Low stock|কম স্টক;Low stock (#)|কম স্টক (#);In stock (#)|স্টকে আছে (#);All stocked|সব স্টকে আছে;Recent sales|সাম্প্রতিক বিক্রি;Activity log|কার্যক্রম;No sales yet|এখনো বিক্রি নেই;No activity yet|এখনো কিছু নেই;No expenses yet|এখনো খরচ নেই;No sales in this period|এই সময়ে বিক্রি নেই;All time|সব সময়;Today|আজ;7 days|৭ দিন;This month|এই মাস;This year|এই বছর;All|সব;Active|চলমান;Delivered|ডেলিভারি হয়েছে;Returned|ফেরত এসেছে;Pending|অপেক্ষমাণ;Product value|পণ্যের দাম;Refresh courier status|কুরিয়ার স্ট্যাটাস রিফ্রেশ;Courier setup|কুরিয়ার সেটিং;Search customer, phone, invoice no. or product|কাস্টমার, ফোন, ইনভয়েস বা প্রোডাক্ট খুঁজুন;Set opening balance|শুরুর ব্যালেন্স দিন;All history|সব হিসাব;Reason (optional)|কারণ (ঐচ্ছিক);Return value|ফেরতের মূল্য;Cash paid back to customer (৳)|কাস্টমারকে ফেরত দেওয়া টাকা (৳);Quantity the customer is returning|কাস্টমার কতটি ফেরত দিচ্ছে;ফেরত এন্ট্রি বাকি (#)|ফেরত এন্ট্রি বাকি (#);Show shop info|দোকানের তথ্য দেখুন;Hide shop info|দোকানের তথ্য লুকান";
+var P="Dashboard|ড্যাশবোর্ড;Products|প্রোডাক্ট;Product|প্রোডাক্ট;Purchases|ক্রয়;Purchase|ক্রয়;Sales|বিক্রি;Sale|বিক্রি;Sales (POS)|বিক্রি (POS);Expenses|খরচ;Expense|খরচ;Parties|পার্টি;Invoice|ইনভয়েস;Courier|কুরিয়ার;Combo|কম্বো;Balance|ব্যালেন্স;Details|বিস্তারিত;Save|সেভ করুন;Cancel|বাতিল;Delete|মুছুন;Edit|এডিট;View|দেখুন;Print|প্রিন্ট;Close|বন্ধ;Add|যোগ করুন;Return|ফেরত;Returns|ফেরত;Return all items|সব পণ্য ফেরত;Save return|ফেরত সেভ করুন;Search|খুঁজুন;Name|নাম;Phone|ফোন;Address|ঠিকানা;Email|ইমেইল;Password|পাসওয়ার্ড;Login|লগইন;Sign in|লগইন;Log out|লগ আউট;Note|নোট;Note (optional)|নোট (ঐচ্ছিক);Date|তারিখ;Time|সময়;From date|শুরুর তারিখ;To date|শেষ তারিখ;Amount|টাকার পরিমাণ;Total|মোট;Subtotal|সাবটোটাল;Discount|ছাড়;Due|বাকি;Paid|পরিশোধ;Advance|অগ্রিম;Price|দাম;Cost|কেনা দাম;Qty|পরিমাণ;Stock|স্টক;Barcode|বারকোড;Cart|কার্ট;Customer|কাস্টমার;Customers|কাস্টমার;Supplier|সাপ্লায়ার;Suppliers|সাপ্লায়ার;Customer name|কাস্টমারের নাম;Delivery address|ডেলিভারি ঠিকানা;Delivery charge|ডেলিভারি চার্জ;Delivery|ডেলিভারি;District|জেলা;Thana|থানা;Area|এলাকা;Weight|ওজন;Tracking|ট্র্যাকিং;Auto fill|অটো ফিল;New sale|নতুন বিক্রি;New purchase|নতুন ক্রয়;Edit purchase|ক্রয় এডিট;Edit sale|বিক্রি এডিট;New expense|নতুন খরচ;New product|নতুন প্রোডাক্ট;Add product|প্রোডাক্ট যোগ করুন;New customer|নতুন কাস্টমার;New supplier|নতুন সাপ্লায়ার;New combo|নতুন কম্বো;Edit combo|কম্বো এডিট;Choose product|প্রোডাক্ট বাছুন;Receive payment|টাকা গ্রহণ;Complete sale|বিক্রি সম্পন্ন;Walk-in customer|ওয়াক-ইন কাস্টমার;Walk-in|ওয়াক-ইন;Registered|রেজিস্টার্ড;Name or barcode|নাম বা বারকোড;No products found|কোনো প্রোডাক্ট পাওয়া যায়নি;Cart is empty. Scan or search for a product.|কার্ট খালি। প্রোডাক্ট স্ক্যান করুন বা খুঁজুন।;Amount paid (leave blank for full amount)|কত টাকা দিল (পুরো হলে খালি রাখুন);Today's sales|আজকের বিক্রি;Collected today|আজ আদায়;Today's profit|আজকের লাভ;before expenses|খরচ বাদ দেওয়ার আগে;Total sales|মোট বিক্রি;Net profit|নিট লাভ;Total purchase|মোট ক্রয়;Total expenses|মোট খরচ;Receivable from customers|কাস্টমারের কাছে পাওনা;Payable to suppliers|সাপ্লায়ারের দেনা;Stock value (at cost)|স্টকের মূল্য (কেনা দামে);Total products|মোট প্রোডাক্ট;Courier parcels|কুরিয়ার পার্সেল;Sales & Purchase|বিক্রি ও ক্রয়;Overall information|সার্বিক তথ্য;Orders|অর্ডার;orders|অর্ডার;Top selling|বেশি বিক্রি;Low stock|কম স্টক;Low stock (#)|কম স্টক (#);In stock (#)|স্টকে আছে (#);All stocked|সব স্টকে আছে;Recent sales|সাম্প্রতিক বিক্রি;Activity log|কার্যক্রম;No sales yet|এখনো বিক্রি নেই;No activity yet|এখনো কিছু নেই;No expenses yet|এখনো খরচ নেই;No sales in this period|এই সময়ে বিক্রি নেই;All time|সব সময়;Today|আজ;7 days|৭ দিন;This month|এই মাস;This year|এই বছর;All|সব;Active|চলমান;Delivered|ডেলিভারি হয়েছে;Returned|ফেরত এসেছে;Pending|অপেক্ষমাণ;Product value|পণ্যের দাম;Refresh courier status|কুরিয়ার স্ট্যাটাস রিফ্রেশ;Courier setup|কুরিয়ার সেটিং;Search customer, phone, invoice no. or product|কাস্টমার, ফোন, ইনভয়েস বা প্রোডাক্ট খুঁজুন;Set opening balance|শুরুর ব্যালেন্স দিন;All history|সব হিসাব;Transfer|ট্রান্সফার;Withdraw|টাকা তোলা;From account|কোন অ্যাকাউন্ট থেকে;To account|কোন অ্যাকাউন্টে;Account|অ্যাকাউন্ট;Paid from account|কোন অ্যাকাউন্ট থেকে দিলেন;Reason (optional)|কারণ (ঐচ্ছিক);Return value|ফেরতের মূল্য;Cash paid back to customer (৳)|কাস্টমারকে ফেরত দেওয়া টাকা (৳);Quantity the customer is returning|কাস্টমার কতটি ফেরত দিচ্ছে;ফেরত এন্ট্রি বাকি (#)|ফেরত এন্ট্রি বাকি (#);Show shop info|দোকানের তথ্য দেখুন;Hide shop info|দোকানের তথ্য লুকান";
 var EN={},BN={},lang="en";
 try{lang=localStorage.getItem("cmb-lang")||"en"}catch(e){}
 P.split(";").forEach(function(p){var a=p.split("|");BN[a[0]]=a[1];EN[a[1]]=a[0]});
