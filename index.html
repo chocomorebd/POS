@@ -3282,7 +3282,7 @@ function saRetSave(id){
   // Restock a combo from its current recipe (the combo may have been corrected
   // after the sale); fall back to the saved snapshot only if the combo is gone.
   var liveCmb=p&&isCmb(p)?p.cmb:null,useCmb=liveCmb&&liveCmb.length?liveCmb:(i.cmb&&i.cmb.length?i.cmb:null);
-  if(useCmb)cmbStock({cmb:useCmb},q,1);else if(p)p.stock=n(p.stock)+q*lineMult(i);
+  if(!(x.cr&&x.cr.stockBack)){if(useCmb)cmbStock({cmb:useCmb},q,1);else if(p)p.stock=n(p.stock)+q*lineMult(i)}
   var rr={id:i.id||0,name:i.name,qty:q,price:n(i.price),cost:n(i.cost),u:i.u||"",ppb:i.u==="box"?(i.ppb||0):0};if(useCmb)rr.cmb=useCmb;
   rec.push(rr);
   i.qty=n(i.qty)-q;
@@ -3328,7 +3328,7 @@ function saDel(id){
  var x=fd(db.sa,id);if(!x)return;
  if(!confirm(x.manual?"Delete this manual courier entry?":"Delete this sale? Product stock will be added back"+(saDue(x)?" and the customer's due reduced.":".")))return;
  if(x.manual){db.sa=db.sa.filter(function(y){return y.id!=id});sv();$("m").innerHTML="";render();return}
- (x.it||[]).forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),1);else if(p)p.stock=n(p.stock)+lineQty(i)});
+ if(!(x.cr&&x.cr.stockBack))(x.it||[]).forEach(function(i){var p=i.id?fd(db.p,i.id):null;if(i.cmb&&i.cmb.length)cmbStock({cmb:i.cmb},n(i.qty),1);else if(p)p.stock=n(p.stock)+lineQty(i)});
  var c=custOf(x.cn,x.cp);if(c)c.due=n(c.due)-saDue(x);
  db.sa=db.sa.filter(function(y){return y.id!=id});sv();$("m").innerHTML="";render();
 }
@@ -3347,7 +3347,7 @@ function crSetup(){
 }
 function crChip(x){
  if(!x.cr)return"";
- return'<div class="sm">🚚 <b>'+esc(CRN[x.cr.c]||x.cr.c)+'</b> · '+esc(x.cr.code||x.cr.id)+' · <span class="crs '+esc(x.cr.ns||"pending")+'">'+esc(x.cr.st||"Sent")+'</span>'+(x.dlv?(x.dlv.paid?' · <b style="color:#15803d">✅ Paid'+(x.dlv.inv?' ('+esc(x.dlv.inv)+')':'')+'</b>':' · <b style="color:#b45309">⏳ Courier due ৳'+f(x.dlv.amt)+'</b>'):'')+(x.cr.rider?' · Rider: '+esc(x.cr.rider):'')+(x.cr.reason?' · <b>'+esc(x.cr.reason)+'</b>':'')+(x.cr.ut?' · '+esc(String(x.cr.ut).slice(5,16).replace('T',' ')):'')+'</div>';
+ return'<div class="sm">🚚 <b>'+esc(CRN[x.cr.c]||x.cr.c)+'</b> · '+esc(x.cr.code||x.cr.id)+' · <span class="crs '+esc(x.cr.ns||"pending")+'">'+esc(x.cr.st||"Sent")+'</span>'+(x.dlv?(x.dlv.paid?' · <b style="color:#15803d">✅ Paid'+(x.dlv.inv?' ('+esc(x.dlv.inv)+')':'')+'</b>':' · <b style="color:#b45309">⏳ Courier due ৳'+f(crNet(x))+'</b>'):'')+(x.cr.rider?' · Rider: '+esc(x.cr.rider):'')+(x.cr.reason?' · <b>'+esc(x.cr.reason)+'</b>':'')+(x.cr.ut?' · '+esc(String(x.cr.ut).slice(5,16).replace('T',' ')):'')+'</div>';
 }
 function crCall(path,body){
  var u=crUrl();
@@ -3403,9 +3403,72 @@ function crGo(id){
  });
 }
 var trkEv={};
+/* "At delivery hub" jatiyo status delivered na */
+function crNotDlv(st){return /(hub|ready|out.?for|for.?delivery|progress|pending|approval|assign|transit|on.?the.?way)/i.test(String(st||""))}
+function crFixHub(){
+ var ch=0;
+ db.sa.forEach(function(x){
+  if(x.manual||!x.cr||x.cr.ns!="delivered"||!crNotDlv(x.cr.st)||(x.dlv&&x.dlv.paid))return;
+  if(x.dlv){var back=n(x.dlv.amt);x.pd=Math.max(0,n(x.pd)-back);x.dlv=null;
+   var c=custOf(x.cn,x.cp);if(c&&back)c.due=n(c.due)+back}
+  x.cr.ns="in_transit";ch=1;
+ });
+ if(ch){sv();var md=$("m");if(!md||!md.innerHTML)render()}
+}
+setInterval(crFixHub,5000);
+/* courier amake dibe = adai kora taka - courier charge */
+function crFee(x){return n(x.cr&&x.cr.fee)||n(x.dc)}
+function crNet(x){return Math.max(0,Math.round((n(x.dlv&&x.dlv.amt)-crFee(x))*100)/100)}
+/* Courier Fast-er nijer hisab (Worker /summary) */
+var CFSUM=null,CFERR="",cfAt=0;
+function cfSummary(){
+ if(document.hidden||!crUrl()||Date.now()-cfAt<60000)return;cfAt=Date.now();
+ function done(){var md=$("m"),ae=document.activeElement;if((!md||!md.innerHTML)&&!(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName||"")))render()}
+ crCall("/summary",{courier:"courierfast"}).then(function(d){
+  if(!d||!d.summary)throw new Error("no data");CFSUM=d.summary;CFERR="";done();
+ }).catch(function(e){CFSUM=null;CFERR=String(e&&e.message||e);done();setTimeout(cfSummary,70000)});
+}
+setTimeout(cfSummary,4000);setInterval(cfSummary,5*60*1000);
+document.addEventListener("visibilitychange",function(){setTimeout(cfSummary,1000)});
+/* Courier Fast panel-er moto summary card */
+function crSumBox(title,count,due,cod,dc,foot,k){
+ return '<div style="border:1px solid #e4e4e7;border-left:3px solid #f59e0b;border-radius:10px;padding:8px 10px;margin:6px 0;text-align:left;font-size:12px;line-height:1.5">'+
+  '<div style="display:flex;justify-content:space-between;align-items:center"><span>🕒 '+title+' · '+count+' parcels</span><b style="font-size:16px;color:#f59e0b">'+amtTxt(due,k)+'</b></div>'+
+  '<div>COD '+amtTxt(cod,k)+' − DC '+amtTxt(dc,k)+'</div><div style="opacity:.6">'+foot+'</div></div>';
+}
+function crSumCard(P,k){
+ var c=CFSUM;
+ if(c)return crSumBox("Courier Fast",n(c.parcels),n(c.receivable),n(c.codCollected),n(c.deliveryCharge),
+   esc(c.from||"")+" - Now"+(n(c.invoiced)?" · Invoiced "+amtTxt(n(c.invoiced),k):""),k);
+ if(!P.length)return "";
+ var cod=sum(P,function(x){return x.dlv.amt}),dc=sum(P,crFee),est=P.filter(function(x){return!(x.cr&&x.cr.fee)}).length;
+ var from=P.map(function(x){return String(x.dlv.at||"").slice(0,10)}).sort()[0];
+ return crSumBox("POS-এর হিসাব",P.length,cod-dc,cod,dc,esc(from)+" - Now"+(est?" · "+est+" টি আনুমানিক":"")+(CFERR?"<br>Courier Fast থেকে আনা যায়নি: "+esc(CFERR):""),k);
+}
+var retBusy={};
+function crAutoReturn(){
+ if(!usr||!FS)return;
+ db.sa.forEach(function(x){
+  var cr=x.cr;
+  if(x.manual||!cr||!cr.stockBack||cr.partial||n(x.pd)>0||!(x.it&&x.it.length)||retBusy[x.id])return;
+  retBusy[x.id]=1;
+  var c=custOf(x.cn,x.cp),sr=FS.collection(CN.sa).doc(String(x.id)),cref=c?FS.collection(CN.c).doc(String(c.id)):null;
+  FS.runTransaction(function(tx){
+   return tx.get(sr).then(function(d){
+    var v=d.data();
+    if(!v||!v.it||!v.it.length||n(v.pd)>0||!v.cr||!v.cr.stockBack||v.cr.partial)return;
+    var t=n(v.t);
+    tx.update(sr,{it:[],t:0,dc:0,rt:(v.rt||[]).concat([{id:Date.now(),d:nowS(),it:v.it,amt:t,rf:0,cash:0,cr:t,dm:0,dc:0,short:0,note:"Courier return (auto)"}])});
+    if(cref&&t)tx.update(cref,{due:inc(-t)});
+   });
+  }).then(function(){delete retBusy[x.id]}).catch(function(){setTimeout(function(){delete retBusy[x.id]},60000)});
+ });
+}
+setInterval(crAutoReturn,7000);
 function crTrack1(x){
  return crCall("/track",{courier:x.cr.c,id:x.cr.id,invoice:x.cr.inv||x.ref||("SL"+x.id)}).then(function(d){
   x=fd(db.sa,x.id);if(!x||!x.cr)return d;
+  if(d.ns=="delivered"&&crNotDlv(d.status))d.ns="in_transit";
   x.cr.st=d.status;x.cr.ns=d.ns;x.cr.ut=nowS();
   if(d&&Array.isArray(d.events)&&d.events.length)trkEv[x.id]=d.events.slice(0,25);
   if(d.ns=="delivered"&&!x.dlv){var due=Math.max(0,n(x.t)-n(x.pd));x.dlv={at:nowS(),amt:due};x.pd=n(x.t);
@@ -3439,7 +3502,7 @@ function trkStage(ns,status){
  var f=function(s){
   if(!s)return null;
   if(/return|cancel/.test(s))return{i:0,bad:true};
-  if(/deliver/.test(s)&&!/(ready|out for|for delivery|progress|pending|approval|assign)/.test(s))return{i:4};
+  if(/deliver/.test(s)&&!/(hub|ready|out for|for delivery|progress|pending|approval|assign)/.test(s))return{i:4};
   if(/(out for|ready for|for delivery|on the way|approval)/.test(s))return{i:3};
   if(/(transit|dispatch|hub|sort|arriv|receive|received|way|central)/.test(s))return{i:2};
   if(/(pickup request|pickup pending|requested)/.test(s))return{i:0};
@@ -3521,7 +3584,7 @@ function autoTrack(){
  if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName||""))return;
  var L=db.sa.filter(function(x){
   return!x.manual&&x.cr&&["delivered","returned","cancelled","canceled"].indexOf(String(x.cr.ns||""))<0;
- }).slice(0,10);
+ }).sort(function(a,b){return String(a.cr.ut||"").localeCompare(String(b.cr.ut||""))}).slice(0,40);
  if(!L.length)return;
  atBusy=1;
  var i=0,ch=0;
@@ -3849,7 +3912,7 @@ var pf0=window.payForm; window.payForm=function(k,id){
  cbk=function(){var a=n($("f_a").value);if(a>0&&start())add(k=="c"?a:-a,null,(k=="c"?"Due received: ":"Supplier paid: ")+x.name);cb()};
 };
 function pending(){var s=start();var done={};L.forEach(function(e){(e.pids||[]).forEach(function(p){done[p]=1})});
- return db.sa.filter(function(x){return !(x.cr&&(done[x.cr.id]||done[x.cr.code]))&&s&&x.dlv&&!x.dlv.paid&&n(x.dlv.amt)>0&&x.dlv.at>=s})}
+ return db.sa.filter(function(x){return !(x.cr&&(done[x.cr.id]||done[x.cr.code]))&&s&&x.dlv&&!x.dlv.paid&&(n(x.dlv.amt)>0||n(x.cr&&x.cr.fee)>0)&&x.dlv.at>=s})}
 function accBal(a){return Math.round(sum(L.filter(function(e){return e.acc==a}),function(e){return n(e.a)})*100)/100}
 function accOpts(){return ACC.map(function(a){return[a,a+" (৳"+f(accBal(a))+")"]})}
 function moveMoney(t){
@@ -3873,11 +3936,11 @@ function card(){
  var by={},tot=0;L.forEach(function(e){by[e.acc]=(by[e.acc]||0)+n(e.a);tot+=n(e.a)});
  var P=pending();
  function row(v,label,val){return'<button type="button" class="brow" data-cm="view" data-v="'+v+'"><span>'+label+'</span><b>'+val+' ›</b></button>'}
- h+='<h2>'+amtTxt(tot,k)+'</h2><button type="button" class="brow btog" data-cm="tog" aria-expanded="'+bopen+'"><span>Details</span><b>'+(bopen?"▲":"▼")+'</b></button>';
+ h+='<h2>'+amtTxt(tot,k)+'</h2>'+crSumCard(P,k)+'<button type="button" class="brow btog" data-cm="tog" aria-expanded="'+bopen+'"><span>Details</span><b>'+(bopen?"▲":"▼")+'</b></button>';
  if(!bopen)return h+'</div>';
  h+='<div class="r" style="margin:6px 0"><button type="button" data-cm="trf" style="flex:1">Transfer</button><button type="button" data-cm="wd" style="flex:1">Withdraw</button></div>';
  return h+ACC.map(function(a){return row(a,a,amtTxt(by[a]||0,k))}).join("")+
- row("all","All history",L.length)+row("due","Due from couriers ("+P.length+")",amtTxt(sum(P,function(x){return x.dlv.amt}),k))+row("set","Courier Fast setting",esc(CFG.acc||"Bank"))+(function(){var c=L.filter(function(e){return e.k=="cour"})[0];return c?'<div class="sm">Last Courier Fast payment: <b>'+amtTxt(c.a,k)+'</b> · '+esc(String(c.at).slice(0,10))+'</div>':""})()+'</div>';
+ row("all","All history",L.length)+row("due","Due from couriers ("+(CFSUM?n(CFSUM.parcels):P.length)+")",amtTxt(CFSUM?n(CFSUM.receivable):sum(P,function(x){return n(x.dlv.amt)-crFee(x)}),k))+row("set","Courier Fast setting",esc(CFG.acc||"Bank"))+(function(){var c=L.filter(function(e){return e.k=="cour"})[0];return c?'<div class="sm">Last Courier Fast payment: <b>'+amtTxt(c.a,k)+'</b> · '+esc(String(c.at).slice(0,10))+'</div>':""})()+'</div>';
 }
 /* tap a row: history, money in / out, add and edit */
 var view="",form=null,shown=50,bopen=false;
@@ -3885,8 +3948,8 @@ function draw(){
  if(!view)return;
  var k="cash",old=document.querySelector(".balmd"),y=old?old.scrollTop:0,h="",title=view;
  if(view=="due"){title="Due from couriers";var P=pending();
-  h=P.length?'<div class="sm">'+P.length+' parcels · ৳'+f(sum(P,function(x){return x.dlv.amt}))+'</div>'+P.map(function(x,i){var c=x.cr||{};
-   return'<div class="it" style="margin-top:8px;padding-bottom:6px;border-bottom:1px solid #e4e4e7;align-items:flex-start"><span class="sm"><b>'+(i+1)+'. '+esc(x.cn||"—")+'</b><br>Phone: '+esc(x.cp||"—")+'<br>Invoice: '+esc(x.ref||c.inv||"—")+'<br>ID: '+esc(c.code||c.id||"—")+'<br>'+esc(CRLAB[c.c]||"Courier")+' · Delivered '+esc(String(x.dlv.at||"").slice(0,10))+'</span><b>'+amtTxt(x.dlv.amt,k)+'</b></div>'}).join(""):'<div class="sm">কোনো due নেই</div>';
+  h=P.length?crSumCard(P,k)+'<div class="sm">'+P.length+' parcels · ৳'+f(sum(P,function(x){return n(x.dlv.amt)-crFee(x)}))+'</div>'+P.map(function(x,i){var c=x.cr||{};
+   return'<div class="it" style="margin-top:8px;padding-bottom:6px;border-bottom:1px solid #e4e4e7;align-items:flex-start"><span class="sm"><b>'+(i+1)+'. '+esc(x.cn||"—")+'</b><br>Phone: '+esc(x.cp||"—")+'<br>Invoice: '+esc(x.ref||c.inv||"—")+'<br>ID: '+esc(c.code||c.id||"—")+'<br>'+esc(CRLAB[c.c]||"Courier")+' · Delivered '+esc(String(x.dlv.at||"").slice(0,10))+'<br>আদায় ৳'+f(x.dlv.amt)+' − DC ৳'+f(crFee(x))+(x.cr&&x.cr.fee?'':' (আনুমানিক)')+'</span><b>'+amtTxt(crNet(x),k)+'</b></div>'}).join(""):'<div class="sm">কোনো due নেই</div>';
  }else if(view=="set"){title="Courier Fast setting";
   h='<div class="sm">Webhook-এর টাকা কোন account-এ যাবে:</div><div class="r">'+ACC.map(function(a){return'<button type="button" class="'+(a==(CFG.acc||"Bank")?"":"g")+'" data-cm="cfg" data-v="'+a+'">'+a+'</button>'}).join("")+'</div><div class="sm">Webhook: delivery + invoice paid auto update hoy</div>';
  }else{
@@ -3939,14 +4002,14 @@ function edit(id){
 }
 function recv(){
  var P=pending(); if(!P.length){alert("No delivered parcels are waiting for payment.");return}
- $("m").innerHTML='<div class="ov"><div class="md"><h3>Courier money received</h3>'+P.map(function(x){return'<label style="display:block"><input type="checkbox" class="cmx" value="'+x.id+'" style="width:auto"> '+esc(CRLAB[x.cr&&x.cr.c]||"Courier")+" · "+esc(x.ref||x.cn)+" · ৳"+f(x.dlv.amt)+'</label>'}).join("")+
+ $("m").innerHTML='<div class="ov"><div class="md"><h3>Courier money received</h3>'+P.map(function(x){return'<label style="display:block"><input type="checkbox" class="cmx" value="'+x.id+'" style="width:auto"> '+esc(CRLAB[x.cr&&x.cr.c]||"Courier")+" · "+esc(x.ref||x.cn)+" · ৳"+f(crNet(x))+'</label>'}).join("")+
  '<label>Amount you actually received</label><input id="cma" type="number" inputmode="decimal"><label>Account</label><select id="cmc">'+opts("bKash")+'</select><div class="r" style="margin-top:8px"><button data-cm="save" style="flex:1">Save</button><button class="g" data-a="no">Cancel</button></div></div></div>';
 }
 function save(){
  var ids=[].map.call(document.querySelectorAll(".cmx:checked"),function(c){return c.value}),got=n($("cma").value);
  if(!ids.length||got<=0){alert("Tick the parcels and enter the amount received.");return}
- var S=ids.map(function(i){return fd(db.sa,i)}),due=sum(S,function(x){return x.dlv.amt}),fee=Math.round((due-got)*100)/100,acc=$("cmc").value;
- if(!confirm("Parcels total ৳"+f(due)+", received ৳"+f(got)+(fee>0?". The difference ৳"+f(fee)+" will be saved as courier charge.":".")))return;
+ var S=ids.map(function(i){return fd(db.sa,i)}),due=sum(S,function(x){return x.dlv.amt}),fee=Math.round((due-got)*100)/100,net=sum(S,crNet),acc=$("cmc").value;
+ if(!confirm("Parcels total ৳"+f(due)+", DC বাদে পাওনা ৳"+f(net)+", received ৳"+f(got)+(fee>0?". The difference ৳"+f(fee)+" will be saved as courier charge.":".")))return;
  S.forEach(function(x){x.dlv=Object.assign({},x.dlv,{paid:nowS()})});
  if(fee>0)db.e.unshift({id:Date.now(),d:nowS(),date:nowS().slice(0,10),n:"Courier charge",a:fee,it:[{n:"Courier charge",a:fee}],nc:1});
  add(got,acc,"Courier payment ("+S.length+" parcels)","cour");
