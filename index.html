@@ -884,7 +884,7 @@ var DEFLOGO="__CMB_LOGO__";
    // Thermal slip: text-only header (no logo / barcode) for the cleanest, sharpest 48mm print.
    var titems=items.filter(function(i){return i.n}).map(function(i){return '<div class="titem"><div>'+esc(i.n)+'</div><div class="tline"><span>'+bn(i.q)+(i.u==="box"?' box':'')+' × '+bn(i.p)+'</span><span>৳ '+bn((+i.q||0)*(+i.p||0))+'</span></div></div>'}).join("");
    html='<div class="slip">'+
-    '<div class="thead"><div class="tbrand">ChocomoreBd</div></div>'+
+    '<div class="thead"><div class="tbrand">CHOCOMORE BD</div></div>'+
     (sp?'<div class="tphone">'+esc(sp)+'</div>':"")+
     '<div class="tsep"></div>'+
     '<div class="tcust"><div class="tcname">'+esc(cn||"—")+'</div>'+(cp?'<div class="tcph">'+esc(cp)+'</div>':"")+'</div>'+
@@ -1007,7 +1007,7 @@ function codeHit(a,b){
 /* Last 4+ digits of a (numeric) barcode match the full barcode. */
 function dTail(a,b){
  var A=ckey(a),B=ckey(b);
- return !!A&&/^\d{4,}$/.test(B)&&/^\d+$/.test(A)&&A.length>B.length&&A.slice(-B.length)===B;
+ return !!A&&/^\d{4,}$/.test(B)&&/^[a-z]*\d+$/.test(A)&&A.length>B.length&&A.slice(-B.length)===B;
 }
 function plainN(v){return String(v==null?"":v).replace(/\s*\(\s*box\b[^)]*\)?\s*$/i,"").trim()}
 function isBoxN(v){return /\s*\(\s*box\b/i.test(String(v==null?"":v))}
@@ -1022,6 +1022,7 @@ function findP(v){
  for(i=0;i<p.db.p.length;i++){x=p.db.p[i];if(pkey(x.name)===k)return x}
  for(i=0;i<p.db.p.length;i++){x=p.db.p[i];if((x.code&&ckey(x.code)===ckey(v))||(x.bcode&&ckey(x.bcode)===ckey(v)))return x}
  for(i=0;i<p.db.p.length;i++){x=p.db.p[i];if((x.code&&codeHit(x.code,v))||(x.bcode&&codeHit(x.bcode,v)))return x}
+ for(i=0;i<p.db.p.length;i++){x=p.db.p[i];if(dTail(x.code,v)||dTail(x.bcode,v))return x}
  // Last resort: use the POS's own barcode index (handles combos too).
  try{if(typeof p.scanHit==="function"){var h=p.scanHit(String(v).trim());if(h&&h.p)return h.p}}catch(e){}
  return null;
@@ -1426,7 +1427,7 @@ function crBook(){
  if(adr.length<10){msg("Enter a full delivery address (at least 10 characters).");$("caddr").focus();return}
  if(k==="courierfast"&&!$("crdi").value.trim()){msg("Select the district.");$("crdi").focus();return}
  if(k==="courierfast"&&!$("crth").value.trim()){msg("Select the thana.");$("crth").focus();return}
- var desc=items.filter(function(i){return i.n}).map(function(i){return i.n+" x"+i.q}).join(", ")||"Items";
+ var desc="Parcel";
  var o={invoice:$("inv").value,name:name,phone:ph,address:adr,cod:c.due,total:c.total,weight:num("crw")||0.5,note:"",desc:desc};
  if(k==="courierfast"||k==="redx")o.area=$("crar").value.trim();
  o.district=$("crdi").value.trim();o.thana=$("crth").value.trim();
@@ -2197,8 +2198,6 @@ function uiRestore(){
   var u=JSON.parse(localStorage.getItem("pos-ui")||"null");if(!u)return;
   if(typeof u.t==="string"&&TABS.some(function(x){return x[0]===u.t}))tab=u.t;
   if(u.p==="c")prodTab="c";
-  if(typeof u.q==="string")pq=u.q;
-  if(n(u.g)>0)pg.p=Math.floor(n(u.g));
  }catch(e){}
 }
 function slideIn(el,dir){
@@ -2404,11 +2403,27 @@ function done(){
  cart=[];pdv="";cuv="";sv();render();if(confirm("Sale completed ✔ Total ৳"+f(t)+"\nCreate an invoice?"))inv(db.sa[0]);
 }
 
-var prodTab="p",lowOnly=0,inOnly=0;
-function lowCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)<=n(x.min)}).length}
-function plowLabel(){return "Low stock ("+lowCount()+")"}
-function inCount(){return db.p.filter(function(x){return !isCmb(x)&&n(x.stock)>n(x.min)}).length}
-function inLabel(){return "In stock ("+inCount()+")"}
+var prodTab="p",stkF="";
+var STK={in:["In stock",function(x){return n(x.stock)>0}],low:["Low stock",function(x){var q=n(x.stock);return q>0&&q<=2}],out:["Out of stock",function(x){return n(x.stock)<=0}],short:["Short date",function(x){var d=expSoon(x);return !!d&&expDays(d)<=90}]};
+var lotC=null;
+function lotMap(){
+ if(lotC)return lotC;lotC={};setTimeout(function(){lotC=null},0);
+ db.pu.forEach(function(u){(u.it||[]).forEach(function(i){if(!i.exp||!i.id)return;(lotC[i.id]=lotC[i.id]||[]).push({exp:i.exp,q:n(i.q)*(i.u==="box"?Math.max(1,n(i.ppb)):1)})})});
+ return lotC;
+}
+function lotsOf(x){
+ var rem=n(x.stock),out=[];
+ (lotMap()[x.id]||[]).slice().sort(function(a,b){return b.exp.localeCompare(a.exp)}).forEach(function(l){var k=Math.min(rem,l.q);if(k>0){out.push({exp:l.exp,q:k});rem-=k}});
+ if(rem>0&&x.exp)out.push({exp:x.exp,q:rem});
+ return out.sort(function(a,b){return a.exp.localeCompare(b.exp)});
+}
+function expSoon(x){var l=lotsOf(x)[0];return l?l.exp:""}
+function expDays(d){return Math.ceil((new Date(d+"T00:00")-new Date().setHours(0,0,0,0))/864e5)}
+function lotHtml(x){return lotsOf(x).map(function(l){var d=expDays(l.exp);return'<div class="pk" style="font-weight:700;color:'+(d<=90?"#dc2626":"#52525b")+'">Exp: '+esc(l.exp)+' · '+f(l.q)+' pcs'+(d<0?" (মেয়াদ শেষ)":d<=90?" ("+d+" দিন বাকি)":"")+'</div>'}).join("")}
+function stkCount(k){return db.p.filter(function(x){return !isCmb(x)&&STK[k][1](x)}).length}
+function stkLabel(k){return STK[k][0]+" ("+stkCount(k)+")"}
+function lowCount(){return stkCount("low")}
+function inCount(){return stkCount("in")}
 function packOf(p){var v=n(p&&p.ppb);return v>1?Math.floor(v):0}
 function boxCost(p){var k=packOf(p),b=n(p&&p.bco);return k&&b>0?b:n(p&&p.cost)*(k||1)}
 function boxPrice(p){var k=packOf(p),b=n(p&&p.bp);if(!k)return n(p&&p.price);return b>0?b:n(p.price)*k}
@@ -2504,21 +2519,21 @@ function cmbSave(id){
  sv();$("m").innerHTML="";render();
 }
 function prods(){
- var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?'<button class="'+(inOnly?"on":"g")+'" data-a="pinst" title="Show only products that are in stock (above the low-stock limit)">'+inLabel()+'</button>':'')+(prodTab==="p"?'<button class="'+(lowOnly?"on":"g")+'" data-a="plow" title="Show only products at or below their low-stock limit">'+plowLabel()+'</button>':'')+'</div>';
+ var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?Object.keys(STK).map(function(k){return'<button class="'+(stkF===k?"on":"g")+'" data-a="pstk" data-i="'+k+'">'+stkLabel(k)+'</button>'}).join(""):"")+'</div>';
  if(prodTab==="c")return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+cmbPage();
  return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+'<div class="r"><input id="pl" placeholder="Search name or barcode" autocomplete="off" value="'+esc(pq)+'"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl(pq)+'</div>'}
 function pl(q){
  q=q.toLowerCase();
- var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.bname||"").toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!lowOnly||n(x.stock)<=n(x.min))&&(!inOnly||n(x.stock)>n(x.min))&&inR("p",pDate(x))});
- if(lowOnly)a=a.slice().sort(function(x,y){var d=(n(x.stock)-n(x.min))-(n(y.stock)-n(y.min));return d||String(x.name).localeCompare(String(y.name))});
+ var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.bname||"").toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!!q||!!stkF)&&(!stkF||STK[stkF][1](x))&&inR("p",pDate(x))});
+ if(stkF==="short")a=a.slice().sort(function(x,y){return expSoon(x).localeCompare(expSoon(y))});
+  if(stkF==="low"||stkF==="out")a=a.slice().sort(function(x,y){return n(x.stock)-n(y.stock)||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
- return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=n(x.min),pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+(pk?' <span class="crs">BOX</span>':'')+'</div>'+(pk&&x.bname?'<div class="pk">Box name: '+esc(x.bname)+'</div>':'')+'<div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div><div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+' · Cost ৳'+f(boxCost(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(lo?'Low stock (min '+f(x.min)+' pcs)':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(lowOnly?"No low-stock products":inOnly?"No products in stock":"No products")+'</div>')+pgr("p",tot);
+ return(a.length?'<div class="pgrid">'+a.map(function(x){var lo=n(x.stock)<=2,pk=packOf(x);return'<div class="pc"><div class="pi"><div class="pn">'+esc(x.name)+(pk?' <span class="crs">BOX</span>':'')+'</div>'+(pk&&x.bname?'<div class="pk">Box name: '+esc(x.bname)+'</div>':'')+'<div class="pk">'+esc(x.code||"No barcode")+(pk?' · 1 box = '+f(pk)+' pcs':'')+'</div>'+lotHtml(x)+'<div class="pps"><span class="pp">Cost ৳'+f(x.cost)+(pk?'/pc':'')+'</span><span class="pp pg2">Price ৳'+f(x.price)+(pk?'/pc':'')+'</span></div>'+(pk?'<div class="pk" style="color:#b91c1c;font-weight:700">Box ৳'+f(boxPrice(x))+' · Cost ৳'+f(boxCost(x))+(x.bcode?' · '+esc(x.bcode):'')+'</div>':'')+'</div><div class="ps2"><span class="sb'+(lo?' low':'')+(pk?' pk':'')+'">'+stkTxt(x)+'</span><span class="sl2">'+(n(x.stock)<=0?'Out of stock':lo?'Low stock':'In stock')+'</span></div><div class="pa"><a data-a="ep" data-i="'+x.id+'">Edit</a><a data-a="lb1" data-i="'+x.id+'">Label</a><a class="x" data-a="dp" data-i="'+x.id+'">Delete</a></div></div>'}).join("")+'</div>':'<div class="em">'+(!q&&!stkF?"":"No products")+'</div>')+pgr("p",tot);
 }
 function prodFilters(){
- pq=($("pl")||{}).value||pq;
+ if($("pl"))pq=$("pl").value;
  var l=$("plist");if(l)l.innerHTML=pl(pq);
- var b=document.querySelector('[data-a="plow"]');if(b){b.className=lowOnly?"on":"g";b.textContent=plowLabel()}
- var c=document.querySelector('[data-a="pinst"]');if(c){c.className=inOnly?"on":"g";c.textContent=inLabel()}
+ [].forEach.call(document.querySelectorAll('[data-a="pstk"]'),function(b){var k=b.getAttribute("data-i");b.className=stkF===k?"on":"g";b.textContent=stkLabel(k)});
 }
 /* ---------------- CSV export / import ---------------- */function csvQ(v){
  v=String(v==null?"":v);
@@ -2733,23 +2748,31 @@ function dataHub(k){
 }
 function pform(p,code){
  var pk=p?packOf(p):0,st=n(p?p.stock:0),bx=pk&&st>0?Math.floor(st/pk):0,pc=pk?st-bx*pk:st;
- frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"ppb",l:"Pieces per box (chocolate/food only · 0 or blank = no box)",t:"number",v:p&&p.ppb?p.ppb:""},{k:"bname",l:"Box name (shown on the invoice)",v:p&&p.bname?p.bname:""},{k:"bp",l:"Box selling price (blank = piece price × pieces per box)",t:"number",v:p&&p.bp?p.bp:""},{k:"bco",l:"Box cost price (blank = piece cost × pieces per box)",t:"number",v:p&&p.bco?p.bco:""},{k:"bcode",l:"Box barcode (optional · scanning it sells 1 box)",v:p?p.bcode:""},{k:"sbox",l:"Stock — boxes",t:"number",v:pk?bx:""},{k:"spc",l:"Stock — loose pieces",t:"number",v:pk?pc:st},{k:"min",l:"Low-stock limit (pieces)",t:"number",v:p?p.min:""}],function(o){
+ frm(p?"Edit product":"New product",[{k:"code",l:"Barcode",v:p?p.code:code||"",sc:1},{k:"name",l:"Name",v:p?p.name:""},{k:"cost",l:"Cost price",t:"number",v:p?p.cost:""},{k:"price",l:"Selling price",t:"number",v:p?p.price:""},{k:"exp",l:p?"পুরনো স্টকের মেয়াদ (ঐচ্ছিক)":"মেয়াদ শেষের তারিখ *",t:"date",v:p&&p.exp?p.exp:""},{k:"ppb",l:"Pieces per box (chocolate/food only · 0 or blank = no box)",t:"number",v:p&&p.ppb?p.ppb:""},{k:"bco",l:"Box cost price",t:"number",v:p&&p.bco?p.bco:""},{k:"bname",l:"Box name (shown on the invoice)",v:p&&p.bname?p.bname:""},{k:"bp",l:"Box selling price (blank = piece price × pieces per box)",t:"number",v:p&&p.bp?p.bp:""},{k:"bcode",l:"Box barcode (optional · scanning it sells 1 box)",v:p?p.bcode:""},{k:"sbox",l:"Stock — boxes",t:"number",v:pk?bx:""},{k:"spc",l:"Stock — loose pieces",t:"number",v:pk?pc:st}],function(o){
   if(!o.name.trim()){alert("Enter a name");return}
-  var k=Math.floor(n(o.ppb));if(k<2)k=0;
+  var bon=$("f_boxon")&&$("f_boxon").checked,k=bon?Math.floor(n(o.ppb)):0;
+  if(bon&&k<2){alert("Enter pieces per box (2 or more)");return}
+  if(bon&&!(n(o.bco)>0)){alert("Enter the box cost price");return}
+  if(k<2)k=0;
+  if(!p){var miss=[];if(!(n(o.price)>0))miss.push("Selling price");if(!k&&!(n(o.cost)>0))miss.push("Cost price");if(!o.exp)miss.push("Expiry date");if(miss.length){alert("এগুলো দিতে হবে: "+miss.join(", "));return}}
   var bx2=k?o.bname.trim():"",low=bx2.toLowerCase();
   if(low&&db.p.some(function(y){return(!p||y.id!=p.id)&&(String(y.name).toLowerCase()===low||String(y.bname||"").toLowerCase()===low)})){alert("This box name is already used by another product");return}
    var stk=k?Math.floor(n(o.sbox))*k+n(o.spc):n(o.spc);
-   var d={code:o.code.trim(),bcode:k?o.bcode.trim():"",name:o.name.trim(),cost:n(o.cost),price:n(o.price),ppb:k,bname:bx2,bp:k?n(o.bp):0,bco:k?n(o.bco):0,stock:stk,min:n(o.min)};
+   var d={code:o.code.trim(),bcode:k?o.bcode.trim():"",name:o.name.trim(),cost:k?Math.round(n(o.bco)/k*10000)/10000:n(o.cost),price:n(o.price),ppb:k,bname:bx2,bp:k?n(o.bp):0,bco:k?n(o.bco):0,stock:stk,min:p?n(p.min):0,exp:o.exp||""};
   if(p){var q=fd(db.p,p.id)||p;for(var j in d)q[j]=d[j]}else{d.id=Date.now();db.p.unshift(d)}
   return 1});
  var pin=$("f_ppb");
  if(pin){
   var hid=function(id,h){var el=$(id);if(!el)return;var row=el.parentNode,lb=row.previousElementSibling;if(lb&&lb.tagName==="LABEL")lb.style.display=h?"none":"";row.style.display=h?"none":""};
   var lastK=pk||0;
-  var sync=function(){var k=Math.floor(n(pin.value)),on=k>1;if(on)lastK=k;hid("f_sbox",!on);hid("f_bp",!on);hid("f_bname",!on);hid("f_bco",!on);hid("f_bcode",!on);var sp=$("f_spc"),lb=sp&&sp.parentNode.previousElementSibling;if(lb)lb.textContent=on?"Stock — loose pieces":"Stock (pieces)";if(!on){var sb=$("f_sbox");if(sb&&sb.value!==""&&lastK){sp.value=Math.round((n(sb.value)*lastK+n(sp&&sp.value))*100)/100;sb.value=""}}};
+  var bc=$("f_bco"),cf=$("f_cost");
+  if(pk&&bc&&!(n(bc.value)>0)&&n(cf.value)>0)bc.value=Math.round(n(cf.value)*pk*100)/100;
+  pin.parentNode.previousElementSibling.insertAdjacentHTML("beforebegin",'<label style="display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-weight:700"><input type="checkbox" id="f_boxon" style="width:auto;margin:0"'+(pk?" checked":"")+'> Box product</label>');
+  var box=$("f_boxon");
+  var sync=function(){var k=Math.floor(n(pin.value)),open=box.checked,on=open&&k>1;hid("f_ppb",!open);
+   cf.readOnly=open;cf.style.background=open?"#e4e4e7":"";if(open)cf.value=k>1&&n(bc.value)>0?Math.round(n(bc.value)/k*100)/100:"";if(on)lastK=k;hid("f_sbox",!on);hid("f_bp",!on);hid("f_bname",!on);hid("f_bco",!on);hid("f_bcode",!on);var sp=$("f_spc"),lb=sp&&sp.parentNode.previousElementSibling;if(lb)lb.textContent=on?"Stock — loose pieces":"Stock (pieces)";if(!on){var sb=$("f_sbox");if(sb&&sb.value!==""&&lastK){sp.value=Math.round((n(sb.value)*lastK+n(sp&&sp.value))*100)/100;sb.value=""}}};
   var split=function(){var k=Math.floor(n(pin.value));if(k<2)return;var sb=$("f_sbox"),sp=$("f_spc");if(!sb||sb.value!=="")return;var tot=n(sp&&sp.value);if(tot<=0)return;var b=Math.floor(tot/k);if(b>0){sb.value=b;sp.value=Math.round((tot-b*k)*100)/100}};
-  pin.addEventListener("input",function(){sync();split()});sync();
-  pin.parentNode.previousElementSibling.insertAdjacentHTML("beforebegin",'<h4 style="margin:12px 0 4px">Box</h4>');
+  pin.addEventListener("input",function(){sync();split()});bc.addEventListener("input",sync);box.addEventListener("change",function(){sync();if(box.checked)split()});sync();
  }
 }
 
@@ -2775,9 +2798,9 @@ function puView(id){
  +'<div class="r" style="margin-top:12px"><button data-a="pui" data-i="'+x.id+'" style="flex:1">Print A4 invoice</button><button class="g" data-a="epu" data-i="'+x.id+'">Edit</button><button class="g" data-a="no">Close</button></div></div></div>';
 }
 function calcPu(){var t=0;document.querySelectorAll(".pur-row").forEach(function(r){var l=n(r.querySelector(".pq").value)*n(r.querySelector(".pc").value);r.querySelector(".pl").textContent="৳"+f(l);t+=l});var e=$("ptot");if(e)e.textContent="৳"+f(t)}
-function addRow(pid,q,c,u){
+function addRow(pid,q,c,u,exp){
  var p=pid?fd(db.p,pid):db.p[0],pk=packOf(p),ub=pk&&u==="box",d=document.createElement("div");d.className="pur-row"+(pk?" ub":"");
- d.innerHTML='<select class="pp">'+db.p.filter(function(x){return!isCmb(x)}).map(function(x){return'<option value="'+x.id+'"'+(p&&x.id==p.id?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select><button type="button" class="pu" data-a="puu" title="Switch piece / box"'+(pk?'':' hidden')+'>'+(ub?'BOX':'PCS')+'</button><input class="pq" type="number" inputmode="decimal" placeholder="'+(ub?'Boxes':'Qty')+'" value="'+esc(q==null?1:q)+'"><input class="pc" type="number" inputmode="decimal" placeholder="Cost" value="'+esc(c==null?(p&&p.cost?p.cost:""):c)+'"><b class="pl">৳0</b><button class="g" data-a="pdl">✕</button>';
+ d.innerHTML='<select class="pp">'+db.p.filter(function(x){return!isCmb(x)}).map(function(x){return'<option value="'+x.id+'"'+(p&&x.id==p.id?" selected":"")+'>'+esc(x.name)+'</option>'}).join("")+'</select><button type="button" class="pu" data-a="puu" title="Switch piece / box"'+(pk?'':' hidden')+'>'+(ub?'BOX':'PCS')+'</button><input class="pq" type="number" inputmode="decimal" placeholder="'+(ub?'Boxes':'Qty')+'" value="'+esc(q==null?1:q)+'"><input class="pc" type="number" inputmode="decimal" placeholder="Cost" value="'+esc(c==null?(p&&p.cost?p.cost:""):c)+'"><b class="pl">৳0</b><button class="g" data-a="pdl">✕</button>'+'<label style="grid-column:1/-1;display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:12px">Expiry<input class="px" type="date" style="margin:0" value="'+esc(exp||"")+'"></label>';
  $("prow").appendChild(d);calcPu();
 }
 function addScanRow(p,ub){
@@ -2785,7 +2808,7 @@ function addScanRow(p,ub){
  var ex=[].filter.call(document.querySelectorAll(".pur-row"),function(r){
   var rp=fd(db.p,r.querySelector(".pp").value),b=r.querySelector(".pu");
   var rb=!!(b&&!b.hidden&&b.textContent==="BOX");
-  return rp&&rp.id==p.id&&rb===ub;
+  return rp&&rp.id==p.id&&rb===ub&&!r.querySelector(".px").value;
  })[0];
  if(ex){var q=ex.querySelector(".pq");q.value=n(q.value)+1;calcPu()}
  else addRow(p.id,1,ub?boxCost(p):null,ub?"box":"");
@@ -2796,7 +2819,7 @@ function addByCode(c){
  addScanRow(h.p,h.u==="box");
 }
 function addProd(id){
- var ex=[].filter.call(document.querySelectorAll(".pur-row"),function(r){return r.querySelector(".pp").value==id})[0];
+ var ex=[].filter.call(document.querySelectorAll(".pur-row"),function(r){return r.querySelector(".pp").value==id&&!r.querySelector(".px").value})[0];
  if(ex){var q=ex.querySelector(".pq");q.value=n(q.value)+1;calcPu()}else addRow(id);
 }
 function puRes(q){
@@ -2894,10 +2917,10 @@ function printPurchaseInvoice(id){
 function puform(x){
  if(!db.p.length||!db.s.length){alert("Add at least one product and one supplier first (in the Products and Parties tabs)");return}
  var sup=x?byName(db.s,x.sn):null;
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Note (optional)</label><textarea id="puno" rows="2" placeholder="e.g. supplier memo, transport or condition">'+esc(x&&x.note?x.note:"")+'</textarea><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Type product name or barcode (Enter to add)" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="pres"></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><label>Paid from account</label><select id="pupm">'+payOpts(x&&x.pm)+'</select><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="psp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:640px"><h3>'+(x?"Edit purchase":"New purchase")+'</h3><label>Paid from account</label><select id="pupm">'+payOpts(x?x.pm||"bKash":"Cash")+'</select><label>Supplier</label><select id="pus">'+db.s.map(function(y){return'<option value="'+y.id+'"'+(sup&&sup.id==y.id?" selected":"")+'>'+esc(y.name)+'</option>'}).join("")+'</select><label>Purchase date</label><input id="pudate" type="date" value="'+esc(x&&x.date?x.date:nowS().slice(0,10))+'"><label>Products (add as many as you need)</label><div class="r"><input id="pbc" placeholder="Type product name or barcode (Enter to add)" autocomplete="off"><button class="g" data-a="psc">'+IC.cam+'</button></div><div id="pres"></div><div id="prow"></div><div class="r"><button class="g" data-a="pad">＋ Add product</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="ptot">৳0</b></div><label>Note (optional)</label><textarea id="puno" rows="2" placeholder="e.g. supplier memo, transport or condition">'+esc(x&&x.note?x.note:"")+'</textarea><label>Amount paid (blank = full)</label><input id="pup" type="number" inputmode="decimal"><div class="r" style="margin-top:6px"><button data-a="psv" data-i="'+(x?x.id:"")+'" style="flex:1">Save purchase</button><button class="g" data-a="psp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  if(x){
   var L=x.it||[{id:0,name:x.name,q:x.q,c:n(x.q)?n(x.t)/n(x.q):0}];
-  L.forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)addRow(p.id,i.q,i.c,i.u)});
+  L.forEach(function(i){var p=(i.id&&fd(db.p,i.id))||byName(db.p,i.name);if(p)addRow(p.id,i.q,i.c,i.u,i.exp)});
   $("pup").value=n(x.pd)>=n(x.t)?"":x.pd;
  }
  $("m").oninput=calcPu;
@@ -2914,7 +2937,7 @@ function puSave(id){
  document.querySelectorAll(".pur-row").forEach(function(r){
   var p=fd(db.p,r.querySelector(".pp").value),q=n(r.querySelector(".pq").value),c=n(r.querySelector(".pc").value);
   var b=r.querySelector(".pu"),ub=b&&!b.hidden&&b.textContent==="BOX"&&packOf(p)>1,pk=packOf(p);
-  if(p&&q>0){it.push({id:p.id,name:p.name,q:q,c:c,u:ub?"box":"",ppb:ub?pk:0});t+=q*c}
+  if(p&&q>0){it.push({id:p.id,name:p.name,q:q,c:c,u:ub?"box":"",ppb:ub?pk:0,exp:(r.querySelector(".px")||{}).value||""});t+=q*c}
  });
  if(!it.length){alert("Add at least one product with a quantity");return}
  var pd=$("pup").value===""?t:Math.min(n($("pup").value),t);
@@ -2967,7 +2990,7 @@ function expenseForm(id){
  var x=id?fd(db.e,id):null,d=x?(x.date||x.d.slice(0,10)):nowS().slice(0,10),seen={},names=[];
  db.e.forEach(function(y){exItems(y).forEach(function(i){var k=String(i.n||"").trim();if(k&&!seen[k.toLowerCase()]){seen[k.toLowerCase()]=1;names.push(k)}})});
  names.sort(function(p,q){return p.localeCompare(q,undefined,{sensitivity:"base"})});
- $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px"><div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD</div><h3 style="margin:4px 0">'+(x?"Edit expense":"Expense invoice")+'</h3><div class="sm">Add one or more expenses under a single dated invoice</div></div><label>Expense date</label><input id="exdate" type="date" value="'+esc(d)+'"><label>Paid from account</label><select id="expm">'+payOpts(x&&x.pm)+'</select><label>Note (optional)</label><textarea id="exnote" rows="2" placeholder="e.g. paid by cash, receipt no.">'+esc(x&&x.note?x.note:"")+'</textarea><label>Expenses (add as many as you need)</label><datalist id="exdl">'+names.map(function(k){return'<option value="'+esc(k)+'">'}).join("")+'</datalist><div id="exrow"></div><div class="r"><button class="g" data-a="exad">＋ Add expense</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="extot">৳0</b></div><div class="r" style="margin-top:12px"><button data-a="esv" data-i="'+(x?x.id:"")+'" style="flex:1">Save expense</button><button class="g" data-a="esp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
+ $("m").innerHTML='<div class="ov"><div class="md" style="max-width:600px"><div style="border-bottom:3px solid #c1121f;padding-bottom:10px;margin-bottom:14px"><div style="font-size:12px;color:#18181b;font-weight:700">CHOCOMORE BD</div><h3 style="margin:4px 0">'+(x?"Edit expense":"Expense invoice")+'</h3><div class="sm">Add one or more expenses under a single dated invoice</div></div><label>Paid from account</label><select id="expm">'+payOpts(x?x.pm||"bKash":"Cash")+'</select><label>Expense date</label><input id="exdate" type="date" value="'+esc(d)+'"><label>Expenses (add as many as you need)</label><datalist id="exdl">'+names.map(function(k){return'<option value="'+esc(k)+'">'}).join("")+'</datalist><div id="exrow"></div><div class="r"><button class="g" data-a="exad">＋ Add expense</button></div><div class="it" style="margin:6px 0"><b>Total</b><b id="extot">৳0</b></div><label>Note (optional)</label><textarea id="exnote" rows="2" placeholder="e.g. paid by cash, receipt no.">'+esc(x&&x.note?x.note:"")+'</textarea><div class="r" style="margin-top:12px"><button data-a="esv" data-i="'+(x?x.id:"")+'" style="flex:1">Save expense</button><button class="g" data-a="esp" data-i="'+(x?x.id:"")+'">Save &amp; Print A4</button><button class="g" data-a="no">Cancel</button></div></div></div>';
  (x?exItems(x):[{}]).forEach(exRow);
  $("m").oninput=calcEx;$("m").onchange=null;
 }
@@ -3098,7 +3121,7 @@ function saList(q){
  (a.length?a.map(function(x){var L=(x.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ");
   return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'</div><div class="sm">'+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div>'+crChip(x)+(x.rt&&x.rt.length?'<div class="sm lw">↩ '+((x.it||[]).length?'Returned ৳'+f(sum(x.rt,function(r){return n(r.amt)})):'Fully returned')+'</div>':'')+'</span><span style="text-align:right"><b>৳'+f(saSub(x))+'</b><div class="sm">Product value</div>'+(saDisc(x)>0?'<div class="sm">Discount −৳'+f(saDisc(x))+'</div>':'')+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':(saDisc(x)>0?'<div class="sm">Total ৳'+f(x.t)+'</div>':''))+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'</span></div><div style="margin-top:6px"><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sed" data-i="'+x.id+'">Edit</a><a data-a="sin" data-i="'+x.id+'">Invoice</a><a data-a="scr" data-i="'+x.id+'">Courier</a>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<a data-a="crt" data-i="'+x.id+'">Track</a>':'')+'<a data-a="srt" data-i="'+x.id+'">Return</a><a class="x" data-a="sdl" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No sales found</div>')+pgr("s",all.length);
 }
-function retPending(){return db.sa.filter(function(x){return!x.manual&&x.cr&&["returned","cancelled","canceled"].indexOf(crNs(x))>-1&&(x.it||[]).length&&!(x.rt&&x.rt.length)})}
+function retPending(){return db.sa.filter(function(x){return!x.manual&&x.cr&&["returned","cancelled","canceled"].indexOf(crNs(x))>-1&&!x.cr.stockBack&&(x.it||[]).length&&!(x.rt&&x.rt.length)})}
 function retWarn(){var a=retPending();if(!a.length)return'';
  return'<div class="cd" style="border:2px solid #c1121f"><h3>⚠ ফেরত এন্ট্রি বাকি ('+a.length+')</h3><div class="sm">মাল হাতে পাওয়ার পর Return চাপুন</div>'+a.map(function(x){return'<div class="it" style="margin-top:8px"><span><div class="bd">'+esc(x.cn)+'</div><div class="sm">'+esc(x.ref||String(x.d||"").slice(0,10))+' · ৳'+f(x.t)+'</div></span><a data-a="srt" data-i="'+x.id+'">Return</a></div>'}).join("")+'</div>'}
 function salesPg(){return'<h2>Sales</h2><div class="crbar"><button class="g" data-a="csv" data-i="s" style="font-size:12px">▤ CSV</button><button class="g" data-a="crr">↻ Refresh courier status</button><button class="g" data-a="crs">⚙ Courier setup</button></div>'+retWarn()+'<input id="sq" placeholder="Search customer, phone, invoice no. or product" autocomplete="off" value="'+esc(sq)+'">'+dfBar("s")+'<div id="slist">'+saList(sq)+'</div>'}
@@ -3178,7 +3201,7 @@ function mcSave(){
 function courPage(){
  if(courSel){var v=crAgg().filter(function(x){return x.k===courSel})[0]||{k:courSel,t:0,a:0,d:0,r:0,amt:0,last:""};return courDetail(v)}
  var agg=crAgg(),tot=0,act=0;agg.forEach(function(v){tot+=v.t;act+=v.a});
- return'<h2>Couriers</h2><div class="sm" style="margin-bottom:10px">All parcels booked from this shop, courier by courier. Tap a courier to see every parcel and its tracking.</div>'+
+ return'<h2>Couriers</h2><div class="sm" style="margin-bottom:10px">All parcels booked from this shop, courier by courier. Tap a courier to see every parcel and its tracking.</div>'+(window.courDue?courDue():"")+
  '<div class="r" style="margin-bottom:10px"><button data-a="mcn" style="flex:1">+ Manual courier entry</button></div>'+
  '<div class="cd"><div class="it"><span><div class="bd">All couriers</div><div class="sm">'+pc(agg.length,"courier")+' · '+pc(tot,"parcel")+' · '+bn(act)+' active</div></span></div></div>'+
  (agg.length?agg.map(function(v){return'<div class="cd it" data-a="cksel" data-i="'+v.k+'" style="cursor:pointer"><span><div class="bd"><i class="kdot" style="background:'+(CRCOL[v.k]||"#64748b")+'"></i>'+esc(CRLAB[v.k]||v.k)+'</div><div class="sm">'+pc(v.t,"parcel")+' · '+bn(v.a)+' active'+(v.r?' · '+bn(v.r)+' returned':'')+'</div><div class="sm">'+bn(v.d)+' delivered'+(v.last?' · last '+esc(String(v.last).slice(0,10)):'')+'</div></span><span style="text-align:right"><b>৳'+f(v.amt)+'</b><div class="sm">COD</div><div class="sm" style="margin-top:4px">View →</div></span></div>'}).join(""):'<div class="em">No courier parcels yet</div>')}
@@ -3382,7 +3405,7 @@ function crForm(id){
 function crGo(id){
  var x=fd(db.sa,id);if(!x)return;
  var k=$("crc").value,adr=$("cra").value.trim();
- var o={invoice:x.ref||("SL"+x.id),name:$("crn").value.trim()||(isW(x)?"":x.cn),phone:$("crp").value.trim(),address:adr,cod:n($("crd").value),total:n(x.t),weight:n($("crw").value)||0.5,note:$("crt").value.trim(),desc:crItemsText(x)};
+ var o={invoice:x.ref||("SL"+x.id),name:$("crn").value.trim()||(isW(x)?"":x.cn),phone:$("crp").value.trim(),address:adr,cod:n($("crd").value),total:n(x.t),weight:n($("crw").value)||0.5,note:$("crt").value.trim(),desc:"Parcel"};
  if(k=="redx"||k=="courierfast")o.area=($("crar")||{}).value||"";
  if(k=="courierfast"){o.district=($("crdi")||{}).value||"";o.thana=($("crth")||{}).value||""}
  if(k=="pathao"){o.district=($("crdi")||{}).value||"";o.thana=($("crth")||{}).value||"";o.city=n(($("crci")||{}).value);o.zone=n(($("crzo")||{}).value);o.areaId=n(($("crai")||{}).value)}
@@ -3473,7 +3496,7 @@ function crTrack1(x){
   if(d&&Array.isArray(d.events)&&d.events.length)trkEv[x.id]=d.events.slice(0,25);
   if(d.ns=="delivered"&&!x.dlv){var due=Math.max(0,n(x.t)-n(x.pd));x.dlv={at:nowS(),amt:due};x.pd=n(x.t);
    var c=custOf(x.cn,x.cp);if(c&&due)c.due=Math.max(0,n(c.due)-due)}
-  else if((d.ns=="returned"||d.ns=="cancelled"||d.ns=="canceled")&&x.dlv&&!x.dlv.paid){var back=n(x.dlv.amt);x.pd=Math.max(0,n(x.pd)-back);x.dlv=null;
+  else if((d.ns=="returned"||d.ns=="cancelled"||d.ns=="canceled")&&!/paid.?return/i.test(d.status||"")&&x.dlv&&!x.dlv.paid){var back=n(x.dlv.amt);x.pd=Math.max(0,n(x.pd)-back);x.dlv=null;
    var c2=custOf(x.cn,x.cp);if(c2&&back)c2.due=n(c2.due)+back}
   sv();
   return d;
@@ -3738,7 +3761,7 @@ document.addEventListener("change",function(e){
 document.addEventListener("click",function(e){
  var a=e.target.closest("[data-a]");if(!a)return;
  var A=a.getAttribute("data-a"),i=a.getAttribute("data-i");
- if(A=="t"){tab=i;if(i=="k"&&courSel)courSel="";if(i=="h"&&vendSel)vendSel="";render()}
+ if(A=="t"){if(i!=tab){pq="";sq="";stkF="";pg.p=1;pg.s=1;var pi=$("pl");if(pi)pi.value="";var si=$("sq");if(si)si.value=""}tab=i;if(i=="k"&&courSel)courSel="";if(i=="h"&&vendSel)vendSel="";render()}
  else if(A=="r"){per=i;render()}
  else if(A=="hamt"){amtSet(i);render()}
  else if(A=="kdet")dashDetail(i)
@@ -3806,8 +3829,7 @@ document.addEventListener("click",function(e){
   else if(A=="crr")crRefreshAll();
   else if(A=="crs")crSetup();
   else if(A=="ptb"){prodTab=i;pg.p=1;render()}
-  else if(A=="plow"){lowOnly=lowOnly?0:1;if(lowOnly)inOnly=0;pg.p=1;prodFilters()}
-else if(A=="pinst"){inOnly=inOnly?0:1;if(inOnly)lowOnly=0;pg.p=1;prodFilters()}
+  else if(A=="pstk"){stkF=stkF===i?"":i;pg.p=1;prodFilters()}
   else if(A=="ncb")cmbForm();
   else if(A=="ecb")cmbForm(fd(db.p,i));
   else if(A=="dcb"){var cb=fd(db.p,i);if(cb&&confirm("Delete the combo "+cb.name+"?\nProduct stock will not change.")){db.p=db.p.filter(function(x){return x.id!=i});sv();render()}}
@@ -3936,11 +3958,11 @@ function card(){
  var by={},tot=0;L.forEach(function(e){by[e.acc]=(by[e.acc]||0)+n(e.a);tot+=n(e.a)});
  var P=pending();
  function row(v,label,val){return'<button type="button" class="brow" data-cm="view" data-v="'+v+'"><span>'+label+'</span><b>'+val+' ›</b></button>'}
- h+='<h2>'+amtTxt(tot,k)+'</h2>'+crSumCard(P,k)+'<button type="button" class="brow btog" data-cm="tog" aria-expanded="'+bopen+'"><span>Details</span><b>'+(bopen?"▲":"▼")+'</b></button>';
+ h+='<h2>'+amtTxt(tot,k)+'</h2><button type="button" class="brow btog" data-cm="tog" aria-expanded="'+bopen+'"><span>Details</span><b>'+(bopen?"▲":"▼")+'</b></button>';
  if(!bopen)return h+'</div>';
  h+='<div class="r" style="margin:6px 0"><button type="button" data-cm="trf" style="flex:1">Transfer</button><button type="button" data-cm="wd" style="flex:1">Withdraw</button></div>';
- return h+ACC.map(function(a){return row(a,a,amtTxt(by[a]||0,k))}).join("")+
- row("all","All history",L.length)+row("due","Due from couriers ("+(CFSUM?n(CFSUM.parcels):P.length)+")",amtTxt(CFSUM?n(CFSUM.receivable):sum(P,function(x){return n(x.dlv.amt)-crFee(x)}),k))+row("set","Courier Fast setting",esc(CFG.acc||"Bank"))+(function(){var c=L.filter(function(e){return e.k=="cour"})[0];return c?'<div class="sm">Last Courier Fast payment: <b>'+amtTxt(c.a,k)+'</b> · '+esc(String(c.at).slice(0,10))+'</div>':""})()+'</div>';
+ return h+["Cash","Bank","bKash","Nagad","Rocket"].map(function(a){return row(a,a,amtTxt(by[a]||0,k))}).join("")+
+ row("all","All history",L.length)+'</div>';
 }
 /* tap a row: history, money in / out, add and edit */
 var view="",form=null,shown=50,bopen=false;
@@ -3993,7 +4015,17 @@ function act(a,b){
  draw();
 }
 /* Courier Fast webhook: Worker writes cash + sales directly. No polling. */
-var d0=window.dash; window.dash=function(){watch();var h=d0(),i=h.indexOf('<div class="k4">');return i<0?card()+h:h.slice(0,i)+card()+h.slice(i)};
+window.courDue=function(){watch();var k="cash",P=pending().slice().sort(function(a,b){return String(b.dlv.at).localeCompare(String(a.dlv.at))}),G={};
+ P.forEach(function(x){var c=(x.cr&&x.cr.c)||"";(G[c]=G[c]||[]).push(x)});
+ var cf=G.courierfast||[],last=L.filter(function(e){return e.k=="cour"})[0];
+ var h='<div class="cd" style="margin-bottom:12px"><h3 style="margin:0">Courier Due</h3>'+(crSumCard(cf,k)||'<div class="sm">কোনো due নেই</div>');
+ h+=Object.keys(G).map(function(g){var isCf=g==="courierfast";
+  return'<details style="margin-top:8px"><summary style="cursor:pointer;background:#bae6fd;border-radius:10px;padding:9px 12px;font-weight:700;color:#0c4a6e">'+esc(CRLAB[g]||"Courier")+' parcel list ('+G[g].length+')'+(isCf?'':' · '+amtTxt(sum(G[g],crNet),k))+'</summary>'+G[g].map(function(x,i){var c=x.cr||{};
+   return'<div class="it" style="padding:8px 2px;border-bottom:1px solid #e4e4e7;align-items:flex-start;gap:8px"><span><div class="bd">'+(i+1)+'. '+esc(x.cn||"—")+'</div><div class="sm">'+esc(x.cp||"—")+' · '+esc(x.ref||c.inv||"—")+'</div><div class="sm">ID: '+esc(c.code||c.id||"—")+' · '+esc(String(x.dlv.at||"").slice(0,10))+'</div></span>'+(isCf?'':'<b style="white-space:nowrap">'+amtTxt(crNet(x),k)+'</b>')+'</div>'}).join("")+'</details>'}).join("");
+ 
+ if(last)h+='<div class="sm">Last Courier Fast payment: <b>'+amtTxt(last.a,k)+'</b> · '+esc(String(last.at).slice(0,10))+'</div>';
+ return h+'</div>'};
+var d0=window.dash; window.dash=function(){watch();var h=d0(),i=h.indexOf('<div class="tdy">');return i<0?card()+h:h.slice(0,i)+card()+h.slice(i)};
 function edit(id){
  var x=fd(L,id);if(!x||x.k=="cour")return;
  frm("Edit entry",[{k:"a",l:"Amount (- means money out)",t:"number",v:x.a},{k:"acc",l:"Account",o:[x.acc].concat(ACC.filter(function(a){return a!=x.acc})).map(function(a){return[a,a]})},{k:"note",l:"Note",v:x.note}],function(o){
@@ -4031,17 +4063,27 @@ document.addEventListener("change",function(e){var g=e.target.getAttribute&&e.ta
 <script>
 /* ===== বাংলা / English (display only; data is never changed) ===== */
 (function(){
-var P="Dashboard|ড্যাশবোর্ড;Products|প্রোডাক্ট;Product|প্রোডাক্ট;Purchases|ক্রয়;Purchase|ক্রয়;Sales|বিক্রি;Sale|বিক্রি;Sales (POS)|বিক্রি (POS);Expenses|খরচ;Expense|খরচ;Parties|পার্টি;Invoice|ইনভয়েস;Courier|কুরিয়ার;Combo|কম্বো;Balance|ব্যালেন্স;Details|বিস্তারিত;Save|সেভ করুন;Cancel|বাতিল;Delete|মুছুন;Edit|এডিট;View|দেখুন;Print|প্রিন্ট;Close|বন্ধ;Add|যোগ করুন;Return|ফেরত;Returns|ফেরত;Return all items|সব পণ্য ফেরত;Save return|ফেরত সেভ করুন;Search|খুঁজুন;Name|নাম;Phone|ফোন;Address|ঠিকানা;Email|ইমেইল;Password|পাসওয়ার্ড;Login|লগইন;Sign in|লগইন;Log out|লগ আউট;Note|নোট;Note (optional)|নোট (ঐচ্ছিক);Date|তারিখ;Time|সময়;From date|শুরুর তারিখ;To date|শেষ তারিখ;Amount|টাকার পরিমাণ;Total|মোট;Subtotal|সাবটোটাল;Discount|ছাড়;Due|বাকি;Paid|পরিশোধ;Advance|অগ্রিম;Price|দাম;Cost|কেনা দাম;Qty|পরিমাণ;Stock|স্টক;Barcode|বারকোড;Cart|কার্ট;Customer|কাস্টমার;Customers|কাস্টমার;Supplier|সাপ্লায়ার;Suppliers|সাপ্লায়ার;Customer name|কাস্টমারের নাম;Delivery address|ডেলিভারি ঠিকানা;Delivery charge|ডেলিভারি চার্জ;Delivery|ডেলিভারি;District|জেলা;Thana|থানা;Area|এলাকা;Weight|ওজন;Tracking|ট্র্যাকিং;Auto fill|অটো ফিল;New sale|নতুন বিক্রি;New purchase|নতুন ক্রয়;Edit purchase|ক্রয় এডিট;Edit sale|বিক্রি এডিট;New expense|নতুন খরচ;New product|নতুন প্রোডাক্ট;Add product|প্রোডাক্ট যোগ করুন;New customer|নতুন কাস্টমার;New supplier|নতুন সাপ্লায়ার;New combo|নতুন কম্বো;Edit combo|কম্বো এডিট;Choose product|প্রোডাক্ট বাছুন;Receive payment|টাকা গ্রহণ;Complete sale|বিক্রি সম্পন্ন;Walk-in customer|ওয়াক-ইন কাস্টমার;Walk-in|ওয়াক-ইন;Registered|রেজিস্টার্ড;Name or barcode|নাম বা বারকোড;No products found|কোনো প্রোডাক্ট পাওয়া যায়নি;Cart is empty. Scan or search for a product.|কার্ট খালি। প্রোডাক্ট স্ক্যান করুন বা খুঁজুন।;Amount paid (leave blank for full amount)|কত টাকা দিল (পুরো হলে খালি রাখুন);Today's sales|আজকের বিক্রি;Collected today|আজ আদায়;Today's profit|আজকের লাভ;before expenses|খরচ বাদ দেওয়ার আগে;Total sales|মোট বিক্রি;Net profit|নিট লাভ;Total purchase|মোট ক্রয়;Total expenses|মোট খরচ;Receivable from customers|কাস্টমারের কাছে পাওনা;Payable to suppliers|সাপ্লায়ারের দেনা;Stock value (at cost)|স্টকের মূল্য (কেনা দামে);Total products|মোট প্রোডাক্ট;Courier parcels|কুরিয়ার পার্সেল;Sales & Purchase|বিক্রি ও ক্রয়;Overall information|সার্বিক তথ্য;Orders|অর্ডার;orders|অর্ডার;Top selling|বেশি বিক্রি;Low stock|কম স্টক;Low stock (#)|কম স্টক (#);In stock (#)|স্টকে আছে (#);All stocked|সব স্টকে আছে;Recent sales|সাম্প্রতিক বিক্রি;Activity log|কার্যক্রম;No sales yet|এখনো বিক্রি নেই;No activity yet|এখনো কিছু নেই;No expenses yet|এখনো খরচ নেই;No sales in this period|এই সময়ে বিক্রি নেই;All time|সব সময়;Today|আজ;7 days|৭ দিন;This month|এই মাস;This year|এই বছর;All|সব;Active|চলমান;Delivered|ডেলিভারি হয়েছে;Returned|ফেরত এসেছে;Pending|অপেক্ষমাণ;Product value|পণ্যের দাম;Refresh courier status|কুরিয়ার স্ট্যাটাস রিফ্রেশ;Courier setup|কুরিয়ার সেটিং;Search customer, phone, invoice no. or product|কাস্টমার, ফোন, ইনভয়েস বা প্রোডাক্ট খুঁজুন;Set opening balance|শুরুর ব্যালেন্স দিন;All history|সব হিসাব;Transfer|ট্রান্সফার;Withdraw|টাকা তোলা;From account|কোন অ্যাকাউন্ট থেকে;To account|কোন অ্যাকাউন্টে;Account|অ্যাকাউন্ট;Paid from account|কোন অ্যাকাউন্ট থেকে দিলেন;Reason (optional)|কারণ (ঐচ্ছিক);Return value|ফেরতের মূল্য;Cash paid back to customer (৳)|কাস্টমারকে ফেরত দেওয়া টাকা (৳);Quantity the customer is returning|কাস্টমার কতটি ফেরত দিচ্ছে;ফেরত এন্ট্রি বাকি (#)|ফেরত এন্ট্রি বাকি (#);Show shop info|দোকানের তথ্য দেখুন;Hide shop info|দোকানের তথ্য লুকান";
+var P="Dashboard|ড্যাশবোর্ড;Products|প্রোডাক্ট;Product|প্রোডাক্ট;Purchases|ক্রয়;Purchase|ক্রয়;Sales|বিক্রি;Sale|বিক্রি;Sales (POS)|বিক্রি (POS);Expenses|খরচ;Expense|খরচ;Parties|পার্টি;Invoice|ইনভয়েস;Courier|কুরিয়ার;Combo|কম্বো;Balance|ব্যালেন্স;Details|বিস্তারিত;Save|সেভ করুন;Cancel|বাতিল;Delete|মুছুন;Edit|এডিট;View|দেখুন;Print|প্রিন্ট;Close|বন্ধ;Add|যোগ করুন;Return|ফেরত;Returns|ফেরত;Return all items|সব পণ্য ফেরত;Save return|ফেরত সেভ করুন;Search|খুঁজুন;Name|নাম;Phone|ফোন;Address|ঠিকানা;Email|ইমেইল;Password|পাসওয়ার্ড;Login|লগইন;Sign in|লগইন;Log out|লগ আউট;Note|নোট;Note (optional)|নোট (ঐচ্ছিক);Date|তারিখ;Time|সময়;From date|শুরুর তারিখ;To date|শেষ তারিখ;Amount|টাকার পরিমাণ;Total|মোট;Subtotal|সাবটোটাল;Discount|ছাড়;Due|বাকি;Paid|পরিশোধ;Advance|অগ্রিম;Price|দাম;Cost|কেনা দাম;Qty|পরিমাণ;Stock|স্টক;Barcode|বারকোড;Cart|কার্ট;Customer|কাস্টমার;Customers|কাস্টমার;Supplier|সাপ্লায়ার;Suppliers|সাপ্লায়ার;Customer name|কাস্টমারের নাম;Delivery address|ডেলিভারি ঠিকানা;Delivery charge|ডেলিভারি চার্জ;Delivery|ডেলিভারি;District|জেলা;Thana|থানা;Area|এলাকা;Weight|ওজন;Tracking|ট্র্যাকিং;Auto fill|অটো ফিল;New sale|নতুন বিক্রি;New purchase|নতুন ক্রয়;Edit purchase|ক্রয় এডিট;Edit sale|বিক্রি এডিট;New expense|নতুন খরচ;New product|নতুন প্রোডাক্ট;Add product|প্রোডাক্ট যোগ করুন;New customer|নতুন কাস্টমার;New supplier|নতুন সাপ্লায়ার;New combo|নতুন কম্বো;Edit combo|কম্বো এডিট;Choose product|প্রোডাক্ট বাছুন;Receive payment|টাকা গ্রহণ;Complete sale|বিক্রি সম্পন্ন;Walk-in customer|ওয়াক-ইন কাস্টমার;Walk-in|ওয়াক-ইন;Registered|রেজিস্টার্ড;Name or barcode|নাম বা বারকোড;No products found|কোনো প্রোডাক্ট পাওয়া যায়নি;Cart is empty. Scan or search for a product.|কার্ট খালি। প্রোডাক্ট স্ক্যান করুন বা খুঁজুন।;Amount paid (leave blank for full amount)|কত টাকা দিল (পুরো হলে খালি রাখুন);Today's sales|আজকের বিক্রি;Collected today|আজ আদায়;Today's profit|আজকের লাভ;before expenses|খরচ বাদ দেওয়ার আগে;Total sales|মোট বিক্রি;Net profit|নিট লাভ;Total purchase|মোট ক্রয়;Total expenses|মোট খরচ;Receivable from customers|কাস্টমারের কাছে পাওনা;Payable to suppliers|সাপ্লায়ারের দেনা;Stock value (at cost)|স্টকের মূল্য (কেনা দামে);Total products|মোট প্রোডাক্ট;Courier parcels|কুরিয়ার পার্সেল;Sales & Purchase|বিক্রি ও ক্রয়;Overall information|সার্বিক তথ্য;Orders|অর্ডার;orders|অর্ডার;Top selling|বেশি বিক্রি;Low stock|কম স্টক;Low stock (#)|কম স্টক (#);Out of stock (#)|স্টক শেষ (#);In stock (#)|স্টকে আছে (#);All stocked|সব স্টকে আছে;Recent sales|সাম্প্রতিক বিক্রি;Activity log|কার্যক্রম;No sales yet|এখনো বিক্রি নেই;No activity yet|এখনো কিছু নেই;No expenses yet|এখনো খরচ নেই;No sales in this period|এই সময়ে বিক্রি নেই;All time|সব সময়;Today|আজ;7 days|৭ দিন;This month|এই মাস;This year|এই বছর;All|সব;Active|চলমান;Delivered|ডেলিভারি হয়েছে;Returned|ফেরত এসেছে;Pending|অপেক্ষমাণ;Product value|পণ্যের দাম;Refresh courier status|কুরিয়ার স্ট্যাটাস রিফ্রেশ;Courier setup|কুরিয়ার সেটিং;Search customer, phone, invoice no. or product|কাস্টমার, ফোন, ইনভয়েস বা প্রোডাক্ট খুঁজুন;Set opening balance|শুরুর ব্যালেন্স দিন;All history|সব হিসাব;Transfer|ট্রান্সফার;Withdraw|টাকা তোলা;From account|কোন অ্যাকাউন্ট থেকে;To account|কোন অ্যাকাউন্টে;Account|অ্যাকাউন্ট;Paid from account|কোন অ্যাকাউন্ট থেকে দিলেন;Reason (optional)|কারণ (ঐচ্ছিক);Return value|ফেরতের মূল্য;Cash paid back to customer (৳)|কাস্টমারকে ফেরত দেওয়া টাকা (৳);Quantity the customer is returning|কাস্টমার কতটি ফেরত দিচ্ছে;ফেরত এন্ট্রি বাকি (#)|ফেরত এন্ট্রি বাকি (#);Show shop info|দোকানের তথ্য দেখুন;Hide shop info|দোকানের তথ্য লুকান";
 var EN={},BN={},lang="en";
 try{lang=localStorage.getItem("cmb-lang")||"en"}catch(e){}
 P.split(";").forEach(function(p){var a=p.split("|");BN[a[0]]=a[1];EN[a[1]]=a[0]});
+var XB={"Log in":"লগ ইন","Log out":"লগ আউট","Create Invoice":"ইনভয়েস তৈরি","Lock shop info":"দোকানের তথ্য লক","Shop name":"দোকানের নাম","Shop phone (optional)":"দোকানের ফোন (ঐচ্ছিক)","Shop email (optional)":"দোকানের ইমেইল (ঐচ্ছিক)","Shop address (optional)":"দোকানের ঠিকানা (ঐচ্ছিক)","Footer text":"নিচের লেখা","Logo (optional)":"লোগো (ঐচ্ছিক)","Remove logo":"লোগো সরান","Invoice number":"ইনভয়েস নম্বর","Tracking code":"ট্র্যাকিং কোড","Delivery area":"ডেলিভারি এলাকা","Paste customer details (auto fill)":"কাস্টমারের তথ্য পেস্ট করুন (নিজে বসবে)","Weight (kg)":"ওজন (কেজি)","Scan barcode":"বারকোড স্ক্যান","Advance received":"অগ্রিম পাওয়া","Paper size":"কাগজের সাইজ","Save invoice":"ইনভয়েস সেভ","Download PDF":"PDF ডাউনলোড","Note":"নোট","Note (optional)":"নোট (ঐচ্ছিক)","Refresh":"রিফ্রেশ","Live":"লাইভ","No":"না","Last order":"শেষ অর্ডার","Clear":"মুছুন","Page":"পেজ","Order by order":"অর্ডার অনুযায়ী","Expenses in this period":"এই সময়ের খরচ","Sell":"বিক্রি করুন","No courier parcels yet. Book one from the invoice.":"এখনো কোনো কুরিয়ার পার্সেল নেই। ইনভয়েস থেকে বুক করুন।","You have # orders today":"আজ আপনার # টি অর্ডার","# orders today":"আজ # টি অর্ডার","Today's sales":"আজকের বিক্রি","Collected today":"আজ আদায়","Today's profit":"আজকের লাভ","before expenses":"খরচ বাদ দেওয়ার আগে","Due":"বাকি","All time":"সব সময়","Today":"আজ","# days":"# দিন","This month":"এই মাস","This year":"এই বছর","Your product":"আপনার পণ্য","Add stock":"স্টক যোগ করুন","Welcome, Chocomore BD":"স্বাগতম, Chocomore BD","Low stock (#)":"কম স্টক (#)","In stock (#)":"স্টকে আছে (#)","Out of stock (#)":"স্টক শেষ (#)","Combos / bundles":"কম্বো / বান্ডল","No combos yet":"এখনো কোনো কম্বো নেই","Pick":"বাছুন","No match":"মিল পাওয়া যায়নি","Combo name":"কম্বোর নাম","Barcode (optional)":"বারকোড (ঐচ্ছিক)","Products inside this combo":"এই কম্বোর পণ্য","Save combo":"কম্বো সেভ","Box name":"বক্সের নাম","Columns":"কলাম","Unit cost":"একক দাম","Items / Total qty":"আইটেম / মোট পরিমাণ","Print A4 invoice":"A4 ইনভয়েস প্রিন্ট","No product found":"কোনো পণ্য পাওয়া যায়নি","Purchase date":"কেনার তারিখ","Products (add as many as you need)":"পণ্য (যত দরকার যোগ করুন)","Save purchase":"ক্রয় সেভ","Description":"বিবরণ","Add one or more expenses under a single dated invoice":"এক তারিখের ইনভয়েসে এক বা একাধিক খরচ যোগ করুন","Expense date":"খরচের তারিখ","Expenses (add as many as you need)":"খরচ (যত দরকার যোগ করুন)","Save expense":"খরচ সেভ","No one yet":"এখনো কেউ নেই","No sales found":"কোনো বিক্রি পাওয়া যায়নি","MANUAL":"হাতে লেখা","No parcels match":"কোনো পার্সেল মেলেনি","Manual courier entry":"হাতে কুরিয়ার এন্ট্রি","Status":"অবস্থা","Save entry":"এন্ট্রি সেভ","Couriers":"কুরিয়ার","All couriers":"সব কুরিয়ার","No courier parcels yet":"এখনো কোনো কুরিয়ার পার্সেল নেই","No parcels for this supplier yet":"এই সাপ্লায়ারের কোনো পার্সেল নেই","No suppliers added yet":"এখনো কোনো সাপ্লায়ার নেই","Sale details":"বিক্রির বিস্তারিত","Total (COD)":"মোট (COD)","Total":"মোট","Profit":"লাভ","Track":"ট্র্যাক","Return items":"পণ্য ফেরত","Sold":"বিক্রি হয়েছে","Products (name, qty, price, cost)":"পণ্য (নাম, পরিমাণ, দাম, কেনা দাম)","Save changes":"পরিবর্তন সেভ","Send to courier":"কুরিয়ারে পাঠান","Phone (11 digits)":"ফোন (১১ সংখ্যা)","Send":"পাঠান","Checking":"দেখা হচ্ছে","Parcel history":"পার্সেলের ইতিহাস","Print barcode labels":"বারকোড লেবেল প্রিন্ট","Add product (name or barcode)":"পণ্য যোগ (নাম বা বারকোড)","Use stock qty as copies":"স্টক পরিমাণ অনুযায়ী কপি","Label size":"লেবেলের সাইজ","Preview (first label)":"প্রিভিউ (প্রথম লেবেল)","Print labels":"লেবেল প্রিন্ট","No product selected yet":"এখনো কোনো পণ্য বাছা হয়নি","Transfer":"ট্রান্সফার","Withdraw":"তুলে নিন","Cash":"নগদ টাকা","Bank":"ব্যাংক","bKash":"বিকাশ","Nagad":"নগদ","Rocket":"রকেট","All history":"সব ইতিহাস","Courier Due":"কুরিয়ারের কাছে পাওনা","Courier Fast parcel list (#)":"Courier Fast পার্সেল তালিকা (#)","# parcels":"# টি পার্সেল","Now":"এখন","Last Courier Fast payment":"শেষ Courier Fast পেমেন্ট","Courier money received":"কুরিয়ারের টাকা পাওয়া","Amount you actually received":"আসলে যত টাকা পেয়েছেন","Cost price":"কেনা দাম","Selling price":"বিক্রয় দাম","Box product":"বক্স পণ্য","Box cost price":"বক্সের কেনা দাম","Box name (shown on the invoice)":"বক্সের নাম (ইনভয়েসে দেখাবে)","Stock — boxes":"স্টক — বক্স","Stock — loose pieces":"স্টক — খুচরা পিস","Address (for courier)":"ঠিকানা (কুরিয়ারের জন্য)","Select district first":"আগে জেলা বাছুন","Select thana first":"আগে থানা বাছুন","Product name":"পণ্যের নাম","Search name or barcode":"নাম বা বারকোড খুঁজুন","Type product name or barcode (Enter to add)":"পণ্যের নাম বা বারকোড লিখুন (Enter দিন)","Type product name or barcode":"পণ্যের নাম বা বারকোড লিখুন","Search customer, phone, invoice or tracking":"কাস্টমার, ফোন, ইনভয়েস বা ট্র্যাকিং খুঁজুন","Scan or type a barcode, then press Enter":"বারকোড স্ক্যান বা টাইপ করে Enter দিন","House, road, area, district":"বাসা, রোড, এলাকা, জেলা","Area (optional)":"এলাকা (ঐচ্ছিক)","Edit product":"পণ্য এডিট","Edit customer":"কাস্টমার এডিট","Edit entry":"এন্ট্রি এডিট","Opening balance":"শুরুর ব্যালেন্স","Paid from account":"যে অ্যাকাউন্ট থেকে দিলেন","Supplier":"সাপ্লায়ার","Amount paid (blank = full)":"পরিশোধ (ফাঁকা = পুরো)"},XE={"এসেছে":"In","গেছে":"Out","যোগ":"Add","বাদ":"Subtract","টাকা যোগ":"Add money","টাকা বাদ":"Remove money","এখনো কোনো লেনদেন নেই":"No transactions yet","আরো দেখুন":"Show more","কোনো due নেই":"Nothing due","POS-এর হিসাব":"POS estimate","# টি আনুমানিক":"# estimated","আদায়":"Collected","ধন্যবাদ, আবার কিনবেন!":"Thank you, come again!","ডেলিভারি চার্জ":"Delivery charge","কাস্টমার দিয়েছে":"Customer paid","দোকানই রাখবে":"shop keeps it","সেটাও ফেরত দেওয়া হবে":"it will be refunded too","কাস্টমার দেয়নি · রিটার্ন ডেলিভারি চার্জ কাস্টমারের বাকিতে যোগ হবে":"Customer did not pay · return delivery charge will be added to their due","দোকান ডেলিভারি খরচ বহন করবে (খরচে যোগ হবে)":"Shop bears the delivery cost (added to expenses)","ওয়াক-ইন কাস্টমার":"Walk-in customer","ডেলিভারি চার্জ দোকানই রাখবে":"Shop keeps the delivery charge","ডেলিভারি চার্জ কাস্টমারকে ফেরত দেওয়া হয়েছে":"Delivery charge refunded to customer","রিটার্ন ডেলিভারি চার্জ কাস্টমারের বাকিতে যোগ হয়েছে":"Return delivery charge added to customer due","রিটার্ন ডেলিভারি খরচ দোকান বহন করেছে (খরচে যোগ হয়েছে)":"Shop bore the return delivery cost (added to expenses)","এটা কি":"What is this","পাওয়া যায়নি":"Not found","বসানো হয়েছে, একবার মিলিয়ে নিন ✔":"Filled in, please check ✔","আরেকটা নম্বর":"Another number","Name, number, address একসাথে paste করুন":"Paste name, number and address together","Webhook-এর টাকা কোন account-এ যাবে":"Account for webhook money"};
+for(var xk in XB){BN[xk]=XB[xk];if(!EN[XB[xk]])EN[XB[xk]]=xk}
+for(var xe in XE)EN[xe]=XE[xe];
+var XN={"Short date":"মেয়াদ কম","Expiry date (optional)":"মেয়াদ শেষের তারিখ (ঐচ্ছিক)"};for(var xn in XN){BN[xn]=XN[xn];EN[XN[xn]]=xn}
+EN["দিনশেষের হিসাব"]="Day closing";EN["পুরনো স্টকের মেয়াদ (ঐচ্ছিক)"]="Old stock expiry (optional)";BN["Expiry"]="মেয়াদ";EN["বাকির মেসেজ"]="Due message";EN["মিলিয়ে দেখুন"]="Compare";
+BN["parcels"]="টি পার্সেল";BN["orders today"]="টি অর্ডার আজ";BN["days"]="দিন";EN["টি আনুমানিক"]="estimated";
 EN["ফেরত এন্ট্রি বাকি (#)"]="Returns to enter (#)";
 EN["মাল হাতে পাওয়ার পর Return চাপুন"]="Press Return after you receive the goods";
 EN["ডেলিভারি চার্জের কোনো হিসাব নেই"]="No delivery charge entry";
 function tr(s){
  var m=s.match(/^([^A-Za-z\u0980-\u09E5]*)([\s\S]*?)(\s*[›▲▼:*]*\s*)$/);if(!m||!m[2])return s;
  var nums=[],k=m[2].replace(/\d+/g,function(d){nums.push(d);return"#"});
- var D=lang=="bn"?BN:EN,v=D[m[2]]||D[k];if(!v)return s;
+ var D=lang=="bn"?BN:EN,v=D[m[2]]||D[k];
+  if(!v){
+   if(m[2].indexOf(" · ")>-1)return m[1]+m[2].split(" · ").map(tr).join(" · ")+m[3];
+   var q=m[2].match(/^([\s\S]*?[^\s\d,.])(\s*:?\s*৳[\d,.\-*]*)$/);if(q){var h=tr(q[1]);if(h!==q[1])return m[1]+h+q[2]+m[3]}
+   return s}
  var i=0;return m[1]+v.replace(/#/g,function(){return nums[i++]})+m[3];
 }
 var SKIP="script,style,textarea,#paper,#sheet,#toast,.pu,option:not([value]),#cmbLang";
@@ -4063,12 +4105,35 @@ function watch(d){
  new d.defaultView.MutationObserver(function(L){L.forEach(function(m){if(m.type=="characterData")one(m.target);else [].forEach.call(m.addedNodes,walk)})}).observe(d.body,{childList:true,subtree:true,characterData:true});
 }
 var b=document.createElement("button");b.id="cmbLang";b.type="button";
-b.style.cssText="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9999;width:auto;margin:0;padding:8px 14px;border-radius:999px";
+var st=document.createElement("style");st.textContent="#cmbLang{position:fixed;right:10px;bottom:10px;z-index:9999;width:auto;margin:0;padding:8px 14px;border-radius:999px}@media(max-width:899px){html body #cmbLang{position:relative!important;right:auto!important;bottom:auto!important;display:block!important;width:auto!important;min-height:0!important;margin:calc(6px + env(safe-area-inset-top,0px)) 10px 4px auto!important;padding:4px 12px!important;font-size:12px!important}}";document.head.appendChild(st);
 function label(){b.textContent=lang=="bn"?"English":"বাংলা"}
 b.onclick=function(){lang=lang=="bn"?"en":"bn";try{localStorage.setItem("cmb-lang",lang)}catch(e){}label();docs.forEach(function(d){walk(d.body)})};
-label();document.body.appendChild(b);watch(document);
+label();document.body.insertBefore(b,document.body.firstChild);watch(document);
+st.textContent+="html body #cmbLang.dock{position:static!important;display:inline-block!important;width:auto!important;min-height:0!important;flex:0 0 auto;margin:0 6px 0 0!important;padding:6px 12px!important;font-size:12px!important;vertical-align:middle}html body #cmbLang:not(.dock){display:none!important}";
+function place(){
+ var v=document.getElementById("v"),t=v&&[].filter.call(v.querySelectorAll("button,a"),function(e){return e!==b&&/^(All time|সব সময়)$/.test(e.textContent.trim())})[0];
+ if(t&&t.offsetParent){b.classList.add("dock");if(b.nextSibling!==t)t.parentNode.insertBefore(b,t)}
+ else if(b.parentNode!==document.body){b.classList.remove("dock");document.body.insertBefore(b,document.body.firstChild)}
+}
+new MutationObserver(place).observe(document.body,{childList:true,subtree:true});place();
 document.addEventListener("load",function(e){if(e.target.tagName=="IFRAME")try{watch(e.target.contentDocument)}catch(x){}},true);
 })();
 </script>
+<script>
+/* বাকি আদায়ের WhatsApp মেসেজ */
+new MutationObserver(function(){[].forEach.call(document.querySelectorAll('a[data-a="pyc"]:not([data-wa])'),function(a){
+ a.setAttribute("data-wa","1");var c=fd(db.c,a.getAttribute("data-i"));if(!c||!(n(c.due)>0))return;
+ var ph=String(c.ph||"").replace(/\D/g,"");if(ph.indexOf("880")===0)ph=ph.slice(2);if(!/^01\d{9}$/.test(ph))return;
+ var w=document.createElement("a");w.textContent="বাকির মেসেজ";w.target="_blank";w.rel="noopener";w.style.marginRight="12px";
+ w.href="https://wa.me/88"+ph+"?text="+encodeURIComponent("আসসালামু আলাইকুম "+c.name+",\nChocomore BD-তে আপনার বাকি ৳"+f(c.due)+"। সুবিধামতো পরিশোধ করলে উপকৃত হব। ধন্যবাদ।");
+ a.parentNode.insertBefore(w,a)})}).observe(document.body,{childList:true,subtree:true});
+</script>
+<script>
+(function(){var c=document.getElementById("cour");if(!c)return;var box=c.closest(".two"),fs=c.closest("fieldset"),lg=fs&&fs.querySelector("legend");if(!box||!lg)return;
+ var open=false;function set(){box.style.display=open?"":"none";lg.setAttribute("data-ar",open?"▲":"▼");lg.setAttribute("aria-expanded",open)}
+ var st=document.createElement("style");st.textContent="legend[data-ar]{cursor:pointer}legend[data-ar]::after{content:' ' attr(data-ar)}";document.head.appendChild(st);
+ lg.tabIndex=0;lg.setAttribute("role","button");lg.onclick=function(){open=!open;set()};lg.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();lg.onclick()}};set()})();
+</script>
+<style>.cd.bal{background:#e0f2fe!important;border-color:#38bdf8!important;color:#0c4a6e}.cd.bal h2,.cd.bal h3,.cd.bal .sm{color:#0c4a6e!important}.cd.bal>h2{color:#dc2626!important;font-weight:800}</style>
 </body>
 </html>
