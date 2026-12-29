@@ -418,9 +418,9 @@ label{display:block;font-size:.88rem;color:var(--mute);margin:8px 0 2px}
 input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 10px}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.item.mc{grid-template-columns:minmax(0,1fr) 54px 74px 74px 34px}
+.item.mc{grid-template-columns:minmax(0,1fr) 44px 60px 60px 34px}
 .item .mcc{display:none}.item.mc .mcc{display:block}
-.item{display:grid;grid-template-columns:minmax(0,1fr) 62px 86px 34px;gap:6px;margin-bottom:6px;align-items:center}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 48px 68px 34px;gap:6px;margin-bottom:6px;align-items:center}
 .item input{padding:8px 8px}
 .item.ub{grid-template-columns:minmax(0,1fr) 50px 50px 74px 34px}
 .item.ub.mc{grid-template-columns:minmax(0,1fr) 50px 50px 64px 64px 34px}
@@ -630,7 +630,7 @@ button.main:hover{filter:brightness(1.08)}
 .sumbox{margin-top:12px;border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:.92rem}
 .sumbox div{display:flex;justify-content:space-between;padding:2px 0}
 .sumbox .gt{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-weight:700;color:var(--accent);font-size:1.08rem}
-@media(min-width:700px){.item{grid-template-columns:minmax(0,1fr) 110px 140px 44px}.item.mc{grid-template-columns:minmax(0,1fr) 100px 130px 130px 44px}}
+@media(min-width:700px){.item{grid-template-columns:minmax(0,1fr) 64px 84px 40px}.item.mc{grid-template-columns:minmax(0,1fr) 56px 76px 76px 40px}}
 @media(max-width:899px){.lay{grid-template-columns:minmax(0,1fr)}.ls{position:static}.dtlb{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style id="pageStyle"></style>
@@ -733,6 +733,7 @@ button.main:hover{filter:brightness(1.08)}
     <div><label for="disc">Discount</label><input id="disc" type="number" min="0" inputmode="numeric"></div>
     <div><label for="adv">Advance received</label><div style="display:flex;gap:6px"><input id="adv" type="number" min="0" inputmode="numeric" style="flex:1;min-width:0"><select id="advm" aria-label="Payment method" style="width:auto;flex:none"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Bank</option><option>Cash</option></select></div></div>
    </div>
+   <div id="cashpayw" hidden><label for="cashpay">Cash sale payment</label><select id="cashpay"><option value="paid">Paid</option><option value="due">Due</option></select><div class="hint" id="cashpayhint"></div></div>
    <label for="invnote">Note (optional)</label><textarea id="invnote" rows="2" placeholder="e.g. Delivery within 2 days / call before delivery"></textarea>
   </fieldset>
 <div id="sumbox" class="sumbox"></div>
@@ -816,7 +817,9 @@ var DEFLOGO="__CMB_LOGO__";
   items.forEach(function(it,i){
    var man=!!(it.n&&POS()&&!findP(it.n));
    var xp=it.n?findP(it.n):null,pk=xp?pkOf(xp):0;
-   h+='<div class="item'+(man?' mc':'')+(pk?' ub':'')+'"><input data-i="'+i+'" data-f="n" placeholder="Product name" list="pdl" value="'+esc(it.n)+'" aria-label="Product name">'+
+   var av=xp?((POS()&&POS().isCmb&&POS().isCmb(xp))?POS().cmbAvail(xp):(it.u==="box"&&pk?Math.floor((+xp.stock||0)/pk):(+xp.stock||0))):null;
+   var out=xp&&av<(+it.q||1);
+   h+='<div class="item'+(man?' mc':'')+(pk?' ub':'')+'"><input data-i="'+i+'" data-f="n"'+(out?' title="Stock '+(av<=0?'out':'kom: '+av)+' ache" style="color:#e11d48;font-weight:700;border-color:#e11d48;background:#fff1f2"':'')+' placeholder="Product name" list="pdl" value="'+esc(it.n)+'" aria-label="Product name">'+
    (pk?'<button type="button" class="un" data-u="1" data-i="'+i+'" title="Switch piece / box">'+(it.u==="box"?"BOX":"PCS")+'</button>':'')+
    '<input data-i="'+i+'" data-f="q" type="number" min="1" inputmode="numeric" value="'+it.q+'" aria-label="Qty">'+
    '<input data-i="'+i+'" data-f="p" type="number" min="0" inputmode="numeric" placeholder="Price" value="'+(it.p||"")+'" aria-label="Price">'+
@@ -838,7 +841,7 @@ var DEFLOGO="__CMB_LOGO__";
   var sub=0;items.forEach(function(it){sub+=(+it.q||0)*(+it.p||0)});
   var dc=num("dc"),disc=num("disc"),adv=num("adv");
   var total=Math.max(0,sub+dc-disc);
-  var cash=$("cour").value==="cash";if(cash)adv=0;
+  var cash=$("cour").value==="cash";if(cash){var cm=($("cashpay")||{}).value||"paid";adv=cm==="paid"?total:Math.min(adv,total)}
   return{sub:sub,dc:dc,disc:disc,adv:adv,total:total,due:Math.max(0,total-adv)};
  }
  function dcZone(v){v=+v||0;return v===70?"ISD":v===100?"SSD":v===130?"OSD":""}
@@ -1166,7 +1169,7 @@ function finalizeSale(){
  var discv=num("disc");
  var t=Math.max(0,sub+dcv-discv);
  discv=sub+dcv-t; // discount actually applied (never more than the bill)
- var pd=$("cour").value==="cash"?t:Math.min(num("adv"),t);
+ var cmode=($("cashpay")||{}).value||"paid";var pd=$("cour").value==="cash"?(cmode==="paid"?t:Math.min(num("adv"),t)):Math.min(num("adv"),t);
  var nm=$("cname").value.trim(),ph=$("cphone").value.trim();
  var inote=($("invnote")&&$("invnote").value.trim())||"";
  var c=dbCust(nm,ph);
@@ -1182,7 +1185,7 @@ function finalizeSale(){
  }else{
   p.db.sa.unshift({id:Date.now(),d:p.nowS(),cn:nm||"Walk-in customer",cp:ph,it:it,t:t,pd:pd,dc:dcv,sub:sub,disc:discv,ref:inv,note:inote});
  }
- (old||p.db.sa[0]).pm=$("advm").value;
+ (old||p.db.sa[0]).pm=$("advm").value;if($("cour").value==="cash"&&!(old&&old.cr&&old.cr.c&&old.cr.c!=="cash"))(old||p.db.sa[0]).cr={c:"cash"};
  linked=(old||p.db.sa[0]).id;
  p.sv();
  var w=(old?"Sale updated, stock adjusted ✔":"Sale saved, stock updated ✔");
@@ -1385,6 +1388,9 @@ function crSuggest(inputId,getList,onPick){
   e.preventDefault();choose(+d.getAttribute("data-i"));
  });
 }
+function cashPayHint(){var h=$("cashpayhint");if(!h)return;var m=($("cashpay")||{}).value||"paid";
+  h.textContent=m==="paid"?"Full taka balance e add hobe.":"Advance ghore jototuku paicho boshao (na pele faka rakho), baki taka Due option e thakbe.";
+  var a=$("adv");if(a)a.disabled=($("cour").value==="cash"&&m==="paid");}
 function crSync(){
  var k=$("cour").value,on=!!CRK[k],cf=on&&k==="courierfast",rx=on&&k==="redx",pa=on&&k==="pathao";
  $("crcfg").hidden=!on;
@@ -1396,7 +1402,7 @@ function crSync(){
  $("crar").disabled=!(rx||((cf||pa)&&$("crth").value.trim()));
  $("crth").placeholder="Type to search, e.g. Badda / বাড্ডা";
  $("crar").placeholder=rx?"Type to search, e.g. Mirpur":((cf&&!$("crth").value.trim())?"Select thana first":"Type to search (optional)");
- crPaintBtn(k);crDots();try{custHistory()}catch(e){}
+ crPaintBtn(k);crDots();var cw=$("cashpayw");if(cw)cw.hidden=!cash;cashPayHint();try{custHistory()}catch(e){}
 }
 function crAttach(cr,adr){
  var p=crParent();if(!p||!p.db||!p.db.sa)return;
@@ -1712,6 +1718,7 @@ $("crdisug").addEventListener("click",function(e){var b=e.target.closest("[data-
 $("crthsug").addEventListener("click",function(e){var b=e.target.closest("[data-sug]");if(b)crPickSug(b.getAttribute("data-sug"))});
 
 $("cour").addEventListener("change",function(){crPicked=true;crSync();custHistory()});
+ $("cashpay")&&$("cashpay").addEventListener("change",function(){cashPayHint();render()});
 $("crdi").addEventListener("input",function(){crSync();crDots()});
 $("crth").addEventListener("input",function(){crSync();crDots()});
 crSuggest("crdi",function(q){return crAreaList("district","",q).then(function(a){return (a&&a.length)?a:bdListDistrict(q)})},function(){$("crth").value="";$("crar").value="";lastDetect={};crShowSug({});crSync();crDots()});
@@ -1836,7 +1843,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   }
  });
  $("add").addEventListener("click",function(){items.push({n:"",q:1,p:0});renderItems();var n=$("items").querySelectorAll('[data-f="n"]');n[n.length-1].focus()});
- $("items").addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.f==="n")fillFromProduct(t,true)});
+ $("items").addEventListener("change",function(e){setTimeout(function(){renderItems()},0);var t=e.target;if(t&&t.dataset&&t.dataset.f==="n")fillFromProduct(t,true)});
  function prepPrint(){
   var st=$("pageStyle"),sh=$("sheet");
   if(isT()){fitSlip();st.textContent="@page{size:48mm "+slipMm()+"mm;margin:0}";return}
@@ -2187,7 +2194,7 @@ function inP(d){if(per=="all")return true;if(!d)return false;var D=new Date(Stri
  if(per=="month")return D.getMonth()==N.getMonth()&&D.getFullYear()==N.getFullYear();
  return D.getFullYear()==N.getFullYear()}
 
-var TABS=[["d",IC.d,"Dashboard"],["i",IC.i,"Invoice"],["p",IC.p,"Products"],["u",IC.u,"Purchases"],["e",IC.e,"Expenses"],["h",IC.h,"Parties"],["k",IC.k,"Couriers"],["s",IC.s,"Sales"]];
+var TABS=[["d",IC.d,"Dashboard"],["i",IC.i,"Invoice"],["p",IC.p,"Products"],["u",IC.u,"Purchases"],["e",IC.e,"Expenses"],["h",IC.h,"Parties"],["k",IC.k,"Couriers"],["s",IC.s,"Sales"],["cd",IC.s,"Due"]];
 function cmpN(a,b){return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:"base",numeric:true})}
 if(typeof CRN!="undefined")CRN.carrybee="Carrybee";
 var lastTab="";
@@ -2224,7 +2231,7 @@ function render(){
  $("nav").innerHTML='<div class="brand"><img src="'+LOGO+'" alt="">Chocomore BD</div>'+TABS.map(function(t){return'<button data-a="t" data-i="'+t[0]+'" class="'+(tab==t[0]?"on":"")+'"><i>'+t[1]+'</i>'+t[2]+'</button>'}).join("");
  var I=tab=="i";$("v").style.display=I?"none":"";$("ifr").style.display=I?"block":"none";document.body.style.maxWidth=I?"none":"";
  if(I){if(!ifl){ifl=1;$("ifr").srcdoc=invSrc()}else{try{$("ifr").contentWindow.fillDl()}catch(e){}}if(dir)slideIn($("ifr"),dir);return}
- var h={d:dash,x:pos,p:prods,u:purch,e:exps,h:people,s:salesPg,k:courPage}[tab]();
+ var h={d:dash,x:pos,p:prods,u:purch,e:exps,h:people,s:salesPg,k:courPage,cd:cashDuePg}[tab]();
  $("v").innerHTML=h;
  if(dir)slideIn($("v"),dir);
  if(tab=="x")rc();
@@ -2281,7 +2288,7 @@ function dlSaleCard(x,key){
 }
 function dlProfitCard(x,key){
  var its=(x.it||[]).map(function(i){var cc=itemCost(i),m=(n(i.price)-cc)*n(i.qty);return'<div class="sm" style="margin-top:3px">'+esc(i.name)+' · '+f(i.qty)+(i.u==="box"?" box":"")+' × '+(isHid(key)?'*****':'৳'+f(i.price))+' − cost '+(isHid(key)?'*****':'৳'+f(cc))+' = <b>'+amtTxt(m,key)+'</b></div>'}).join("");
- return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.cn||"Walk-in customer")+(x.ref?' <span class="sm">'+esc(x.ref)+'</span>':'')+'</div><div class="sm">'+esc(String(x.d||"").slice(0,16))+'</div></span><b>'+amtTxt(saProfit(x),key)+'</b></div>'+its+'</div>'
+ return'<div class="cd" style="padding:10px;margin-bottom:8px"><div class="it"><span><div class="bd">'+esc(x.cn||"Walk-in customer")+(x.ref?' <span class="sm">'+esc(x.ref)+'</span>':'')+'</div><div class="sm">'+esc(String(x.d||"").slice(0,16))+'</div></span><b>'+amtTxt(saProfit(x),key)+'</b></div>'+its+(saDisc(x)>0?'<div class="sm" style="margin-top:3px">Discount \u2212 <b>'+amtTxt(saDisc(x),key)+'</b></div>':'')+'</div>'
 }
 function dashDetail(k){
  var td0=nowS().slice(0,10),tday=k.charAt(0)==="t";
@@ -2347,7 +2354,7 @@ function dash(){
  var C=chartH(),cb=[["1d","1D"],["1w","1W"],["1m","1M"],["3m","3M"],["6m","6M"],["1y","1Y"]];
  var w=S.filter(isW).length,r=S.length-w,pw=S.length?Math.round(w/S.length*100):0;
  var cst={},cn=0;
- db.sa.forEach(function(x){var k=x.cr&&x.cr.c;if(!k)return;var s=cst[k]||(cst[k]={t:0,a:0,d:0,r:0});var ns=String((x.cr&&x.cr.ns)||"pending").toLowerCase();s.t++;if(ns==="delivered")s.d++;else if(ns==="returned"||ns==="cancelled"||ns==="canceled")s.r++;else s.a++;cn++});
+ db.sa.forEach(function(x){var k=x.cr&&x.cr.c;k=String(k||"").toLowerCase().trim();if(!k||k==="cash"||k==="other"||k.indexOf("cash")>-1)return;var s=cst[k]||(cst[k]={t:0,a:0,d:0,r:0});var ns=String((x.cr&&x.cr.ns)||"pending").toLowerCase();s.t++;if(ns==="delivered")s.d++;else if(ns==="returned"||ns==="cancelled"||ns==="canceled")s.r++;else s.a++;cn++});
  var clab=CRLAB,ccol=CRCOL;
  var crCard='<div class="cd"><h3>Courier parcels</h3>'+(cn?Object.keys(cst).sort().map(function(k){var s=cst[k];return'<div class="crrow" data-a="cksel" data-i="'+k+'" style="cursor:pointer"><span class="nm"><i class="dt" style="background:'+(ccol[k]||"#64748b")+'"></i>'+esc(clab[k]||k)+'</span><span class="cn"><b>'+bn(s.a)+'</b> active · '+bn(s.d)+' delivered'+(s.r?' · '+bn(s.r)+' returned':'')+' · '+bn(s.t)+' total</span></div>'}).join(""):'<div class="sm">No courier parcels yet. Book one from the invoice.</div>')+'</div>';
  var dn=S.length?'conic-gradient(#d90429 0 '+pw+'%,#15803d '+pw+'% 100%)':'#e4e4e7';
@@ -3111,20 +3118,40 @@ function itemCost(i){
  if(itemCombo(i)&&cur!=null&&cur>0)return cur;
  return st>0?st:(cur!=null&&cur>0?cur:st);
 }
-function saProfit(x){return sum(x.it||[],function(i){return(n(i.price)-itemCost(i))*n(i.qty)})}
+function saProfit(x){return sum(x.it||[],function(i){return(n(i.price)-itemCost(i))*n(i.qty)})-saDisc(x)}
 function saList(q){
  q=(q||"").toLowerCase();
  var a=db.sa.filter(function(x){return!x.manual&&(!q||[x.cn,x.cp,x.ref].join(" ").toLowerCase().indexOf(q)>-1||(x.it||[]).some(function(i){return String(i.name).toLowerCase().indexOf(q)>-1}))});
  a=a.filter(function(x){return inR("s",String(x.d||"").slice(0,10))});
- var T=sum(a,saGoods),D=sum(a,saDue),COD=sum(a,function(x){return n(x.t)}),all=a;a=pgSlice("s",a);
- return'<div class="g2c" style="margin:10px 0"><div class="wc"><div><b>'+bn(all.length)+'</b><span>Sales</span></div></div><div class="wc"><div><b>৳'+f(T)+'</b><span>Product value'+(D?' · Due ৳'+f(D):'')+(COD>T?' · COD ৳'+f(COD):'')+'</span></div></div></div>'+
+ var T=sum(a,saGoods),D=sum(a,saDue),COD=sum(a,function(x){return n(x.t)}),PF=sum(a,saProfit),all=a;a=pgSlice("s",a);
+ return'<div class="g2c" style="margin:10px 0"><div class="wc"><div><b>'+bn(all.length)+'</b><span>Sales</span></div></div><div class="wc"><div><b>৳'+f(T)+'</b><span>Product value'+(D?' · Due ৳'+f(D):'')+(COD>T?' · COD ৳'+f(COD):'')+' · Profit ৳'+f(PF)+'</span></div></div></div>'+
  (a.length?a.map(function(x){var L=(x.it||[]).map(function(i){return esc(i.name)+' × '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ");
-  return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'</div><div class="sm">'+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div>'+crChip(x)+(x.rt&&x.rt.length?'<div class="sm lw">↩ '+((x.it||[]).length?'Returned ৳'+f(sum(x.rt,function(r){return n(r.amt)})):'Fully returned')+'</div>':'')+'</span><span style="text-align:right"><b>৳'+f(saSub(x))+'</b><div class="sm">Product value</div>'+(saDisc(x)>0?'<div class="sm">Discount −৳'+f(saDisc(x))+'</div>':'')+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':(saDisc(x)>0?'<div class="sm">Total ৳'+f(x.t)+'</div>':''))+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'</span></div><div style="margin-top:6px"><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sed" data-i="'+x.id+'">Edit</a><a data-a="sin" data-i="'+x.id+'">Invoice</a><a data-a="scr" data-i="'+x.id+'">Courier</a>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<a data-a="crt" data-i="'+x.id+'">Track</a>':'')+'<a data-a="srt" data-i="'+x.id+'">Return</a><a class="x" data-a="sdl" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No sales found</div>')+pgr("s",all.length);
+  return'<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' · '+esc(x.cp):'')+'</div><div class="sm">'+bn(x.d.slice(0,16))+(x.ref?' · '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div>'+(x.rt&&x.rt.length?'<div class="sm lw">↩ '+((x.it||[]).length?'Returned ৳'+f(sum(x.rt,function(r){return n(r.amt)})):'Fully returned')+'</div>':'')+'</span><span style="text-align:right"><b>৳'+f(saSub(x))+'</b><div class="sm">Product value</div>'+(saDisc(x)>0?'<div class="sm">Discount −৳'+f(saDisc(x))+'</div>':'')+(n(x.dc)?'<div class="sm">Delivery ৳'+f(x.dc)+'</div><div class="sm">COD ৳'+f(x.t)+'</div>':(saDisc(x)>0?'<div class="sm">Total ৳'+f(x.t)+'</div>':''))+'<div class="sm">Paid ৳'+f(x.pd)+'</div>'+(saDue(x)?'<div class="sm lw">Due ৳'+f(saDue(x))+'</div>':'')+'<div class="sm" style="color:'+(saProfit(x)>=0?'#15803d':'#c1121f')+';font-weight:700">Profit ৳'+f(saProfit(x))+'</div></span></div><div style="margin-top:6px"><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sed" data-i="'+x.id+'">Edit</a><a data-a="sin" data-i="'+x.id+'">Invoice</a><a data-a="scr" data-i="'+x.id+'">Courier</a>'+(x.cr&&!x.manual&&(x.cr.id||x.cr.code||x.cr.inv||x.ref)?'<a data-a="crt" data-i="'+x.id+'">Track</a>':'')+'<a data-a="srt" data-i="'+x.id+'">Return</a><a class="x" data-a="sdl" data-i="'+x.id+'">Delete</a></div></div>'}).join(""):'<div class="em">No sales found</div>')+pgr("s",all.length);
 }
 function retPending(){return db.sa.filter(function(x){return!x.manual&&x.cr&&["returned","cancelled","canceled"].indexOf(crNs(x))>-1&&!x.cr.stockBack&&(x.it||[]).length&&!(x.rt&&x.rt.length)})}
 function retWarn(){var a=retPending();if(!a.length)return'';
  return'<div class="cd" style="border:2px solid #c1121f"><h3>⚠ ফেরত এন্ট্রি বাকি ('+a.length+')</h3><div class="sm">মাল হাতে পাওয়ার পর Return চাপুন</div>'+a.map(function(x){return'<div class="it" style="margin-top:8px"><span><div class="bd">'+esc(x.cn)+'</div><div class="sm">'+esc(x.ref||String(x.d||"").slice(0,10))+' · ৳'+f(x.t)+'</div></span><a data-a="srt" data-i="'+x.id+'">Return</a></div>'}).join("")+'</div>'}
-function salesPg(){return'<h2>Sales</h2><div class="crbar"><button class="g" data-a="csv" data-i="s" style="font-size:12px">▤ CSV</button><button class="g" data-a="crr">↻ Refresh courier status</button><button class="g" data-a="crs">⚙ Courier setup</button></div>'+retWarn()+'<input id="sq" placeholder="Search customer, phone, invoice no. or product" autocomplete="off" value="'+esc(sq)+'">'+dfBar("s")+'<div id="slist">'+saList(sq)+'</div>'}
+
+function isCashDue(x){return !x.manual&&saDue(x)>0&&(!x.cr||!x.cr.c||x.cr.c==="cash"||x.cr.c==="other")}
+function cashDuePg(){
+ var a=db.sa.filter(isCashDue),tot=sum(a,saDue);
+ return '<h2>Due</h2><div class="sm" style="margin-bottom:10px">Cash sale e jader due baki ache. Taka pele <b>Paid</b> chap dao, due kome jabe ar taka balance e add hobe.</div>'
+ +'<div class="g2c" style="margin:10px 0"><div class="wc"><div><b>'+bn(a.length)+'</b><span>Customer</span></div></div><div class="wc"><div><b>\u09F3'+f(tot)+'</b><span>Total cash due</span></div></div></div>'
+ +(a.length?a.map(function(x){var L=(x.it||[]).map(function(i){return esc(i.name)+' \u00D7 '+f(i.qty)+(i.u==="box"?' box':'')}).join(", ");
+  return '<div class="cd"><div class="it"><span><div class="bd">'+esc(x.cn)+(x.cp?' \u00B7 '+esc(x.cp):'')+'</div><div class="sm">'+bn(String(x.d||"").slice(0,16))+(x.ref?' \u00B7 '+esc(x.ref):'')+'</div><div class="sm">'+L+'</div><div class="sm">Total \u09F3'+f(x.t)+' \u00B7 Paid \u09F3'+f(x.pd)+'</div></span><span style="text-align:right"><b class="lw">\u09F3'+f(saDue(x))+'</b><div class="sm">Due</div><div class="sm" style="color:#15803d;font-weight:700">Profit \u09F3'+f(saProfit(x))+'</div></span></div><div style="margin-top:6px"><a data-a="cdpay" data-i="'+x.id+'" style="font-weight:700">\u2714 Paid</a><a data-a="sdt" data-i="'+x.id+'">Details</a><a data-a="sin" data-i="'+x.id+'">Invoice</a></div></div>'}).join(""):'<div class="em">Due nai \u2714</div>');
+}
+function cashDuePay(id){
+ var x=fd(db.sa,id);if(!x)return;var due=saDue(x);
+ frm("Due paid \u00B7 "+esc(x.cn)+" (due \u09F3"+f(due)+")",[{k:"a",l:"Koto taka pelo",t:"number",v:due},{k:"acc",l:"Kon account e dhuklo",o:["Cash","bKash","Nagad","Rocket","Bank"].map(function(a){return[a,a]})}],
+ function(o){var amt=Math.round(n(o.a)*100)/100;
+  if(amt<=0){alert("Amount dao");return}
+  if(amt>due){alert("Due er beshi neya jabe na");return}
+  x.pd=n(x.pd)+amt;x.pm=o.acc;
+  x.duePay=(x.duePay||[]).concat([{d:nowS(),a:amt,acc:o.acc}]);
+  var c=custOf(x.cn,x.cp);if(c)c.due=Math.max(0,n(c.due)-amt);
+  return 1});
+}
+function salesPg(){return'<h2>Sales</h2>'+retWarn()+'<input id="sq" placeholder="Search customer, phone, invoice no. or product" autocomplete="off" value="'+esc(sq)+'">'+dfBar("s")+'<div id="slist">'+saList(sq)+'</div>'}
 /* ===== courier parcels / vendor views ===== */
 var CRLAB={carrybee:"Carrybee",steadfast:"Steadfast",pathao:"Pathao",redx:"RedX",paperfly:"Paperfly",courierfast:"Courier Fast"};
 var CRCOL={pathao:"#dc2626",steadfast:"#15803d",carrybee:"#eab308",redx:"#800000",courierfast:"#2563eb",paperfly:"#001f5b"};
@@ -3200,8 +3227,8 @@ function mcSave(){
 }
 function courPage(){
  if(courSel){var v=crAgg().filter(function(x){return x.k===courSel})[0]||{k:courSel,t:0,a:0,d:0,r:0,amt:0,last:""};return courDetail(v)}
- var agg=crAgg(),tot=0,act=0;agg.forEach(function(v){tot+=v.t;act+=v.a});
- return'<h2>Couriers</h2><div class="sm" style="margin-bottom:10px">All parcels booked from this shop, courier by courier. Tap a courier to see every parcel and its tracking.</div>'+(window.courDue?courDue():"")+
+ var agg=crAgg().filter(function(v){return String(v.k).toLowerCase().indexOf("cash")<0}),tot=0,act=0;agg.forEach(function(v){tot+=v.t;act+=v.a});
+ return'<h2>Couriers</h2><details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700;padding:8px 2px;list-style:none">▸ Courier options</summary><div class="crbar" style="margin-top:6px"><button class="g" data-a="csv" data-i="s" style="font-size:12px">▤ CSV</button><button class="g" data-a="crr">↻ Refresh courier status</button><button class="g" data-a="crs">⚙ Courier setup</button></div></details><div class="sm" style="margin-bottom:10px">All parcels booked from this shop, courier by courier. Tap a courier to see every parcel and its tracking.</div>'+(window.courDue?courDue():"")+
  '<div class="r" style="margin-bottom:10px"><button data-a="mcn" style="flex:1">+ Manual courier entry</button></div>'+
  '<div class="cd"><div class="it"><span><div class="bd">All couriers</div><div class="sm">'+pc(agg.length,"courier")+' · '+pc(tot,"parcel")+' · '+bn(act)+' active</div></span></div></div>'+
  (agg.length?agg.map(function(v){return'<div class="cd it" data-a="cksel" data-i="'+v.k+'" style="cursor:pointer"><span><div class="bd"><i class="kdot" style="background:'+(CRCOL[v.k]||"#64748b")+'"></i>'+esc(CRLAB[v.k]||v.k)+'</div><div class="sm">'+pc(v.t,"parcel")+' · '+bn(v.a)+' active'+(v.r?' · '+bn(v.r)+' returned':'')+'</div><div class="sm">'+bn(v.d)+' delivered'+(v.last?' · last '+esc(String(v.last).slice(0,10)):'')+'</div></span><span style="text-align:right"><b>৳'+f(v.amt)+'</b><div class="sm">COD</div><div class="sm" style="margin-top:4px">View →</div></span></div>'}).join(""):'<div class="em">No courier parcels yet</div>')}
@@ -3788,7 +3815,8 @@ document.addEventListener("click",function(e){
   else if(A=="pes")peForm("s",i);
   else if(A=="pdc")pdDo("c",i);
   else if(A=="pds")pdDo("s",i);
-  else if(A=="sdt")saDetail(i);
+  else if(A=="cdpay")cashDuePay(i);
+   else if(A=="sdt")saDetail(i);
   else if(A=="sed")saForm(i);
   else if(A=="sin"){$("m").innerHTML="";inv(fd(db.sa,i))}
   else if(A=="sdl")saDel(i);
