@@ -2078,6 +2078,10 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  function driveClientId(){try{return localStorage.getItem("cmb-drive-client")||""}catch(e){return ""}}
  function driveToken(){
   if(driveTok&&Date.now()<driveExp-60000)return Promise.resolve(driveTok);
+  var P=POS();
+  if(P&&typeof P.cmbDriveToken==="function")
+   return P.cmbDriveToken(driveClientId()).then(function(r){
+    driveTok=r.access_token;driveExp=Date.now()+((+r.expires_in||3600)*1000);return driveTok});
   return new Promise(function(res,rej){
    function go(){
     if(!window.google||!google.accounts||!google.accounts.oauth2){rej(new Error("Google login load hoy nai"));return}
@@ -3576,6 +3580,21 @@ function syncWorkerUrl(){if(!FS)return;var local="";try{local=(localStorage.getI
   if(remote){try{localStorage.setItem("cmb-courier-url",remote)}catch(e){}}
   else if(local){FS.collection("cash").doc("cfg").set({k:"cfg",workerUrl:local},{merge:true}).catch(function(){})}
  }).catch(function(){})}
+window.cmbDriveToken=function(clientId){
+ return new Promise(function(res,rej){
+  function go(){
+   if(!window.google||!google.accounts||!google.accounts.oauth2){rej(new Error("Google login load hoy nai"));return}
+   var tc=google.accounts.oauth2.initTokenClient({client_id:clientId,
+    scope:"https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets",
+    callback:function(r){if(r&&r.access_token)res(r);else rej(new Error("Google login hoy nai"))},
+    error_callback:function(e){rej(new Error((e&&e.message)||"Google login bondho korecho"))}});
+   tc.requestAccessToken({prompt:""});
+  }
+  if(window.google&&google.accounts)return go();
+  var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";
+  s.onload=go;s.onerror=function(){rej(new Error("internet nai"))};document.head.appendChild(s);
+ });
+};
 function crSetup(){
  frm("Courier setup",[{k:"u",l:"Worker URL (https://....workers.dev)",v:crUrl()}],function(o){
   var u=o.u.trim().replace(/\/+$/,"");
