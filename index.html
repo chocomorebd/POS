@@ -587,8 +587,11 @@ button.main:hover{filter:brightness(1.08)}
 .paper .ship{background:#f1f1f3;border-left:4px solid #15803d;border-radius:8px}
 .paper .foot{color:#15803d;font-weight:600}
 .copylabel{background:#e8f5ec;color:#15803d!important;font-weight:700}
-.paper.a4 .logo{max-height:78px;max-width:78px}
-.paper.a4 .c2 .shop{font-size:1.3rem}
+.paper.a4 .top{padding-bottom:6px}
+.paper.a4 .shopbox{display:flex;align-items:center;justify-content:center;gap:8px;text-align:left}
+.paper.a4 .logo{max-height:42px;max-width:42px;margin:0}
+.paper.a4 .c2 .shop{font-size:1.15rem;line-height:1.1}
+.paper.a4 .shopsub{font-size:.78rem;line-height:1.25;color:#444}
 .paper.t58 .top{box-shadow:none}
 .paper.t58 .shop,.paper.t58 .meta b,.paper.t58 .due{font-family:inherit}
 .paper.t58 .due{background:#fff!important;border-radius:0}
@@ -749,14 +752,19 @@ button.main:hover{filter:brightness(1.08)}
 
   <div class="actions" style="margin-top:12px">
    <button type="button" class="main" id="save">Save invoice</button>
-   <button type="button" id="print">Print</button>
-   <button type="button" id="rawbt" style="display:none">RawBT (phone)</button>
-   <button type="button" id="pdf">Download PDF</button>
+   <button type="button" id="copy" style="grid-column:1/-1">Copy text for Messenger</button>
+  </div>
+  <details style="margin-top:8px">
+   <summary style="cursor:pointer;font-weight:700;padding:8px 2px;list-style:none">▸ More options</summary>
+   <div class="actions" style="margin-top:6px">
+    <button type="button" id="print">Print</button>
+    <button type="button" id="rawbt" style="display:none">RawBT (phone)</button>
+    <button type="button" id="pdf">Download PDF</button>
     <button type="button" id="pdfdir">📁 PDF save folder</button>
     <button type="button" id="pdfdrive">☁️ Google Drive PDF</button>
     <button type="button" id="sheetsync">📊 Sheet sync (today)</button>
-   <button type="button" id="copy">Copy text for Messenger</button>
-  </div>
+   </div>
+  </details>
   <div class="toast" id="toast" role="status"></div><p class="hint" id="pdfdirhint"></p>
   <p class="hint">Save stores the sale and reduces stock automatically. After saving you can choose to print; choosing No prepares a fresh invoice for the next customer. “Download PDF” saves the PDF file directly.</p>
   </fieldset>
@@ -871,8 +879,9 @@ var DEFLOGO="__CMB_LOGO__";
   var lg=T?(logoBW||logo):logo;
   var E=T?["","",""]:["Tel: ","Email: ","Address: "];
   var logoImg=lg?'<img class="logo" alt="Logo" src="'+lg+'">':"";
-  var shopInfo='<div class="shop">'+esc($("shop").value||"Shop name")+'</div>'+(ph?'<div>'+E[0]+esc(ph)+'</div>':"")+(em?'<div>'+E[1]+esc(em)+'</div>':"")+(ad?'<div>'+E[2]+esc(ad).replace(/\n/g,"<br>")+'</div>':"");
-  var shopHtml=logoImg+shopInfo;
+  var shopLine=[ph?E[0]+esc(ph):"",ad?esc(ad).replace(/\s*\n\s*/g,", "):""].filter(Boolean).join(" &middot; ");
+  var shopInfo='<div><div class="shop">'+esc($("shop").value||"Shop name")+'</div>'+(shopLine?'<div class="shopsub">'+shopLine+'</div>':"")+'</div>';
+  var shopHtml='<div class="shopbox">'+logoImg+shopInfo+'</div>';
   var shopHead='<div class="shop">'+esc($("shop").value||"Shop name")+'</div>'+(ph?'<div>'+E[0]+esc(ph)+'</div>':"");
   var shopRest=(em?'<div class="em1">'+E[1]+esc(em)+'</div>':"")+(ad?'<div class="ad1">'+E[2]+esc(ad).replace(/\n/g,"<br>")+'</div>':"");
   var custHtml='<div class="cols"><div><div class="k">Customer</div><b>'+esc(cn||"—")+'</b>'+(cp?'<br>'+esc(cp):"")+'</div>'+
@@ -1892,9 +1901,11 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   try{window.print()}catch(e){alert("Could not open the print dialog.")}
  }
  function isMobile(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")}
- function doPrint(after){
+ function doPrint(after,skipPdf){
   var done=typeof after==="function"?after:function(){};
-  if((pdfDir||driveClientId())&&!pdfBusy){saveA4Pdf().then(function(){return syncDailySheet()}).then(function(){doPrint(after)});return}
+  if(!skipPdf&&(pdfDir||driveClientId())&&!pdfBusy){
+   if(isT()){doPrint(function(){saveA4Pdf().then(function(){return syncDailySheet()}).then(function(){done()})},true);return}
+   saveA4Pdf().then(function(){return syncDailySheet()}).then(function(){doPrint(after,true)});return}
   // A4 prints the page itself, so wait for the print dialog to close before resetting
   function a4(){window.addEventListener("afterprint",function(){setTimeout(done,800)},{once:true});prepPrint();nativePrint()}
   // A4 invoice: Chrome's normal print dialog, exactly as before.
@@ -2180,7 +2191,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
     ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
     {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({values:[row]})});
   }).then(function(){msg("Sheet update: aj sell ৳"+bn(row[2])+" · profit ৳"+bn(row[6])+" · net ৳"+bn(row[8]));return true})
-   .catch(function(e){msg("Sheet sync hoy nai: "+e.message);return false});
+   .catch(function(e){alert("Sheet sync hoy nai: "+e.message);return false});
  }
  $("sheetsync").addEventListener("click",function(){
   if(!driveClientId()){alert("Age ☁️ Google Drive PDF button e Client ID boshao.");return}
@@ -2208,7 +2219,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
     .then(function(dh){return dh.getFileHandle(nm,{create:true})})
     .then(function(fh){return fh.createWritable().then(function(w){return w.write(blob).then(function(){return w.close()})})})
     .then(function(){restore();msg("A4 PDF saved: "+pdfDir.name+" / "+mon+" / "+dv+" / "+nm);return true});
-  }).catch(function(e){restore();msg("A4 PDF save hoy nai ("+((e&&e.message)||e)+"). PDF folder button e click kore abar folder select koro.");return false});
+  }).catch(function(e){restore();alert("A4 PDF save hoy nai: "+((e&&e.message)||e));return false});
  }
  $("pdf").addEventListener("click",function(){
   if(!window.html2canvas||!window.jspdf){msg("PDF tool did not load. Check your internet and reload the page.");return}
