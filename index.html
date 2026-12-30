@@ -588,7 +588,7 @@ button.main:hover{filter:brightness(1.08)}
 .paper .foot{color:#15803d;font-weight:600}
 .copylabel{background:#e8f5ec;color:#15803d!important;font-weight:700}
 .paper.a4 .top{padding-bottom:6px}
-.paper.a4 .shopbox{display:flex;align-items:center;justify-content:center;gap:8px;text-align:left}
+.paper.a4 .shopbox{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
 .paper.a4 .logo{max-height:42px;max-width:42px;margin:0}
 .paper.a4 .c2 .shop{font-size:1.15rem;line-height:1.1}
 .paper.a4 .shopsub{font-size:.78rem;line-height:1.25;color:#444}
@@ -880,8 +880,8 @@ var DEFLOGO="__CMB_LOGO__";
   var E=T?["","",""]:["Tel: ","Email: ","Address: "];
   var logoImg=lg?'<img class="logo" alt="Logo" src="'+lg+'">':"";
   var shopLine=[ph?E[0]+esc(ph):"",ad?esc(ad).replace(/\s*\n\s*/g,", "):""].filter(Boolean).join(" &middot; ");
-  var shopInfo='<div><div class="shop">'+esc($("shop").value||"Shop name")+'</div>'+(shopLine?'<div class="shopsub">'+shopLine+'</div>':"")+'</div>';
-  var shopHtml='<div class="shopbox">'+logoImg+shopInfo+'</div>';
+  var shopInfo='<div><div class="shop">'+esc(($("shop").value||"Shop name").replace(/\s+/g,"").toUpperCase())+'</div>'+(shopLine?'<div class="shopsub">'+shopLine+'</div>':"")+'</div>';
+  var shopHtml='<div class="shopbox">'+shopInfo+'</div>';
   var shopHead='<div class="shop">'+esc($("shop").value||"Shop name")+'</div>'+(ph?'<div>'+E[0]+esc(ph)+'</div>':"");
   var shopRest=(em?'<div class="em1">'+E[1]+esc(em)+'</div>':"")+(ad?'<div class="ad1">'+E[2]+esc(ad).replace(/\n/g,"<br>")+'</div>':"");
   var custHtml='<div class="cols"><div><div class="k">Customer</div><b>'+esc(cn||"—")+'</b>'+(cp?'<br>'+esc(cp):"")+'</div>'+
@@ -1903,6 +1903,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  function isMobile(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")}
  function doPrint(after,skipPdf){
   var done=typeof after==="function"?after:function(){};
+  if(!skipPdf&&driveClientId())driveToken().catch(function(){});
   if(!skipPdf&&(pdfDir||driveClientId())&&!pdfBusy){
    if(isT()){doPrint(function(){saveA4Pdf().then(function(){return syncDailySheet()}).then(function(){done()})},true);return}
    saveA4Pdf().then(function(){return syncDailySheet()}).then(function(){doPrint(after,true)});return}
@@ -2110,7 +2111,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  function driveApi(path,opt){
   return driveToken().then(function(tok){
    opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+tok},opt.headers||{});
-   return fetch("https://www.googleapis.com/"+path,opt).then(function(r){
+   return fetch(path.indexOf("sheets/")===0?"https://sheets.googleapis.com/"+path.slice(7):"https://www.googleapis.com/"+path,opt).then(function(r){
     if(!r.ok)return r.text().then(function(x){throw new Error("Drive "+r.status+" "+x.slice(0,120))});
     return r.json()});
   });
@@ -3592,12 +3593,14 @@ function syncWorkerUrl(){if(!FS)return;var local="";try{local=(localStorage.getI
   else if(local){FS.collection("cash").doc("cfg").set({k:"cfg",workerUrl:local},{merge:true}).catch(function(){})}
  }).catch(function(){})}
 window.cmbDriveToken=function(clientId){
+ try{var c=JSON.parse(localStorage.getItem("cmb-gtok")||"null");
+  if(c&&c.t&&Date.now()<c.exp-60000)return Promise.resolve({access_token:c.t,expires_in:Math.floor((c.exp-Date.now())/1000)})}catch(e){}
  return new Promise(function(res,rej){
   function go(){
    if(!window.google||!google.accounts||!google.accounts.oauth2){rej(new Error("Google login load hoy nai"));return}
    var tc=google.accounts.oauth2.initTokenClient({client_id:clientId,
     scope:"https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets",
-    callback:function(r){if(r&&r.access_token)res(r);else rej(new Error("Google login hoy nai"))},
+    callback:function(r){if(r&&r.access_token){try{localStorage.setItem("cmb-gtok",JSON.stringify({t:r.access_token,exp:Date.now()+((+r.expires_in||3600)*1000)}))}catch(e){}res(r)}else rej(new Error("Google login hoy nai"))},
     error_callback:function(e){rej(new Error((e&&e.message)||"Google login bondho korecho"))}});
    tc.requestAccessToken({prompt:""});
   }
