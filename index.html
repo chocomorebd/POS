@@ -1067,14 +1067,17 @@ function fillFromProduct(t,force){
   });
  }
  function apply(){
-  var pi=t.parentNode.querySelector('[data-f="p"]'),ub=t.parentNode.querySelector('.un'),wasBox=!!(ub&&ub.textContent==="BOX")||it.u==="box";
+   if(it.pid!==undefined&&it.pid!==fp.id)it.p=0; /* row now holds another product: take its price */
+   it.pid=fp.id;
+   var pi=t.parentNode.querySelector('[data-f="p"]'),ub=t.parentNode.querySelector('.un'),wasBox=!!(ub&&ub.textContent==="BOX")||it.u==="box";
   var toBox=pk>1&&(wantBox||(byBox&&!byCode));
   if(toBox){it.u="box";it.ppb=pk;if(!wasBox||!it.p)it.p=boxPriceOf(fp)}
   else{
    it.u="";it.ppb=0;
    if(wasBox||!it.p||bc||byCode)it.p=fp.price;
   }
-  if(pi)pi.value=it.p;
+  it.ap=it.p===(it.u==="box"?boxPriceOf(fp):+fp.price)?it.p:undefined;
+   if(pi)pi.value=it.p;
   if(ub)ub.textContent=it.u==="box"?"BOX":"PCS";
   if(!amb&&(!part||force)&&(byCode||byBox||wantBox)){it.n=(it.u==="box"?boxName(fp):fp.name);t.value=it.n}
   var need=((it.u==="box")!==wasBox)||((pk>1)!==!!ub);
@@ -1173,7 +1176,7 @@ function finalizeSale(){
  var L=items.filter(function(i){return i.n&&(+i.q)>0});
  if(!L.length){msg("Add at least one product before saving.");return false}
  var miss=[],low=[],nc=[];
- var it=L.map(function(i){var x=findP(i.n),cb=x&&p.isCmb?p.isCmb(x):false,pk=x?pkOf(x):0,ub=pk&&i.u==="box",m=ub?pk:1;if(!x)miss.push(i.n);else if(cb?(p.cmbAvail(x)<(+i.q)):((+x.stock)<(+i.q)*m))low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);var o={id:x?x.id:0,name:x?(ub&&x.bname?x.bname:x.name):i.n,qty:+i.q,price:+i.p||0,cost:x?(cb?p.cmbCost(x):(ub?(+x.bco>0?+x.bco:(+x.cost)*pk):(+x.cost))):(+i.c||0)};if(cb)o.cmb=x.cmb;if(ub){o.u="box";o.ppb=pk}return o});
+ var it=L.map(function(i){var x=findP(i.n),cb=x&&p.isCmb?p.isCmb(x):false,pk=x?pkOf(x):0,ub=pk&&i.u==="box",m=ub?pk:1;var had=0;if(x&&old&&!(old.cr&&old.cr.stockBack))(old.it||[]).forEach(function(z){if(z.id===x.id)had+=p.lineQty(z)});if(!x)miss.push(i.n);else if(cb?(p.cmbAvail(x)+had<(+i.q)):((+x.stock)+had<(+i.q)*m))low.push(x.name);if(!x&&!(+i.c>0))nc.push(i.n);var o={id:x?x.id:0,name:x?(ub&&x.bname?x.bname:x.name):i.n,qty:+i.q,price:+i.p||0,cost:x?(cb?p.cmbCost(x):(ub?(+x.bco>0?+x.bco:(+x.cost)*pk):(+x.cost))):(+i.c||0)};if(cb)o.cmb=x.cmb;if(ub){o.u="box";o.ppb=pk}if(old&&o.id){var z=(old.it||[]).filter(function(y){return y.id===o.id&&(y.u||"")===(o.u||"")})[0];if(z&&z.cost!=null)o.cost=+z.cost}return o});
  var chg=false;
   items.forEach(function(i){if(!i.n)return;var xx=findP(i.n);if(xx){var wn=(i.u==="box"&&pkOf(xx)>1)?boxName(xx):xx.name;if(i.n!==wn){i.n=wn;chg=true}}});
   if(chg){renderItems();render()}
@@ -1802,7 +1805,8 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
   var t=e.target;
   if(t.dataset&&t.dataset.i!==undefined){
    var it=items[+t.dataset.i],f=t.dataset.f;
-   it[f]=f==="n"?t.value:(parseFloat(t.value)||0);
+   if(f==="n"&&it.pid===undefined&&it.p&&it.n){var was=findP(it.n);if(was){it.pid=was.id;if(+it.p===(it.u==="box"?boxPriceOf(was):+was.price))it.ap=it.p}}
+    it[f]=f==="n"?t.value:(parseFloat(t.value)||0);
     if(f==="q"){
      var ixq=+t.dataset.i,xq=it.n?findP(it.n):null,pq=xq?pkOf(xq):0;
      if(xq&&pq>1&&it.u!=="box"&&it.q>=pq&&it.q%pq===0){
@@ -1814,7 +1818,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
      }
     }
    if(f==="n"){
-    fillFromProduct(t,false);
+     if(!fillFromProduct(t,false)&&it.pid!==undefined&&it.ap!==undefined&&+it.p===+it.ap){it.p=0;it.pid=it.ap=undefined;var pf=t.parentNode.querySelector('[data-f="p"]');if(pf)pf.value=""}
     t.parentNode.classList.toggle("mc",!!(t.value.trim()&&POS()&&!findP(t.value)));
    }
     paintAmt();
@@ -3263,8 +3267,14 @@ function perForm(k){
 }
 function payForm(k,id){
  var x=fd(db[k],id);
- frm((k=="c"?"Receive payment: ":"Pay supplier: ")+x.name,[{k:"a",l:"Amount (current due ৳"+f(x.due)+")",t:"number"}],function(o){
-  var a=n(o.a);if(a<=0)return;var y=fd(db[k],id)||x;y.due=n(y.due)-a;return 1});
+ frm((k=="c"?"Receive payment: ":"Pay supplier: ")+x.name,[{k:"a",l:"Amount (current due ৳"+f(x.due)+")",t:"number"},{k:"acc",l:"Account",o:["Cash","bKash","Nagad","Rocket","Bank"].map(function(a){return[a,a]})}],function(o){
+  var a=Math.round(n(o.a)*100)/100;if(a<=0)return;var y=fd(db[k],id)||x,left=a;
+  if(k=="c")db.sa.filter(function(s){if(!isCashDue(s))return false;var c=custOf(s.cn,s.cp);return !!c&&c.id==y.id}).sort(function(p,q){return p.id-q.id}).forEach(function(s){
+   var part=Math.round(Math.min(left,saDue(s))*100)/100;if(part<=0)return;
+   s.pd=n(s.pd)+part;s.duePay=(s.duePay||[]).concat([{d:nowS(),a:part,acc:o.acc}]);left=Math.round((left-part)*100)/100});
+  y.due=n(y.due)-a;
+  if(left>0&&window.cashLog)window.cashLog(k=="c"?left:-left,o.acc,(k=="c"?"Due received: ":"Supplier paid: ")+y.name);
+  return 1});
 }
 
 var sq="";
@@ -3345,7 +3355,7 @@ function cashDuePay(id){
  function(o){var amt=Math.round(n(o.a)*100)/100;
   if(amt<=0){alert("Amount dao");return}
   if(amt>due){alert("Due er beshi neya jabe na");return}
-  x.pd=n(x.pd)+amt;x.pm=o.acc;
+  x.pd=n(x.pd)+amt;
   x.duePay=(x.duePay||[]).concat([{d:nowS(),a:amt,acc:o.acc}]);
   var c=custOf(x.cn,x.cp);if(c)c.due=Math.max(0,n(c.due)-amt);
   return 1});
@@ -3541,7 +3551,9 @@ function saRetSave(id){
  if(c)c.due=n(c.due)+(saDue(x)-oldDue)-cr+short;
  x.rt=(x.rt||[]).concat([{id:Date.now(),d:nowS(),it:rec,amt:o.R,rf:pr,cash:cash,cr:cr,dm:m,dc:dc,short:short,note:$("rnote").value.trim()}]);
  if(m==2||m==4){var lb=(m==2?"Delivery charge refunded":"Return delivery cost")+" - "+(x.ref||x.cn);db.e.unshift({id:Date.now()+1,d:nowS(),date:nowS().slice(0,10),n:lb,a:dc,it:[{n:lb,a:dc}]})}
- sv();$("m").innerHTML="";$("m").oninput=null;$("m").onchange=null;render();
+ sv();
+ var kept=Math.round((o.ex-(m==3?cash:pr))*100)/100;if(kept&&window.cashLog)window.cashLog(kept,x.pm,"Return: not paid out "+(x.ref||x.cn));
+ $("m").innerHTML="";$("m").oninput=null;$("m").onchange=null;render();
 }
 function saForm(id){
  var x=fd(db.sa,id);if(!x)return;
@@ -4178,23 +4190,20 @@ function diff(){
  if(!usr||!start())return;
  [["sa",1],["pu",-1],["e",-1]].forEach(function(p){
   var c=p[0],sg=p[1],seen={};
-  function paid(x){if(!x)return 0;if(c=="e")return x.nc?0:n(x.a);return n(x.pd)-(c=="sa"&&x.dlv?n(x.dlv.amt):0)}
+  function paid(x){if(!x)return 0;if(c=="e")return x.nc?0:n(x.a);return n(x.pd)-(c=="sa"&&x.dlv?n(x.dlv.amt):0)-(c=="sa"?sum(x.duePay||[],function(e){return e.a}):0)}
   db[c].forEach(function(x){
    seen[x.id]=1;
    var o=last[c][x.id]?JSON.parse(last[c][x.id]):null;
    if(o&&c=="sa"&&o.disc==null&&x.disc!=null)return; /* old discount repair, not money */
+   if(c=="sa")(x.duePay||[]).slice(((o&&o.duePay)||[]).length).forEach(function(e){add(n(e.a),e.acc,"Due received "+(x.ref||x.cn||""))});
    if(o&&(o.pm||"bKash")!==(x.pm||"bKash")&&paid(o)){add(-sg*paid(o),o.pm,"Account changed "+(x.ref||x.cn||x.sn||x.n||""));add(sg*paid(x),x.pm,(c=="sa"?"Sale "+(x.ref||x.cn||""):c=="pu"?"Purchase "+(x.sn||""):"Expense "+(x.n||"")));return}
    add(sg*(paid(x)-paid(o)),x.pm,(c=="sa"?"Sale "+(x.ref||x.cn||""):c=="pu"?"Purchase "+(x.sn||""):"Expense "+(x.n||"")));
   });
-  Object.keys(last[c]).forEach(function(id){if(!seen[id]){var o=JSON.parse(last[c][id]);add(-sg*paid(o),o.pm,"Deleted "+LB[c]+" "+nm(o))}});
+  Object.keys(last[c]).forEach(function(id){if(!seen[id]){var o=JSON.parse(last[c][id]);add(-sg*paid(o),o.pm,"Deleted "+LB[c]+" "+nm(o));if(c=="sa")(o.duePay||[]).forEach(function(e){add(-n(e.a),e.acc,"Deleted "+LB[c]+" "+nm(o))})}});
  });
 }
 var sv0=window.sv; window.sv=function(nl){if(!nl)try{diff()}catch(e){console.error(e)}return sv0.apply(this,arguments)};
-/* customer / supplier due payments */
-var pf0=window.payForm; window.payForm=function(k,id){
- pf0(k,id); var cb=cbk, x=fd(db[k],id);
- cbk=function(){var a=n($("f_a").value);if(a>0&&start())add(k=="c"?a:-a,null,(k=="c"?"Due received: ":"Supplier paid: ")+x.name);cb()};
-};
+window.cashLog=function(a,acc,note){if(start())add(a,acc,note)};
 function pending(){var s=start();var done={};L.forEach(function(e){(e.pids||[]).forEach(function(p){done[p]=1})});
  return db.sa.filter(function(x){return !(x.cr&&(done[x.cr.id]||done[x.cr.code]))&&s&&x.dlv&&!x.dlv.paid&&(n(x.dlv.amt)>0||n(x.cr&&x.cr.fee)>0)&&x.dlv.at>=s})}
 function accBal(a){return Math.round(sum(L.filter(function(e){return e.acc==a}),function(e){return n(e.a)})*100)/100}
