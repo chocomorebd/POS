@@ -2536,7 +2536,7 @@ function bcMatch(code,q){var A=bcNorm(code),B=bcNorm(q);if(!A||!B)return false;
  return false}
 function pl(q){
  q=String(q||"").trim().toLowerCase();
- var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.bname||"").toLowerCase().indexOf(q)>-1||bcMatch(x.code,q)||bcMatch(x.bcode,q))&&(!!q||!!stkF)&&(!stkF||STK[stkF][1](x))&&inR("p",pDate(x))});
+ var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.bname||"").toLowerCase().indexOf(q)>-1||bcMatch(x.code,q)||bcMatch(x.bcode,q))&&(!!q||!!stkF)&&(!!q||(!stkF||STK[stkF][1](x)))&&(!!q||inR("p",pDate(x)))});
  if(stkF==="short")a=a.slice().sort(function(x,y){return expSoon(x).localeCompare(expSoon(y))});
   if(stkF==="low"||stkF==="out")a=a.slice().sort(function(x,y){return n(x.stock)-n(y.stock)||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
