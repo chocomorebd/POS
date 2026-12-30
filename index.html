@@ -993,7 +993,7 @@ var DEFLOGO="__CMB_LOGO__";
  // POS link
 var linked=0;
 function POS(){try{var P=window.parent;return P&&P.db&&P.db.p?P:null}catch(e){return null}}
-function fillDl(){var p=POS(),h="";if(p)p.db.p.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:"base",numeric:true})}).forEach(function(x){if(x.bname&&x.ppb>1)h+='<option value="'+String(x.bname).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">';h+='<option value="'+esc(x.name)+'">';if(typeof p.packOf==="function"&&p.packOf(x)>1)h+='<option value="'+esc(x.name+" (Box · "+p.packOf(x)+" pcs)")+'">'});$("pdl").innerHTML=h;custHistory()}
+function fillDl(){var p=POS(),h="";if(p)p.db.p.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:"base",numeric:true})}).forEach(function(x){if(x.bname&&x.ppb>1)h+='<option value="'+String(x.bname).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">';h+='<option value="'+esc(x.name)+'">';if(x.code)h+='<option value="'+esc(x.code)+'" label="'+esc(x.name)+'">';if(x.bcode)h+='<option value="'+esc(x.bcode)+'" label="'+esc(x.name)+' (Box)">';if(typeof p.packOf==="function"&&p.packOf(x)>1)h+='<option value="'+esc(x.name+" (Box · "+p.packOf(x)+" pcs)")+'">'});$("pdl").innerHTML=h;custHistory()}
 window.fillDl=fillDl;
 function pkey(v){return String(v==null?"":v).trim().toLowerCase()}
 function ckey(v){return pkey(v).replace(/[\s\-_.]/g,"")}
@@ -2373,7 +2373,7 @@ function dash(){
 function pos(){return'<h2>Sales (POS)</h2><div class="r"><input id="ps" placeholder="Name or barcode" autocomplete="off"><button data-a="scp">'+IC.cam+'</button></div><div id="pr"></div><div id="cart"></div>'}
 function showRes(){
  var raw=$("ps").value.trim(),q=raw.replace(/\s*\(\s*box\b[^)]*\)?\s*$/i,"").trim().toLowerCase(),o="";
- if(q){db.p.filter(function(x){return x.name.toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1}).slice(0,6).forEach(function(x){
+ if(q){db.p.filter(function(x){return x.name.toLowerCase().indexOf(q)>-1||bcMatch(x.code,q)||bcMatch(x.bcode,q)}).slice(0,6).forEach(function(x){
   var cb=isCmb(x),ub=!cb&&packOf(x)&&x.bcode&&String(x.bcode)===raw;
   o+='<div class="cd it" data-a="add" data-i="'+x.id+'" data-u="'+(ub?'box':'pc')+'"><span><div class="bd">'+esc(x.name)+(cb?' <span class="crs">COMBO</span>':'')+'</div><div class="sm">'+(cb?('Can sell '+f(cmbAvail(x))+' · '+x.cmb.length+' items'):(ub?'1 box · ':'')+('Stock '+stkTxt(x)))+'</div></span><b>৳'+f(ub?boxPrice(x):x.price)+'</b></div>';if(!cb&&packOf(x))o+='<div class="cd it" data-a="add" data-i="'+x.id+'" data-u="box"><span><div class="bd">'+esc(x.name)+' <span class="crs">BOX '+f(packOf(x))+'</span></div><div class="sm">1 box = '+f(packOf(x))+' pcs · Stock '+stkTxt(x)+'</div></span><b>৳'+f(boxPrice(x))+'</b></div>'});
   if(!o)o='<div class="em">No products found</div>'}
@@ -2488,7 +2488,7 @@ function cmbPick(row){
 function cpFill(){
  var box=$("cplist");if(!box)return;
  var q=cpQ.toLowerCase();
- var list=db.p.filter(function(p){return!isCmb(p)&&(!q||String(p.name).toLowerCase().indexOf(q)>-1||String(p.code||"").toLowerCase().indexOf(q)>-1)});
+ q=String(q||"").trim();var list=db.p.filter(function(p){return!isCmb(p)&&(!q||String(p.name).toLowerCase().indexOf(q.toLowerCase())>-1||bcMatch(p.code,q)||bcMatch(p.bcode,q))});
  var pages=Math.max(1,Math.ceil(list.length/40));if(cpPg>pages)cpPg=pages;
  var a=list.slice((cpPg-1)*40,cpPg*40);
  box.innerHTML=a.length?a.map(function(p){
@@ -2529,9 +2529,14 @@ function prods(){
  var bar='<div class="tt" style="margin-bottom:14px">'+[["p","Products"],["c","Combos"]].map(function(t){return'<button class="'+(prodTab===t[0]?"on":"g")+'" data-a="ptb" data-i="'+t[0]+'">'+t[1]+'</button>'}).join("")+(prodTab==="p"?Object.keys(STK).map(function(k){return'<button class="'+(stkF===k?"on":"g")+'" data-a="pstk" data-i="'+k+'">'+stkLabel(k)+'</button>'}).join(""):"")+'</div>';
  if(prodTab==="c")return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+cmbPage();
  return'<h2>Products <a data-a="csv" data-i="p" style="float:right;font-size:12px;margin-top:8px">CSV</a></h2>'+bar+'<div class="r"><input id="pl" placeholder="Search name or barcode" autocomplete="off" value="'+esc(pq)+'"><button data-a="scs">'+IC.cam+'</button></div><div class="r" style="margin-bottom:10px"><button data-a="ap" style="flex:1">＋ New product</button><button class="g" data-a="lbl" style="flex:1">▦ Barcode labels</button></div>'+dfBar("p")+'<div id="plist">'+pl(pq)+'</div>'}
+function bcNorm(v){return String(v==null?"":v).toLowerCase().replace(/[^a-z0-9]/g,"")}
+function bcMatch(code,q){var A=bcNorm(code),B=bcNorm(q);if(!A||!B)return false;
+ if(A.indexOf(B)>-1||B.indexOf(A)>-1)return true;
+ if(/^\d+$/.test(A)&&/^\d+$/.test(B)){var x=A.replace(/^0+/,""),y=B.replace(/^0+/,"");return !!x&&!!y&&(x===y||x.indexOf(y)>-1||y.indexOf(x)>-1)}
+ return false}
 function pl(q){
- q=q.toLowerCase();
- var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.bname||"").toLowerCase().indexOf(q)>-1||String(x.code||"").toLowerCase().indexOf(q)>-1||String(x.bcode||"").toLowerCase().indexOf(q)>-1)&&(!!q||!!stkF)&&(!stkF||STK[stkF][1](x))&&inR("p",pDate(x))});
+ q=String(q||"").trim().toLowerCase();
+ var a=db.p.filter(function(x){return!isCmb(x)&&(!q||x.name.toLowerCase().indexOf(q)>-1||String(x.bname||"").toLowerCase().indexOf(q)>-1||bcMatch(x.code,q)||bcMatch(x.bcode,q))&&(!!q||!!stkF)&&(!stkF||STK[stkF][1](x))&&inR("p",pDate(x))});
  if(stkF==="short")a=a.slice().sort(function(x,y){return expSoon(x).localeCompare(expSoon(y))});
   if(stkF==="low"||stkF==="out")a=a.slice().sort(function(x,y){return n(x.stock)-n(y.stock)||String(x.name).localeCompare(String(y.name))});
  var tot=a.length;a=pgSlice("p",a);
