@@ -752,9 +752,12 @@ button.main:hover{filter:brightness(1.08)}
    <button type="button" id="print">Print</button>
    <button type="button" id="rawbt" style="display:none">RawBT (phone)</button>
    <button type="button" id="pdf">Download PDF</button>
+    <button type="button" id="pdfdir">📁 PDF save folder</button>
+    <button type="button" id="pdfdrive">☁️ Google Drive PDF</button>
+    <button type="button" id="sheetsync">📊 Sheet sync (today)</button>
    <button type="button" id="copy">Copy text for Messenger</button>
   </div>
-  <div class="toast" id="toast" role="status"></div>
+  <div class="toast" id="toast" role="status"></div><p class="hint" id="pdfdirhint"></p>
   <p class="hint">Save stores the sale and reduces stock automatically. After saving you can choose to print; choosing No prepares a fresh invoice for the next customer. “Download PDF” saves the PDF file directly.</p>
   </fieldset>
    </div>
@@ -993,9 +996,10 @@ var DEFLOGO="__CMB_LOGO__";
  // POS link
 var linked=0;
 function POS(){try{var P=window.parent;return P&&P.db&&P.db.p?P:null}catch(e){return null}}
-function fillDl(){var p=POS(),h="";if(p)p.db.p.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:"base",numeric:true})}).forEach(function(x){if(x.bname&&x.ppb>1)h+='<option value="'+String(x.bname).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">';h+='<option value="'+esc(x.name)+'">';if(x.code)h+='<option value="'+esc(x.code)+'" label="'+esc(x.name)+'">';if(x.bcode)h+='<option value="'+esc(x.bcode)+'" label="'+esc(x.name)+' (Box)">';if(typeof p.packOf==="function"&&p.packOf(x)>1)h+='<option value="'+esc(x.name+" (Box · "+p.packOf(x)+" pcs)")+'">'});$("pdl").innerHTML=h;custHistory()}
+function dlName(v){return String(v==null?"":v).replace(/&amp;/gi,"&")}
+function fillDl(){var p=POS(),h="";if(p)p.db.p.slice().sort(function(a,b){return String(a.name).localeCompare(String(b.name),undefined,{sensitivity:"base",numeric:true})}).forEach(function(x){if(x.bname&&x.ppb>1)h+='<option value="'+dlName(x.bname).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">';h+='<option value="'+esc(dlName(x.name))+'">';if(typeof p.packOf==="function"&&p.packOf(x)>1)h+='<option value="'+esc(dlName(x.name)+" (Box · "+p.packOf(x)+" pcs)")+'">'});$("pdl").innerHTML=h;custHistory()}
 window.fillDl=fillDl;
-function pkey(v){return String(v==null?"":v).trim().toLowerCase()}
+function pkey(v){return String(v==null?"":v).replace(/&amp;/gi,"&").trim().toLowerCase()}
 function ckey(v){return pkey(v).replace(/[\s\-_.]/g,"")}
 function codeHit(a,b){
  var A=ckey(a),B=ckey(b);if(!A||!B)return false;
@@ -1890,6 +1894,7 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
  function isMobile(){return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent||"")}
  function doPrint(after){
   var done=typeof after==="function"?after:function(){};
+  if((pdfDir||driveClientId())&&!pdfBusy){saveA4Pdf().then(function(){return syncDailySheet()}).then(function(){doPrint(after)});return}
   // A4 prints the page itself, so wait for the print dialog to close before resetting
   function a4(){window.addEventListener("afterprint",function(){setTimeout(done,800)},{once:true});prepPrint();nativePrint()}
   // A4 invoice: Chrome's normal print dialog, exactly as before.
@@ -2027,6 +2032,179 @@ function setHide(h){$("shopFields").hidden=h;$("toggleShop").textContent=h?"Show
    var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);msg("PDF downloaded.");
   });
+ }
+ function makePdfBlob(T){
+  var J=window.jspdf.jsPDF;
+  function grab(){return window.html2canvas($("paper"),{scale:T?3:2,backgroundColor:"#ffffff",windowWidth:1200,onclone:function(d){var p=d.getElementById("paper");p.style.zoom="1";p.style.position="static";p.style.left="auto";p.style.top="auto";p.style.pointerEvents="auto";if(!T){p.style.width="531px";p.style.maxWidth="none";p.style.padding="0";var hf=p.querySelector(".half");if(hf){hf.style.minWidth="0";hf.style.minHeight="0";hf.style.padding="0 2mm"}}p.style.overflow="visible";p.style.border="0"}})}
+  var cl=$("paper").querySelector(".copylabel");
+  if(T)return grab().then(function(cv){var th=cv.height*50.8/cv.width,pt=new J({unit:"mm",format:[50.8,th]});pt.addImage(cv.toDataURL("image/png"),"PNG",0,0,50.8,th);return pt.output("blob")});
+  var shot=function(label){if(cl)cl.textContent=label;return grab()};
+  return shot("Office copy").then(function(a){return shot("Customer copy").then(function(b){return [a,b]})}).then(function(cs){
+   if(cl)cl.textContent="";
+   var pdf=new J({unit:"mm",format:"a4",orientation:"portrait"}),W=210,H=297,m=8,cw=W-2*m,chh=(H-2*m-8)/2;
+   cs.forEach(function(cv,i){
+    var rc=document.createElement("canvas");rc.width=cv.height;rc.height=cv.width;
+    var g=rc.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,rc.width,rc.height);g.translate(0,rc.height);g.rotate(-Math.PI/2);g.drawImage(cv,0,0);
+    var k=chh/cv.width,w=cv.height*k,h=chh;if(w>cw){h=h*cw/w;w=cw}
+    pdf.addImage(rc.toDataURL("image/jpeg",0.95),"JPEG",m,m+i*(chh+8),w,h);
+   });
+   pdf.setLineDashPattern([2,2],0);pdf.setDrawColor(150);pdf.line(m,H/2,W-m,H/2);
+   return pdf.output("blob");
+  });
+ }
+ /* ===== A4 PDF auto-save folder (Sale 2027 / 01 - January / 2027-01-05 / invoice.pdf) ===== */
+ var pdfDir=null,pdfBusy=false;
+ function idbPdf(mode,val){return new Promise(function(res,rej){
+  var rq=indexedDB.open("cmb-pdf",1);
+  rq.onupgradeneeded=function(){rq.result.createObjectStore("h")};
+  rq.onerror=function(){rej(rq.error)};
+  rq.onsuccess=function(){var db=rq.result,tx=db.transaction("h",mode==="get"?"readonly":"readwrite"),st=tx.objectStore("h");
+   var r=mode==="get"?st.get("dir"):st.put(val,"dir");
+   r.onsuccess=function(){res(r.result)};r.onerror=function(){rej(r.error)}};
+ })}
+ function pdfDirHint(){var h=$("pdfdirhint");if(!h)return;
+  h.textContent=pdfDir?("A4 PDF auto-save folder: "+pdfDir.name+"  (thermal print dilei PDF save hobe)"):
+   "PDF save folder select kora nai. Folder select korle thermal print er sathe A4 PDF auto save hobe.";}
+ idbPdf("get").then(function(d){if(d){pdfDir=d;pdfDirHint()}}).catch(function(){});
+ $("pdfdir").addEventListener("click",function(){
+  if(!window.showDirectoryPicker){alert("Ei browser e folder select hobe na. PC te Chrome/Edge use koro.");return}
+  window.showDirectoryPicker({mode:"readwrite"}).then(function(d){
+   pdfDir=d;idbPdf("put",d).catch(function(){});pdfDirHint();
+   msg("PDF folder set: "+d.name);
+  }).catch(function(){});
+ });
+ /* ===== Google Drive e A4 PDF (Sale YYYY / MM - Month / date / invoice.pdf) ===== */
+ var driveTok="",driveExp=0;
+ function driveClientId(){try{return localStorage.getItem("cmb-drive-client")||""}catch(e){return ""}}
+ function driveToken(){
+  if(driveTok&&Date.now()<driveExp-60000)return Promise.resolve(driveTok);
+  return new Promise(function(res,rej){
+   function go(){
+    if(!window.google||!google.accounts||!google.accounts.oauth2){rej(new Error("Google login load hoy nai"));return}
+    var tc=google.accounts.oauth2.initTokenClient({client_id:driveClientId(),
+     scope:"https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets",
+     callback:function(r){if(r&&r.access_token){driveTok=r.access_token;driveExp=Date.now()+((+r.expires_in||3600)*1000);res(driveTok)}else rej(new Error("Google login hoy nai"))},
+     error_callback:function(e){rej(new Error((e&&e.message)||"Google login bondho korecho"))}});
+    tc.requestAccessToken({prompt:""});
+   }
+   if(window.google&&google.accounts)return go();
+   var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";
+   s.onload=go;s.onerror=function(){rej(new Error("internet nai"))};document.head.appendChild(s);
+  });
+ }
+ function driveApi(path,opt){
+  return driveToken().then(function(tok){
+   opt=opt||{};opt.headers=Object.assign({Authorization:"Bearer "+tok},opt.headers||{});
+   return fetch("https://www.googleapis.com/"+path,opt).then(function(r){
+    if(!r.ok)return r.text().then(function(x){throw new Error("Drive "+r.status+" "+x.slice(0,120))});
+    return r.json()});
+  });
+ }
+ function driveFolder(name,parent){
+  var q="name='"+name.replace(/'/g,"\\'")+"' and mimeType='application/vnd.google-apps.folder' and trashed=false"+(parent?" and '"+parent+"' in parents":"");
+  return driveApi("drive/v3/files?q="+encodeURIComponent(q)+"&fields=files(id,name)").then(function(d){
+   if(d.files&&d.files.length)return d.files[0].id;
+   var body={name:name,mimeType:"application/vnd.google-apps.folder"};if(parent)body.parents=[parent];
+   return driveApi("drive/v3/files",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    .then(function(f){return f.id});
+  });
+ }
+ function driveUpload(blob,nm,parent){
+  var meta={name:nm,parents:[parent],mimeType:"application/pdf"},bd="cmb"+Date.now();
+  var body=new Blob(["--"+bd+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(meta)+
+   "\r\n--"+bd+"\r\nContent-Type: application/pdf\r\n\r\n",blob,"\r\n--"+bd+"--"],{type:"multipart/related; boundary="+bd});
+  return driveApi("upload/drive/v3/files?uploadType=multipart&fields=id,name",
+   {method:"POST",headers:{"Content-Type":"multipart/related; boundary="+bd},body:body});
+ }
+ function saveA4Drive(blob,dv,mon,nm){
+  return driveFolder("Sale "+dv.slice(0,4),null)
+   .then(function(y){return driveFolder(mon,y)})
+   .then(function(m){return driveFolder(dv,m)})
+   .then(function(d){return driveUpload(blob,nm,d)});
+ }
+ $("pdfdrive").addEventListener("click",function(){
+  var cur=driveClientId();
+  var v=prompt("Google Drive Client ID boshao (....apps.googleusercontent.com diye shesh hobe).\nFaka rekhe OK dile Drive bondho hobe, PC folder e save hobe.",cur);
+  if(v===null)return;
+  v=v.trim();try{localStorage.setItem("cmb-drive-client",v)}catch(e){}
+  if(!v){msg("Google Drive bondho. PC folder e PDF save hobe.");return}
+  driveTok="";msg("Google login khulche...");
+  driveToken().then(function(){msg("Google Drive connect hoyeche ✔ Ekhon thermal print dile A4 PDF Drive e save hobe.")})
+   .catch(function(e){alert("Drive connect hoy nai: "+e.message)});
+ });
+ /* ===== Google Sheet: Daily hisab (aj theke) ===== */
+ var sheetId="";
+ function sheetFind(){
+  if(sheetId)return Promise.resolve(sheetId);
+  try{sheetId=localStorage.getItem("cmb-sheet-id")||""}catch(e){}
+  if(sheetId)return Promise.resolve(sheetId);
+  var q="name='Chocomore BD Hisab' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false";
+  return driveApi("drive/v3/files?q="+encodeURIComponent(q)+"&fields=files(id,name)").then(function(d){
+   if(d.files&&d.files.length){sheetId=d.files[0].id;try{localStorage.setItem("cmb-sheet-id",sheetId)}catch(e){}return sheetId}
+   return driveApi("sheets/v4/spreadsheets",{method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({properties:{title:"Chocomore BD Hisab"},sheets:[{properties:{title:"Daily"}}]})})
+    .then(function(s){sheetId=s.spreadsheetId;try{localStorage.setItem("cmb-sheet-id",sheetId)}catch(e){}
+     return sheetPut("Daily!A1:J1",[["Date","Orders","Total Sell","Product Value","Collected","Due","Profit","Expense","Net Profit","Purchase"]])
+      .then(function(){return sheetId})});
+  });
+ }
+ function sheetPut(range,values){
+  return driveApi("sheets/v4/spreadsheets/"+sheetId+"/values/"+encodeURIComponent(range)+"?valueInputOption=USER_ENTERED",
+   {method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({values:values})});
+ }
+ function syncDailySheet(){
+  var p=POS();if(!p||!driveClientId())return Promise.resolve(false);
+  var td=today();
+  var S=p.db.sa.filter(function(x){return !x.manual&&String(x.d||"").slice(0,10)===td});
+  var E=p.db.e.filter(function(x){return String(x.date||x.d||"").slice(0,10)===td});
+  var PU=p.db.pu.filter(function(x){return String(x.date||x.d||"").slice(0,10)===td});
+  function sm(a,f){return a.reduce(function(s,x){return s+(+f(x)||0)},0)}
+  function prof(x){if(typeof p.saProfit==="function")return p.saProfit(x);
+   return sm(x.it||[],function(i){return ((+i.price||0)-(+i.cost||0))*(+i.qty||0)})-(+x.disc||0)}
+  var sell=sm(S,function(x){return x.t}),goods=sm(S,function(x){return x.sub!=null?x.sub:x.t}),
+      due=sm(S,function(x){return Math.max(0,(+x.t||0)-(+x.pd||0))}),
+      pf=sm(S,prof),ex=sm(E,function(x){return x.a}),pu=sm(PU,function(x){return x.t});
+  var row=[td,S.length,Math.round(sell),Math.round(goods),Math.round(sell-due),Math.round(due),
+           Math.round(pf),Math.round(ex),Math.round(pf-ex),Math.round(pu)];
+  return sheetFind().then(function(){
+   return driveApi("sheets/v4/spreadsheets/"+sheetId+"/values/"+encodeURIComponent("Daily!A:A"));
+  }).then(function(d){
+   var vals=d.values||[],r=0;
+   for(var i=1;i<vals.length;i++)if(String(vals[i][0]).slice(0,10)===td){r=i+1;break}
+   if(r)return sheetPut("Daily!A"+r+":J"+r,[row]);
+   return driveApi("sheets/v4/spreadsheets/"+sheetId+"/values/"+encodeURIComponent("Daily!A:J")+
+    ":append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS",
+    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({values:[row]})});
+  }).then(function(){msg("Sheet update: aj sell ৳"+bn(row[2])+" · profit ৳"+bn(row[6])+" · net ৳"+bn(row[8]));return true})
+   .catch(function(e){msg("Sheet sync hoy nai: "+e.message);return false});
+ }
+ $("sheetsync").addEventListener("click",function(){
+  if(!driveClientId()){alert("Age ☁️ Google Drive PDF button e Client ID boshao.");return}
+  msg("Sheet sync hocche...");syncDailySheet();
+ });
+ function saveA4Pdf(){
+  if((!pdfDir&&!driveClientId())||pdfBusy||!window.html2canvas||!window.jspdf)return Promise.resolve(false);
+  pdfBusy=true;
+  var prev=$("paperSize").value;
+  function restore(){$("paperSize").value=prev;render();pdfBusy=false}
+  return (driveClientId()?Promise.resolve("granted"):pdfDir.requestPermission({mode:"readwrite"})).then(function(p){
+   if(p!=="granted")throw new Error("permission");
+   $("paperSize").value="a4";render();
+   return new Promise(function(r){setTimeout(r,350)}).then(function(){return makePdfBlob(false)});
+  }).then(function(blob){
+   var dv=($("date").value||today()).slice(0,10),dp=dv.split("-");
+   var months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+   var mon=dp[1]+" - "+months[(+dp[1]||1)-1];
+   var nm=[$("inv").value||"invoice",$("cname").value.trim(),$("cphone").value.trim()].filter(Boolean).join(" - ")
+     .replace(/[\\/:*?"<>|]+/g,"_")+".pdf";
+   if(driveClientId())return saveA4Drive(blob,dv,mon,nm)
+    .then(function(){restore();msg("A4 PDF Google Drive e saved: Sale "+dv.slice(0,4)+" / "+mon+" / "+dv+" / "+nm);return true});
+   return pdfDir.getDirectoryHandle(mon,{create:true})
+    .then(function(mh){return mh.getDirectoryHandle(dv,{create:true})})
+    .then(function(dh){return dh.getFileHandle(nm,{create:true})})
+    .then(function(fh){return fh.createWritable().then(function(w){return w.write(blob).then(function(){return w.close()})})})
+    .then(function(){restore();msg("A4 PDF saved: "+pdfDir.name+" / "+mon+" / "+dv+" / "+nm);return true});
+  }).catch(function(e){restore();msg("A4 PDF save hoy nai ("+((e&&e.message)||e)+"). PDF folder button e click kore abar folder select koro.");return false});
  }
  $("pdf").addEventListener("click",function(){
   if(!window.html2canvas||!window.jspdf){msg("PDF tool did not load. Check your internet and reload the page.");return}
